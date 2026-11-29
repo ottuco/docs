@@ -279,7 +279,6 @@ The forms of payment displayed in the [checkout process](../#ottu-checkout-sdk-f
 Available options for `formsOfPayment`:
 
 - `applePay`: Supports Apple Pay, allowing purchases to be made using Apple Pay-enabled devices.
-- `stcPay`: Requires customers to enter their mobile number and authenticate with an OTP sent to their device to complete the payment.
 - `cardOnsite`: Enables direct payments (onsite checkout), where Cardholder Data (CHD) is entered directly in the SDK. If 3DS authentication is required, a payment provider is involved in the process.
 - `tokenPay`: Uses tokenization to securely store and process customers' payment information.
 - `redirect`: Redirects customers to an external payment gateway or a third-party payment processor to complete the transaction.
@@ -984,9 +983,9 @@ This technique works in two ways:
 
 <FAQ>
   <FAQItem question="1 What forms of payments are supported by the SDK?">
-    The SDK supports the following payment forms: `tokenPay`, `ottuPG`, `redirect` `applePay` and `stcPay`. Merchants can display specific methods according to their needs.
+    The SDK supports the following payment forms: `tokenPay`, `ottuPG`, `redirect` and `applePay`. Merchants can display specific methods according to their needs.
 
-    **For example,** if you want to only show the STC Bank button, you can do so using formsOfPayment = `stcPay`, and only the STC Bank button will be displayed. The same applies for `applePay` and other methods.
+    **For example,** if you want to only show the Apple Pay button, you can do so using formsOfPayment = `applePay`, and only the Apple Pay button will be displayed. The same applies for other methods.
 
   </FAQItem>
   <FAQItem question="2 What are the minimum system requirements for the SDK integration?">

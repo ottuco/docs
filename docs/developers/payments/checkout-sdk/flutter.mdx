@@ -325,7 +325,6 @@ The `formsOfPayment` parameter is used to customize the forms of payment display
 - `cardOnsite`: A direct (onsite) payment method, where customers are required to enter their card details directly within the SDK.
 - `tokenPay`: A method utilizing [tokenization](../../../cards-and-tokens), ensuring that customer payment information is securely stored and processed.
 - `redirect`: A payment method where customers are redirected to an external payment gateway or a third-party processor to complete the transaction.
-- `stcPay`: A method where customers enter their mobile number and authenticate using an OTP sent to their mobile device.
 
 #### **paymentOptionsDisplaySettings** _`object`_ _**`optional`**_
 
@@ -1105,13 +1104,13 @@ Since the implementation differs between the two platforms, please refer to the 
 
 <FAQ>
   <FAQItem question="What forms of payments are supported by the SDK?">
-    The SDK supports the following payment forms: `tokenPay`, `redirect`, `stcPay` and `cardOnsite`. For iOS platform `applePay` is supported as well. Merchants can display specific methods according to their needs. For more details look at [`FormsOfPayment`](#formsofpayment-array-optional) enum.
+    The SDK supports the following payment forms: `tokenPay`, `redirect` and `cardOnsite`. For iOS platform `applePay` is supported as well. Merchants can display specific methods according to their needs. For more details look at [`FormsOfPayment`](#formsofpayment-array-optional) enum.
 
-    For example, if you want to only show the STC Pay button, you can do so using the following construction.
+    For example, if you want to only show the card form, you can do so using the following construction.
 
-    `formsOfPayment = [FormsOfPayment.stcPay]`
+    `formsOfPayment = [FormsOfPayment.cardOnsite]`
 
-    And only the STC Pay button will be displayed. The same applies for other methods.
+    And only the card form will be displayed. The same applies for other methods.
   </FAQItem>
   <FAQItem question="What are the minimum system requirements for the SDK integration?">
     It is required to have a device with one of the operating systems:

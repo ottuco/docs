@@ -304,7 +304,6 @@ The `formsOfPayment` parameter allows customization of the payment methods displ
 - **`cardOnsite`**: A direct payment method (onsite checkout) where cardholder data (CHD) is entered directly in the SDK. If 3DS authentication is required, a payment provider is involved.
 - `tokenPay`: Uses [tokenization](../../../cards-and-tokens) to securely store and process customers' payment information.
 - `redirect`: Redirects customers to an external [payment gateway](../../payment-methods#activating-payment-gateway-codes) or a third-party payment processor to complete the transaction.
-- `stcPay`: Requires customers to enter their mobile number and authenticate with an OTP sent to their device to complete the payment.
 - `flexMethods`: Allows payments to be split into multiple installments. These methods, also known as BNPL (Buy Now, Pay Later), support providers such as Tabby and Tamara.
 
 #### **displaySettings** _`object`_ _`optional`_
@@ -955,11 +954,11 @@ The SDK is designed to protect sensitive data by restricting screen capture func
 
 <FAQ>
   <FAQItem question="What forms of payments are supported by the SDK?">
-    The SDK accommodates various payment forms including`tokenPay`, `redirect`, `StcPay` and `cardOnsite`.&#x20;
+    The SDK accommodates various payment forms including`tokenPay`, `redirect` and `cardOnsite`.&#x20;
 
     Merchants have the flexibility to showcase specific methods based on their requirements.&#x20;
 
-    For instance, if you wish to exclusively display the STC Bank button, you can achieve this by setting `formsOfPayment` = `[StcPay]`, which will result in only the STC Bank button being displayed. This approach is applicable to other payment methods as well.
+    For instance, if you wish to exclusively display the card form, you can achieve this by setting `formsOfPayment` = `[cardOnsite]`, which will result in only the card form being displayed. This approach is applicable to other payment methods as well.
   </FAQItem>
   <FAQItem question="What are the minimum system requirements for the SDK integration?">
     It is required to have a device running Android 8 or higher (Android API level 26 or higher).
