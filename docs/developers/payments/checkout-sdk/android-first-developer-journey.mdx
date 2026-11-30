@@ -257,14 +257,4 @@ In both `cancelCallback` and `errorCallback`, the SDK must be reinitialized, eit
 
 ## What's Next?
 
-- [Android](/developers/payments/checkout-sdk/android/)
-- [**Checkout API**](/developers/payments/checkout-api/) — Create your first payment transaction
-- [**Error Codes**](/developers/reference/error-codes) — Error response reference
-
-**Recommended optional parameters:**
-
-- `formsOfPayment`
-- `setupPreload` (to reduce initialization time)
-
-`setupPreload` is an object taken from the transaction creation response. When passed to the SDK, it prevents it from requesting the transaction details on its own and therefore speed-ups the initialization process by several seconds. This `setupPreload` is a decoded JSON object to a `TransactionDetails` \
-For reference, check the example: [here](https://github.com/ottuco/ottu-android/blob/main/Example/app/src/main/java/com/ottu/CheckoutSampleActivity.kt)&#x20;
+- [**Android SDK Full Documentation**](/developers/payments/checkout-sdk/android/)

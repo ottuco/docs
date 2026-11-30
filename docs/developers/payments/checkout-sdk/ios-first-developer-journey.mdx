@@ -218,15 +218,4 @@ In both `cancelCallback` and `errorCallback`, the SDK must be reinitialized, eit
 
 ## What's Next?
 
-- [iOS](/developers/payments/checkout-sdk/ios/)
-- [**Checkout API**](/developers/payments/checkout-api/) — Create your first payment transaction
-- [**Error Codes**](/developers/reference/error-codes) — Error response reference
-
-**Recommended parameters**
-
-- `formsOfPayment` → Defines available payment methods
-- `setupPreload` → Preloads transaction details for faster initialization
-
-> `setupPreload` comes from the transaction creation response.\
-> Passing it prevents the SDK from re-fetching transaction details, reducing initialization time by **several seconds**. It is a decoded JSON object to a `TransactionDetails` object.\
-> See an example: [MainViewController.swift](https://github.com/ottuco/ottu-ios/blob/main/Example/OttuApp/MainViewController.swift#L259)
+- [**iOS SDK Full Documentation**](/developers/payments/checkout-sdk/ios/)
