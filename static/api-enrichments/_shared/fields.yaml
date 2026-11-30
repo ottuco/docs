@@ -30,9 +30,13 @@ customer_first_name:
   description: |
     The first name of the recipient of the payment. This field is used for various communications such as the invoice, receipt, email, SMS, or displayed on the payment page. It may also be sent to the payment gateway if necessary.
 
+    Up to 64 characters. It may only contain letters (any language), numbers, spaces, and the characters `-` `'` `.` `,`. Any other character, such as `<` or `>`, is rejected with a `400` error: `Enter a valid name. It may only contain letters, numbers, spaces, and the characters - ' . ,`
+
 customer_last_name:
   description: |
     The last name of the recipient of the payment. This field is used for various communications such as the invoice, receipt, email, SMS, or displayed on the payment page. It may also be sent to the payment gateway if necessary.
+
+    Up to 64 characters. It may only contain letters (any language), numbers, spaces, and the characters `-` `'` `.` `,`. Any other character, such as `<` or `>`, is rejected with a `400` error: `Enter a valid name. It may only contain letters, numbers, spaces, and the characters - ' . ,`
 
 customer_phone:
   description: |
