@@ -22,7 +22,7 @@ The country shows where the provider operates. International providers sell thei
 
 Ottu sends email notifications, such as payment links and receipts, from its own email service, so you do not need an email provider to start.
 
-To send from your own address, for example `payments@yourbusiness.com`, any email provider that offers SMTP works, in any country: for example Amazon SES, Mandrill (Mailchimp Transactional), Microsoft 365 or Google Workspace. Ottu support adds your address as a sender with your provider's SMTP details: host, port, user name, password, and whether it uses TLS. Ask your provider for these details, and follow the steps below to hand them over.
+To send from your own address, for example `payments@yourbusiness.com`, any email provider built for sending that offers SMTP with a user name and password works, in any country: for example Amazon SES, Mandrill (Mailchimp Transactional) or SendGrid. Mailbox services such as Microsoft 365 or Google Workspace often need their admin to allow SMTP sign-in or an app password: ask Ottu support first. Ottu support adds your address as a sender with your provider's SMTP details: host, port, user name, password, and whether it uses TLS. Ask your provider for these details, and follow the steps below to hand them over.
 
 :::tip
 Before you switch, ask your email provider to verify your domain (SPF and DKIM records). Without it, your customers' mailboxes may put Ottu's messages in spam.
