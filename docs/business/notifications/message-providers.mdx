@@ -1,14 +1,14 @@
 ---
 title: Message Providers
 sidebar_label: Message Providers
-description: The SMS companies and WhatsApp providers you can use with Ottu, by country, and how to get yours set up.
+description: The SMS companies, WhatsApp providers and email providers you can use with Ottu, by country, and how to get yours set up.
 ---
 
 import ProviderCatalog from "@site/src/components/ProviderCatalog";
 
 # Message Providers
 
-Ottu sends your [SMS](/business/notifications/sms) and [WhatsApp](/business/notifications/whatsapp/) notifications through a message provider: an SMS company or a WhatsApp business provider. The account with the provider is yours; Ottu connects to it.
+Ottu sends your [SMS](/business/notifications/sms) and [WhatsApp](/business/notifications/whatsapp/) notifications through a message provider: an SMS company or a WhatsApp business provider. The account with the provider is yours; Ottu connects to it. Email works differently: see [Which email provider can I use?](#which-email-provider-can-i-use)
 
 ## Which SMS or WhatsApp provider can I use?
 
@@ -17,6 +17,25 @@ Any provider in this catalogue. Switch between **SMS** and **WhatsApp**, and pic
 <ProviderCatalog />
 
 The country shows where the provider operates. International providers sell their service across many countries. For delivery to a specific country and for prices, ask the provider.
+
+## Which email provider can I use?
+
+Ottu sends email notifications, such as payment links and receipts, from its own email service, so you do not need an email provider to start.
+
+To send from your own address, for example `payments@yourbusiness.com`, use an email provider built for sending that offers SMTP (the standard way to send email) with a user name and password, in any country: for example Amazon SES, Mandrill (Mailchimp Transactional) or SendGrid.
+
+1. Ask your email provider for its SMTP details:
+   - host and port;
+   - user name and password;
+   - whether it uses TLS (an encrypted connection).
+2. Contact [Ottu support](mailto:support@ottu.com) with your Ottu Dashboard address and the sender address you want. Do not put the password in that email: support tells you how to hand it over safely.
+3. Support adds your address as a sender and confirms when Ottu's emails go out from it.
+
+Mailbox services such as Microsoft 365 or Google Workspace often need their admin to allow SMTP sign-in or an app password. Ask Ottu support before you choose one of them.
+
+:::tip
+Before you switch, ask your email provider to verify your domain with SPF and DKIM records (DNS records that prove the email really comes from you). Without them, your customers' mailboxes may put Ottu's messages in spam.
+:::
 
 ## How do I get a provider set up?
 
@@ -31,7 +50,7 @@ Do not write a password, API key or token in an email or a chat message.
 
 ## My provider is not on the list
 
-Contact [Ottu support](mailto:support@ottu.com) with the provider's name and website. Support tells you whether it can be added.
+Contact [Ottu support](mailto:support@ottu.com) with the provider's name and website. Support tells you whether it can be added. For email, you do not need a provider from a list: any provider with SMTP works.
 
 ## What's Next?
 
