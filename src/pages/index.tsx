@@ -14,7 +14,7 @@ const gateways = (gatewaysData as Gateway[]).filter(
 );
 
 const STATS = [
-  { value: "50+", label: "Payment Gateways" },
+  { value: "50+", label: "Connectors" },
   { value: "15+", label: "Countries" },
   { value: "1", label: "Unified API" },
   { value: "L1", label: "PCI DSS Certified" },
@@ -66,7 +66,7 @@ const WHY_OTTU = [
     icon: "⇄",
   },
   {
-    title: "Multi-Gateway Orchestration",
+    title: "Multi-Connector Orchestration",
     desc: "Connect multiple payment providers from one platform. No duplicate integrations. No fragmented operations.",
     icon: "⊞",
   },
@@ -125,7 +125,7 @@ function Hero() {
           <span className={styles.heroAccent}>Switch freely.</span>
         </Heading>
         <p className={styles.heroSub}>
-          Ottu connects your business to 50+ payment gateways through one
+          Ottu connects your business to 50+ payment providers through one
           unified API. Configure routing, add providers, and change acquirers —
           without rebuilding your integration.
         </p>
@@ -179,7 +179,7 @@ function AudienceCards() {
           <div className={styles.audienceIcon}>{"</>"}</div>
           <h2 className={styles.audienceTitle}>For Developers</h2>
           <p className={styles.audienceDesc}>
-            Build against one API for cards, wallets, and gateways. Add
+            Build against one API for cards, wallets, and connectors. Add
             providers and payment methods without changing your code.
           </p>
           <div className={styles.quickLinks}>
@@ -202,7 +202,7 @@ function AudienceCards() {
           <h2 className={styles.audienceTitle}>For Business Users</h2>
           <p className={styles.audienceDesc}>
             Control your payment stack from one platform — routing rules,
-            gateway connections, transaction monitoring, and provider switching
+            connectors, transaction monitoring, and provider switching
             on your terms.
           </p>
           <div className={styles.quickLinks}>
@@ -316,7 +316,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title="Payment Processing Documentation"
-      description="Own your payment stack with Ottu. One API, 50+ gateways, smart routing, zero lock-in. PCI DSS Level 1 certified."
+      description="Own your payment stack with Ottu. One API, 50+ connectors, smart routing, zero lock-in. PCI DSS Level 1 certified."
     >
       <main>
         <Hero />
