@@ -14,7 +14,7 @@ const gateways = (gatewaysData as Gateway[]).filter(
 );
 
 const STATS = [
-  { value: "50+", label: "Connectors" },
+  { value: "45+", label: "Connectors" },
   { value: "15+", label: "Countries" },
   { value: "1", label: "Unified API" },
   { value: "L1", label: "PCI DSS Certified" },
@@ -31,7 +31,7 @@ const DEV_LINKS = [
 
 const BIZ_LINKS = [
   { label: "Routing Rules", to: "/business/payments/routing" },
-  { label: "Gateway Management", to: "/business/payments/gateways" },
+  { label: "Connectors", to: "/business/payments/gateways" },
   { label: "Transactions", to: "/business/payment-management/" },
   { label: "Notifications", to: "/business/notifications/" },
 ];
@@ -286,7 +286,7 @@ function GatewayStrip() {
   return (
     <section className={styles.gatewayStrip}>
       <div className={styles.gatewayStripInner}>
-        <div className={styles.gatewayLabel}>Supported Gateways</div>
+        <div className={styles.gatewayLabel}>Supported Payment Providers</div>
         <div className={styles.gatewayLogos}>
           {gateways.map((gw) => (
             <GatewayLogo key={gw.slug} gateway={gw} />
