@@ -1,7 +1,7 @@
 ---
 title: Export Transactions and Generate a Report
 sidebar_label: Export Transactions
-description: How to export your transactions or generate a report of your payments from the Ottu Dashboard, export only unpaid transactions, and what to do when an export is slow.
+description: How to export your transactions or generate a report of your payments from the Ottu Dashboard, export only unpaid transactions, export wallet accounts and event bookings, find your files in Generated Reports, and what to do when an export is slow.
 ---
 
 import StepShow, { Step } from "@site/src/components/StepShow";
@@ -42,7 +42,7 @@ Need the same report every day, week or month, sent by email or SFTP? Set up a [
   </Step>
 </StepShow>
 
-You can leave the page while the file is prepared. To come back later, click **Generated Reports** in the sidebar. Each file stays there until the date in its **Available until** column. You see only your own exports.
+You can leave the page while the file is prepared. To come back later, click **Generated Reports** in the sidebar. Each file stays there until the date in its **Available until** column, 30 days after the export. You see only your own exports. See [Find your files in Generated Reports](#find-your-files-in-generated-reports) for what each column and icon means.
 
 The file has one row per payment. Refunds, voids and captures made on a payment are not separate rows.
 
@@ -113,9 +113,69 @@ The columns come from the plugin's dashboard report configuration. An administra
 
 Users with the **Can view export settings** permission also see the list of columns in the export window and can untick the ones they do not want.
 
+## Where else can I export?
+
+Every plugin's **Transactions** table has the same **Export Transactions** button, and it works as in [How do I export my transactions?](#how-do-i-export-my-transactions): the file covers that table only, and it lands in **Generated Reports**.
+
+| What you export | Where to click |
+|---|---|
+| Payment Request transactions | **Payment Request** > **Transactions** > **Export Transactions** |
+| Deleted paid transactions | **Payment Request** > **Deleted Paid Transactions** > **Export Transactions** (the same in Bulk, Customer payment, Catalogue and E-commerce) |
+| Bulk transactions | **Bulk** > **Transactions** > **Export Transactions** |
+| Customer payment transactions | **Customer payment** > **Transactions** > **Export Transactions** |
+| Catalogue transactions | **Catalogue** > **Transactions** > **Export Transactions** |
+| E-commerce transactions | **E-commerce** > **Transactions** > **Export Transactions** |
+| Refunds | **Refund Transactions** > **Export Transactions** |
+| Wallet accounts | **Wallet** > **Accounts** > **Export**: see [How do I export wallet data?](#how-do-i-export-wallet-data) |
+| One wallet account's entries | **Wallet** > **Accounts** > open the account > **Export Entries** |
+| Event bookings | **Events** > **Bookings** > **Export Bookings**: see [How do I export event bookings?](#how-do-i-export-event-bookings) |
+
+**Invoices**, **Bulk Uploads**, **Access Logs** and **Tickets** have no export. You see only the sections of the [plugins](/business/plugins) turned on for your account: if one is missing, ask Ottu support.
+
+## How do I export wallet data?
+
+If you use the [M-Wallet](/business/wallet/), you can export the list of wallet accounts, or the entries of one account. Both files land in **Generated Reports** > **Wallet Exports**.
+
+**The list of wallet accounts** (one row per customer wallet, with its currency, status, balance and available balance):
+
+1. Go to **Wallet** > **Accounts** and click **Export**, next to **Filter**.
+2. Optional: narrow the export by **Customer ID**, **Currency**, **Status**, **Date From** and **Date To**. Leave them empty to export every account.
+3. Under **File Format**, choose **CSV** or **XLSX**, then click **Export**.
+4. Ottu opens **Generated Reports** > **Wallet Exports**, with your file at the top. Click its download icon when it is ready.
+
+**The entries of one account** (credits, debits and reservations): open the account and click **Export Entries**. The steps, with screenshots, are on the M-Wallet page: [Exporting](/business/wallet/#exporting).
+
+## How do I export event bookings?
+
+If you use the Events plugin, you can export the bookings of your events. This export does **not** go to Generated Reports: it has its own list in **Events** > **Event Reports**.
+
+<StepShow>
+  <Step image="/img/business/payment-management/event-bookings-01-export-button.png" alt="The Events Bookings page with the Export Bookings button next to Filter">
+    Go to **Events** > **Bookings** and click **Export Bookings**, next to **Filter**.
+  </Step>
+  <Step image="/img/business/payment-management/event-bookings-02-file-type.png" alt="The Export Bookings menu with Select file type: CSV or XLSX">
+    Under **Select file type**, choose **CSV** or **XLSX**, then click **Export Bookings** in the menu. The message "Your export request was successful" confirms it.
+  </Step>
+  <Step image="/img/business/payment-management/event-bookings-04-event-reports.png" alt="The Event Booking Reports list with the download icon in the Download URL column">
+    Go to **Events** > **Event Reports** and click the download icon in the **Download URL** column of your export.
+  </Step>
+</StepShow>
+
+The file has one row per booking: the event, quantity, customer name, purchase type (free or paid), email, event date, booking date and customer phone.
+
+## Find your files in Generated Reports
+
+Click **Generated Reports** in the sidebar. The page has two tabs:
+
+- **Transaction Exports** (opens first): every transactions export, newest first. The columns show the export date, the plugin (**Module**), the file type, the number of records, the size, the period the data covers (**Duration**), who exported it, and **Available until**, 30 days after the export.
+- **Wallet Exports**: wallet account and entry exports. This tab shows when the export was requested, the file type, the number of records and who requested it. It has no **Available until** column.
+
+In the download column, a green arrow means the file is ready: click it to download the file again as often as you need until it expires. A turning circle means it is still being prepared. A red **X** means the export failed: hover over it to read why, and see [My export takes too long or never finishes](#my-export-takes-too-long-or-never-finishes).
+
 ## What's Next?
 
 - [Search & Filter Payments](/business/payment-management/search-and-filter) -- Show only paid or unpaid transactions, or find one transaction
 - [Transaction Reports](/business/settings/transaction-reports) -- Schedule reports by email or SFTP
 - [Transaction States](/business/payment-management/transaction-states) -- What Paid, Pending, Expired and the other states mean
+- [M-Wallet](/business/wallet/) -- Wallet accounts, entries and their exports
 - [Settlements](/business/payment-management/settlements) -- What to check when the money has not reached your bank
