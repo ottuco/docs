@@ -84,7 +84,7 @@ Ottu support sends the Magento 2 extension and installs it with you, because the
 From Magento 2.4, the MPGS and KNET options keep the customer's cart when they come back from a failed or cancelled payment.
 
 :::tip
-If a payment times out on the way back to your store, ask your hosting to raise PHP's time limit for Magento's `pub` folder (for example `set_time_limit(45);` in `pub/.user.ini`).
+If a payment times out on the way back to your store, ask your hosting to raise PHP's `max_execution_time` for Magento's `pub` folder, for example with the line `max_execution_time = 45` in `pub/.user.ini`.
 :::
 
 ### Install on OpenCart
