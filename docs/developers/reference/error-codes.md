@@ -133,7 +133,7 @@ Some endpoints return specific error codes beyond the standard HTTP errors:
 
 | HTTP | Code | When |
 |:----:|------|------|
-| 400 | Operation not supported | The payment gateway doesn't support this operation (e.g., refund) |
+| 400 | Operation not supported | The connector doesn't support this operation (e.g., refund) |
 | 400 | Invalid state for operation | Transaction is not in a valid state for the requested operation (see [State Groups](/developers/reference/payment-states#state-groups)) |
 | 400 | Amount exceeds balance | Refund or capture amount exceeds the available amount |
 
@@ -176,7 +176,7 @@ Some endpoints return specific error codes beyond the standard HTTP errors:
   </FAQItem>
 
   <FAQItem question="Are error response formats consistent across all endpoints?">
-    Most endpoints follow the standard error format documented above. Gateway-specific operations may include additional fields in the response (e.g., `pg_response` for operation errors). For normalized gateway fields, see [PG Params](/developers/webhooks/pg-params). Always check the `message` field for human-readable details.
+    Most endpoints follow the standard error format documented above. Connector-specific operations may include additional fields in the response (e.g., `pg_response` for operation errors). For normalized payment provider fields, see [Connector Params](/developers/webhooks/pg-params). Always check the `message` field for human-readable details.
   </FAQItem>
 </FAQ>
 

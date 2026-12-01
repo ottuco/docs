@@ -85,7 +85,7 @@ Click **Add Flexible Report Config**, then fill in the fields below.
 
 Each report configuration has a **Fields** section that sets the columns of the report file. It has two lists:
 
-- **Available Headers**: every column you can add. This covers the transaction's own fields, values from the payment gateway's response, calculated values such as the customer's full name, the plugin's custom fields, and extra columns such as **Application** (the application that created the payment). Hover over a header's info icon to see what it holds.
+- **Available Headers**: every column you can add. This covers the transaction's own fields, values from the payment provider's response, calculated values such as the customer's full name, the plugin's custom fields, and extra columns such as **Application** (the application that created the payment). Hover over a header's info icon to see what it holds.
 - **Selected Headers**: the columns that go into the file, in this order.
 
 ### Adding Report Fields
@@ -95,7 +95,7 @@ Each report configuration has a **Fields** section that sets the columns of the 
 3. In the form that opens, change the English or Arabic label if you want. The label is the column title in the file. An English label can use only letters, digits and spaces.
 4. Drag the selected headers into the order you want. Double-click a selected header to edit its label again.
 
-To add a column with the same value on every row, such as a merchant code, click **Add Static Header** and fill in **Field Name**, **English Header Name**, **Arabic Header Name** (optional), **Static Value** and **Formatter** (**String**, **Decimal**, **Date** or **Date Time**). The button works once at least one transaction or gateway header is selected.
+To add a column with the same value on every row, such as a merchant code, click **Add Static Header** and fill in **Field Name**, **English Header Name**, **Arabic Header Name** (optional), **Static Value** and **Formatter** (**String**, **Decimal**, **Date** or **Date Time**). The button works once at least one transaction or payment provider header is selected.
 
 ### Dashboard Export
 

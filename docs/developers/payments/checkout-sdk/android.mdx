@@ -304,7 +304,7 @@ The `formsOfPayment` parameter allows customization of the payment methods displ
 
 - **`cardOnsite`**: A direct payment method (onsite checkout) where cardholder data (CHD) is entered directly in the SDK. If 3DS authentication is required, a payment provider is involved.
 - `tokenPay`: Uses [tokenization](../../../cards-and-tokens) to securely store and process customers' payment information.
-- `redirect`: Redirects customers to an external [payment gateway](../../payment-methods#activating-payment-gateway-codes) or a third-party payment processor to complete the transaction.
+- `redirect`: Redirects customers to an external [payment provider](../../payment-methods#activating-payment-gateway-codes) or a third-party payment processor to complete the transaction.
 - `stcPay`: Requires customers to enter their mobile number and authenticate with an OTP sent to their device to complete the payment.
 - `flexMethods`: Allows payments to be split into multiple installments. These methods, also known as BNPL (Buy Now, Pay Later), support providers such as Tabby and Tamara.
 
@@ -343,7 +343,7 @@ By default, **BottomSheet mode** is used, as was implemented in previous release
 If 0 is passed, an exception is thrown by the SDK, which must be handled by the parent app.
 :::
 
-- `defaultSelectedPgCode` is a PG code that will be automatically selected. The SDK searches for the payment option with the matching PG code and selects it if found. If no match is found, no selection is made.
+- `defaultSelectedPgCode` is a connector code that will be automatically selected. The SDK searches for the payment option with the matching connector code and selects it if found. If no match is found, no selection is made.
 
 All these parameters are optional and are constructed using the following function:
 
@@ -695,7 +695,7 @@ This payment option facilitates direct payments within the mobile SDK. A user-fr
   <img src="/img/checkout-sdk/image%20%2896%29.png" alt="Onsite checkout screen" />
 </figure>
 
-The SDK supports multiple instances of onsite checkout payments. Therefore, for each payment method with a PG code of `ottu_pg`, the card form (as shown above) will be displayed.
+The SDK supports multiple instances of onsite checkout payments. Therefore, for each payment method with a connector code of `ottu_pg`, the card form (as shown above) will be displayed.
 
 <figure className="checkout-sdk-figure">
   <img src="/img/checkout-sdk/image%20%283%29%20%281%29.png" alt="Onsite checkout with multiple payment options" />
@@ -703,7 +703,7 @@ The SDK supports multiple instances of onsite checkout payments. Therefore, for 
 
 :::info
 
-Fees are not displayed for onsite checkout instances due to the support of multiple card types through omni PG (multi-card) configurations. The presence of multiple payment icons also indicates this multi-card functionality.
+Fees are not displayed for onsite checkout instances due to the support of multiple card types through omni connector (multi-card) configurations. The presence of multiple payment icons also indicates this multi-card functionality.
 :::
 
 ## M-Wallet {#ottu-wallet}

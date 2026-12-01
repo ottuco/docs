@@ -503,7 +503,7 @@ export default function RecurringDemoInner() {
                 <ApiPanel label="POST /b/pbl/v2/payment-methods/" data={state.pmRequest} />
                 <ApiPanel label="Response — Payment Methods" data={state.pmResponse} />
                 <p className={styles.cardDescription}>
-                  Found {state.pgCodes.length} auto-debit eligible gateway{state.pgCodes.length !== 1 ? "s" : ""}: <code>{state.pgCodes.join(", ")}</code>
+                  Found {state.pgCodes.length} auto-debit eligible connector{state.pgCodes.length !== 1 ? "s" : ""}: <code>{state.pgCodes.join(", ")}</code>
                 </p>
                 {state.phase === "step1_done" && (
                   <div className={styles.actions}>

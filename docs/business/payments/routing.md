@@ -93,7 +93,7 @@ These narrow immediately to one best payment connection.
 | **Distribution** | Distributes traffic by fixed percentages across connections. Example: `KNET1` 20%, `KNET2` 50%, `KNET3` 30% |
 | **Success Rate** | Picks the connection with the highest recent approval rate |
 | **Cost-Optimized** | Picks the connection with the lowest effective fee |
-| **Round Robin** | Distributes transactions evenly across connections by cycling through gateways |
+| **Round Robin** | Distributes transactions evenly across connections by cycling through connectors |
 | **Fallback** | Acts as a safety net — sends to a default connection if no other options are available |
 
 ## FAQ
@@ -103,7 +103,7 @@ These narrow immediately to one best payment connection.
     It will be rerouted according to the configured routing rules or fallback option.
   </FAQItem>
   <FAQItem question="How does Round Robin distribute transactions?">
-    It distributes transactions evenly across multiple payment connections, ensuring balanced load by sequentially cycling through available gateways.
+    It distributes transactions evenly across multiple payment connections, ensuring balanced load by sequentially cycling through available connectors.
   </FAQItem>
   <FAQItem question="What is the purpose of a Fallback option?">
     The Fallback option ensures transactions still get processed by sending them to a default payment connection if no other connections are available.
@@ -112,7 +112,7 @@ These narrow immediately to one best payment connection.
     It directs a transaction to a specific payment connection based on the card's BIN (Bank Identification Number). If a match is found, the transaction is routed accordingly.
   </FAQItem>
   <FAQItem question="How does Country-Based Routing work?">
-    It uses the issuing country of the card to determine the payment connection. Transactions are routed to gateways configured for that specific country.
+    It uses the issuing country of the card to determine the payment connection. Transactions are routed to connectors configured for that specific country.
   </FAQItem>
   <FAQItem question="What happens if no routing rule matches?">
     The system triggers the Fallback Routing option to ensure the transaction is processed by a default connection.
@@ -121,6 +121,6 @@ These narrow immediately to one best payment connection.
 
 ## What's Next?
 
-- **[Payment Gateways](/business/payments/gateways)** — Browse all supported gateways
+- **[Connectors](/business/payments/gateways)** — Browse all supported connectors
 - **[Currencies](/business/payments/currencies)** — Multi-currency exchange configuration
 - **[Settings](/business/settings/)** — Configure global settings and webhooks

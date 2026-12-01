@@ -139,11 +139,11 @@ function reducer(state: State, action: Action): State {
 
 const STEPS = [
   { num: 1, title: "Select Country", description: "Choose the customer's country to set the currency for this payment. The selected currency determines which payment methods are available." },
-  { num: 2, title: "Discover Payment Methods", description: "Call the Payment Methods API to find available gateways for the selected currency. These update automatically when you add or remove gateways in the control panel." },
+  { num: 2, title: "Discover Payment Methods", description: "Call the Payment Methods API to find available connectors for the selected currency. These update automatically when you add or remove connectors in the control panel." },
   { num: 3, title: "Create Payment Session", description: "Call the Checkout API with the discovered pg_codes to create a payment session. You'll get a session_id and checkout_url." },
   { num: 4, title: "Accept Payment", description: "Choose how the customer pays: redirect to the hosted checkout page, or embed the Checkout SDK directly on your site." },
   { num: 5, title: "Webhook Notification", description: "Ottu posts the payment result to your webhook_url. This is the primary way to confirm payment status server-side." },
-  { num: 6, title: "Understand pg_params", description: "The webhook payload includes pg_params — normalized gateway response fields that work consistently across all payment gateways." },
+  { num: 6, title: "Understand pg_params", description: "The webhook payload includes pg_params — normalized payment provider response fields that work consistently across all connectors." },
   { num: 7, title: "Payment Status Query", description: "As a fallback when webhooks don't arrive, query the payment status directly. The response mirrors the webhook payload." },
 ];
 
@@ -685,10 +685,10 @@ export default function PaymentJourneyInner() {
                 {[
                   { name: "result", desc: "Normalized transaction result" },
                   { name: "card_number", desc: "Masked card number (PAN)" },
-                  { name: "auth_code", desc: "Authorization code from gateway" },
-                  { name: "transaction_id", desc: "Gateway transaction identifier" },
+                  { name: "auth_code", desc: "Authorization code from payment provider" },
+                  { name: "transaction_id", desc: "Payment provider transaction identifier" },
                   { name: "rrn", desc: "Retrieval Reference Number" },
-                  { name: "decision", desc: "Gateway's final decision" },
+                  { name: "decision", desc: "Payment provider's final decision" },
                 ].filter(f => state.webhookPayload.pg_params[f.name]).map(field => (
                   <div className={styles.pgParam} key={field.name}>
                     <p className={styles.pgParamName}>{field.name}</p>
@@ -702,12 +702,12 @@ export default function PaymentJourneyInner() {
                 ))}
               </div>
               <p className={styles.cardDescription}>
-                Use <code>pg_params</code> instead of parsing raw <code>gateway_response</code>. These fields are normalized across all payment gateways — switching gateways requires zero code changes.
+                Use <code>pg_params</code> instead of parsing raw <code>gateway_response</code>. These fields are normalized across all connectors — switching connectors requires zero code changes.
               </p>
             </>
           ) : (
             <p className={styles.cardDescription}>
-              The <code>pg_params</code> object normalizes gateway responses into consistent fields like <code>card_number</code>, <code>auth_code</code>, <code>result</code>, and <code>rrn</code> — regardless of which gateway processed the payment.
+              The <code>pg_params</code> object normalizes payment provider responses into consistent fields like <code>card_number</code>, <code>auth_code</code>, <code>result</code>, and <code>rrn</code> — regardless of which connector processed the payment.
             </p>
           )}
           {!isStepExpanded(6) && (

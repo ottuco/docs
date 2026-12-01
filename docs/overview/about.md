@@ -4,12 +4,12 @@ Ottu is a payment orchestration platform built for the Middle East and expanding
 
 ## What Ottu Does
 
-Ottu provides a single integration point for accepting payments across multiple gateways, currencies, and payment methods. Rather than integrating each gateway separately, merchants connect to Ottu once and gain access to the entire payment ecosystem.
+Ottu provides a single integration point for accepting payments across multiple payment providers, currencies, and payment methods. Rather than integrating each payment provider separately, merchants connect to Ottu once and gain access to the entire payment ecosystem.
 
 ### Core Capabilities
 
 - **50+ Payment Gateways** — Banks (KNET, MPGS, Cybersource), fintechs (Checkout.com, Tap, MyFatoorah), BNPL (Tabby, Tamara), and digital wallets (STC Bank, BenefitPay). See the full [Payment Gateway catalog](/business/payments/gateways).
-- **Smart Payment Routing** — Route payments by BIN, card country, scheme, amount, and real-time success rate. Automatic fallback when a gateway is down. See [Payment Routing](/business/payments/routing).
+- **Smart Payment Routing** — Route payments by BIN, card country, scheme, amount, and real-time success rate. Automatic fallback when a payment provider is down. See [Payment Routing](/business/payments/routing).
 - **Multi-Currency** — Accept payments in multiple currencies with configurable exchange rates and markup fees. See [Currencies](/business/payments/currencies).
 - **Notifications** — Automated Email, SMS, and WhatsApp notifications at every stage of the payment lifecycle. See [Notifications](/business/notifications/).
 - **Plugins** — Payment Request links, E-Commerce checkout, and Bulk Payment processing. See [Plugins](/business/plugins/).
@@ -27,12 +27,12 @@ Integrate Ottu's [Checkout API](/developers/payments/checkout-api), embed the [C
 
 ### Business Users
 
-Configure [payment gateways](/business/payments/gateways), track [transactions](/business/payment-management/), manage [notifications](/business/notifications/), and customize [settings](/business/settings/) — all from the Ottu dashboard.
+Configure [connectors](/business/payments/gateways), track [transactions](/business/payment-management/), manage [notifications](/business/notifications/), and customize [settings](/business/settings/) — all from the Ottu dashboard.
 
 ## Getting Started
 
 - **[Developer Documentation](/developers/getting-started)** — API keys, first API call, SDK setup
-- **[Business Guide](/business/)** — Dashboard, gateways, payment management, notifications
+- **[Business Guide](/business/)** — Dashboard, connectors, payment management, notifications
 
 ## Support
 

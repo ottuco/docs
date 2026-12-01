@@ -283,7 +283,7 @@ Available options for `formsOfPayment`:
 - `stcPay`: Requires customers to enter their mobile number and authenticate with an OTP sent to their device to complete the payment.
 - `cardOnsite`: Enables direct payments (onsite checkout), where Cardholder Data (CHD) is entered directly in the SDK. If 3DS authentication is required, a payment provider is involved in the process.
 - `tokenPay`: Uses tokenization to securely store and process customers' payment information.
-- `redirect`: Redirects customers to an external payment gateway or a third-party payment processor to complete the transaction.
+- `redirect`: Redirects customers to an external payment provider or a third-party payment processor to complete the transaction.
 
 #### **displaySettings** _`object`_ _`optional`_
 
@@ -333,7 +333,7 @@ By default, **BottomSheet mode** is used, as set in previous releases. **List mo
 &#x20;If 0 is set, the SDK will throw an exception that the parent app must handle.
 :::
 
-- **`defaultSelectedPgCode`** is a payment gateway (PG) code that will be automatically selected. The SDK will look for the matching payment option and select it if found. If not found, no payment option will be selected.
+- **`defaultSelectedPgCode`** is a connector code that will be automatically selected. The SDK will look for the matching payment option and select it if found. If not found, no payment option will be selected.
 
 :::info
 
@@ -598,7 +598,7 @@ Detailed description of the `payload` for specific payment type you may find her
 
 When the [integration ](#apple-pay)between Ottu and Apple for Apple Pay is completed, the necessary checks to display the Apple Pay button are handled automatically by the Checkout SDK.
 
-1. **Initialization**: Upon initialization of the Checkout SDK with the provided [session_id](#sessionid-string-required) and payment gateway codes ([pg_codes](../../checkout-api)), several conditions are automatically verified:
+1. **Initialization**: Upon initialization of the Checkout SDK with the provided [session_id](#sessionid-string-required) and connector codes ([pg_codes](../../checkout-api)), several conditions are automatically verified:
    - It is confirmed that a `session_id` and `pg_codes` associated with the Apple Pay Payment Service have been supplied.
    - It is ensured that the customer is using an Apple device that supports Apple Pay. If the device is not supported, the button will not be shown, and an error message stating `This device doesn't support Apple Pay` will be displayed to inform the user of the compatibility issue.
    - It is verified that the customer has a wallet configured on their Apple Pay device. if the wallet is not configured (i.e., no payment cards are added), the Setup button will appear. Clicking on this button will prompt the Apple Pay wallet on the user's device to open, allowing them to configure it by adding payment cards.
@@ -609,11 +609,11 @@ This setup ensures a seamless integration and user experience, allowing customer
 
 #### KNET Integration
 
-Due to compliance requirements, KNET necessitates a popup displaying the payment result after each failed payment. This functionality is available only in the `cancelCallback` when there is a response from the payment gateway. As a result, the user must click on the Apple Pay button again to retry the payment.
+Due to compliance requirements, KNET necessitates a popup displaying the payment result after each failed payment. This functionality is available only in the `cancelCallback` when there is a response from the payment provider. As a result, the user must click on the Apple Pay button again to retry the payment.
 
 :::info
 
-The popup notification requirement is specific to the KNET payment gateway. Other payment gateways may have different requirements or notification mechanisms, so it is essential to follow the respective documentation for each payment gateway integration.
+The popup notification requirement is specific to the KNET payment provider. Other payment providers may have different requirements or notification mechanisms, so it is essential to follow the respective documentation for each payment provider integration.
 :::
 
 To properly handle the popup notification for KNET, the following code snippet should be implemented into your payment processing flow:
@@ -640,9 +640,9 @@ func cancelCallback(_ data: [String: Any] ? ) {
 
 The above code performs the following checks and actions:
 
-1. **Verification**: It first checks if the cancel object contains information about the payment gateway `payment_gateway_info`.
-2. **Payment Gateway Identification**: It then verifies if the `pg_name` property in `payment_gateway_info` is equal to "kpay", confirming that the payment gateway used is KNET.
-3. **Response Handling**: If the conditions are met, it retrieves the payment gateway's response from the `pg_response` property. If not available, it uses a default "Payment was cancelled." error message.
+1. **Verification**: It first checks if the cancel object contains information about the payment provider `payment_gateway_info`.
+2. **Payment Provider Identification**: It then verifies if the `pg_name` property in `payment_gateway_info` is equal to "kpay", confirming that the payment provider used is KNET.
+3. **Response Handling**: If the conditions are met, it retrieves the payment provider's response from the `pg_response` property. If not available, it uses a default "Payment was cancelled." error message.
 4. **Popup Notification**: Finally, it displays the error message in a popup using `self.present(alert, animated: true)` to notify the user about the failed payment.
 
 This setup ensures compliance with KNET's requirements and provides a clear user experience for handling failed payments.
@@ -668,7 +668,7 @@ Below is an example of how the onsite checkout screen appears:
   <img src="/img/checkout-sdk/image%20%282%29%20%281%29%20%281%29%20%281%29%20%281%29%20%281%29.png" alt="Onsite checkout screen" />
 </figure>
 
-The SDK supports multiple instances of onsite checkout payments. Therefore, for each payment method with a PG code of `ottu_pg`, the card form (as described above) will be displayed.
+The SDK supports multiple instances of onsite checkout payments. Therefore, for each payment method with a connector code of `ottu_pg`, the card form (as described above) will be displayed.
 
 <figure className="checkout-sdk-figure">
   <img src="/img/checkout-sdk/image%20%28102%29.png" alt="Onsite checkout with multiple payment options" />
@@ -676,7 +676,7 @@ The SDK supports multiple instances of onsite checkout payments. Therefore, for 
 
 :::info
 
-Fees are not shown for onsite checkout instances because the system supports payments through multiple cards (omni PG). The multiple payment icons indicate the availability of different card options.
+Fees are not shown for onsite checkout instances because the system supports payments through multiple cards (omni connector). The multiple payment icons indicate the availability of different card options.
 :::
 
 ## M-Wallet {#ottu-wallet}

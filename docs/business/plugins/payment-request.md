@@ -14,10 +14,10 @@ Looking for the steps to create a payment link and send it by SMS, email or What
 ## Key Characteristics
 
 - **Simple creation** — Fill out minimal details to generate a payment request directly from the dashboard.
-- **Multiple gateway options** — Choose from any [payment gateway](../payments/gateways.mdx) configured on your Ottu account.
+- **Multiple connector options** — Choose from any [connector](../payments/gateways.mdx) configured on your Ottu account.
 - **Shareable links** — Each request generates a unique, secure link you can send through any channel.
 - **Transaction tracking** — Monitor payment status in real time from the [Payment Management](../payment-management/index.md) section.
-- **Security built in** — All transactions are processed through PCI-compliant payment gateways.
+- **Security built in** — All transactions are processed through PCI-compliant payment providers.
 
 ## Plugin Configuration
 

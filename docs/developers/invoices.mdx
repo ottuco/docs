@@ -11,7 +11,7 @@ import { OTTU_CONNECT_BASE_URL } from "@site/src/constants/api";
 
 # Invoice API
 
-Ottu's Invoice API automates invoice generation for both online and walk-in customers. You create an invoice with line items, taxes, and discounts — Ottu generates a payment link ([checkout_url](/developers/payments/checkout-api)) that customers can use to view the invoice, download it as PDF, and pay directly. The API integrates with the [Checkout API](/developers/payments/checkout-api) under the hood, so invoices benefit from the same payment gateway support, webhooks, and transaction tracking.
+Ottu's Invoice API automates invoice generation for both online and walk-in customers. You create an invoice with line items, taxes, and discounts — Ottu generates a payment link ([checkout_url](/developers/payments/checkout-api)) that customers can use to view the invoice, download it as PDF, and pay directly. The API integrates with the [Checkout API](/developers/payments/checkout-api) under the hood, so invoices benefit from the same connector support, webhooks, and transaction tracking.
 
 :::tip[Boost Your Integration]
 Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/developers/getting-started/#boost-your-integration) for all available options.
@@ -26,7 +26,7 @@ Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/
 
 ## Setup
 
-1. **Payment Gateway** — a **Purchase** [Payment Gateway](/developers/payments/payment-methods) must be configured. The Invoice API does not support the Authorize type.
+1. **Connector** — a **Purchase** [connector](/developers/payments/payment-methods) must be configured. The Invoice API does not support the Authorize type.
 
 2. **Optional: `round` function** — when building a frontend for invoice creation, implement the same rounding logic Ottu uses (`ROUND_HALF_UP` per [Python decimal](https://docs.python.org/3.8/library/decimal.html#decimal.ROUND_HALF_UP)) to avoid discrepancy errors. Decimal places follow [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) currency standards.
 
@@ -86,7 +86,7 @@ VAL CALC fields are optional validators. If provided, Ottu checks them against i
 <StepGuide steps={[
   {
     title: "Retrieve pg_codes (optional)",
-    description: <>Call the <a href="/developers/payments/payment-methods">Payment Methods API</a> to get available gateway codes, or use a known <code>pg_code</code> directly.</>,
+    description: <>Call the <a href="/developers/payments/payment-methods">Payment Methods API</a> to get available connector codes, or use a known <code>pg_code</code> directly.</>,
   },
   {
     title: "Create the invoice",
@@ -219,10 +219,10 @@ The invoice calculation uses `ROUND_HALF_UP` at both item and invoice levels:
     It automates invoicing, saves time, reduces errors, and provides a seamless payment experience — customers receive a link, view the invoice, and pay directly.
   </FAQItem>
   <FAQItem question="What are the prerequisites?">
-    A **Purchase** [Payment Gateway](/developers/payments/payment-methods) and understanding of the [rounding function](#invoice-generation-logic). Optionally, the [Payment Methods API](/developers/payments/payment-methods) for dynamic `pg_codes`.
+    A **Purchase** [connector](/developers/payments/payment-methods) and understanding of the [rounding function](#invoice-generation-logic). Optionally, the [Payment Methods API](/developers/payments/payment-methods) for dynamic `pg_codes`.
   </FAQItem>
   <FAQItem question="Can I skip the Payment Methods API?">
-    Yes, if you know your `pg_code`. But using it ensures you stay informed about gateway changes.
+    Yes, if you know your `pg_code`. But using it ensures you stay informed about connector changes.
   </FAQItem>
   <FAQItem question="How do I handle authentication?">
     Use [Private API Key](/developers/getting-started/authentication#api-key-auth) or [Basic Authentication](/developers/getting-started/authentication#basic-auth). See [Authentication](/developers/getting-started/authentication).

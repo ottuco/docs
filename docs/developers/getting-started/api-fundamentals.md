@@ -17,10 +17,10 @@ POST https://<your-domain>.ottu.net/b/checkout/v1/pymt-txn/
 ```
 
 :::info[Sandbox vs Production]
-There are no separate sandbox and production URLs. The **MID (Merchant Identification Number)** configuration in the Ottu admin panel determines whether a payment gateway runs in sandbox or production mode. You can test with:
+There are no separate sandbox and production URLs. The **MID (Merchant Identification Number)** configuration in the Ottu admin panel determines whether a connector runs in sandbox or production mode. You can test with:
 
-- **Your own instance** — configure a MID as sandbox in the admin panel. Recommended for testing your specific gateway configuration.
-- **Shared sandbox** — `sandbox.ottu.net` has all payment gateways active in sandbox mode. Useful for quick tests without configuring your own instance.
+- **Your own instance** — configure a MID as sandbox in the admin panel. Recommended for testing your specific connector configuration.
+- **Shared sandbox** — `sandbox.ottu.net` has all connectors active in sandbox mode. Useful for quick tests without configuring your own instance.
 :::
 
 ## API Endpoints
@@ -30,7 +30,7 @@ There are no separate sandbox and production URLs. The **MID (Merchant Identific
 | **Checkout** | `/b/checkout/v1/pymt-txn/` | POST | [Create payment transaction](/developers/payments/checkout-api) |
 | | `/b/checkout/v1/pymt-txn/{session_id}/` | GET | [Retrieve payment transaction](/developers/payments/checkout-api) |
 | | `/b/checkout/v1/pymt-txn/{session_id}/` | PATCH | [Update payment transaction](/developers/payments/checkout-api) |
-| **Payment Methods** | `/b/pbl/v2/payment-methods/` | POST | [Discover available gateways](/developers/payments/payment-methods) |
+| **Payment Methods** | `/b/pbl/v2/payment-methods/` | POST | [Discover available connectors](/developers/payments/payment-methods) |
 | **Operations** | `/b/pbl/v2/operation/` | POST | [Refund, capture, void, cancel, expire, delete](/developers/operations) |
 | **PSQ** | `/b/pbl/v2/inquiry/` | POST | [Check payment status](/developers/payments/psq) |
 | **Native Payments** | `/b/pbl/v2/payment/apple-pay/` | POST | [Apple Pay direct payment](/developers/payments/native-payments) |
@@ -208,12 +208,12 @@ When you exceed the limit, the API returns `429 Too Many Requests`. Implement ex
 
 | Option | URL | Best for |
 |--------|-----|----------|
-| **Shared sandbox** | `sandbox.ottu.net` | Quick tests — all gateways active, public credentials available |
-| **Your own instance** | `<your-domain>.ottu.net` | Integration testing — verify your specific MID and gateway configuration |
+| **Shared sandbox** | `sandbox.ottu.net` | Quick tests — all connectors active, public credentials available |
+| **Your own instance** | `<your-domain>.ottu.net` | Integration testing — verify your specific MID and connector configuration |
 
-**Recommended workflow:** Start with the shared sandbox for rapid prototyping, then switch to your own instance to test with your actual gateway configuration before going live.
+**Recommended workflow:** Start with the shared sandbox for rapid prototyping, then switch to your own instance to test with your actual connector configuration before going live.
 
-For test card numbers per gateway, see [Sandbox & Test Cards](/developers/payments/sandbox/).
+For test card numbers per payment provider, see [Sandbox & Test Cards](/developers/payments/sandbox/).
 
 ## What's Next?
 

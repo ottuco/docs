@@ -9,7 +9,7 @@ A curated list of what's actually available to developers and merchants integrat
 - **[Interactive API Reference](/developers/apis/ottu-api/)** — browse every endpoint, view request and response schemas, and try calls directly in the browser.
 - **[Authentication](/developers/getting-started/authentication/)** — API keys, Basic Auth, and Public Key for the Checkout SDK.
 - **[API Fundamentals](/developers/getting-started/api-fundamentals/)** — pagination, rate limits, error handling, and amount formatting.
-- **[Sandbox & Test Cards](/developers/payments/sandbox/)** — the shared sandbox environment and test card numbers for each gateway.
+- **[Sandbox & Test Cards](/developers/payments/sandbox/)** — the shared sandbox environment and test card numbers for each payment provider.
 
 ### SDKs
 

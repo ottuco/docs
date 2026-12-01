@@ -169,7 +169,7 @@ const config: Config = {
               to: "/business/",
             },
             {
-              label: "Payment Gateways",
+              label: "Connectors",
               to: "/business/payments/gateways",
             },
             {

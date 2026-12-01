@@ -30,7 +30,7 @@ Enter the **Amount**. If your account has several currencies, choose the **Curre
 
 <Step image="/img/business/dashboard/create-form-top.png" spot="1.7,53.5,94.9,9.1" alt="The Gateway field of the Payment request form">
 
-Choose the **Gateway** the customer will pay through. If you have only one, it is already selected.
+Choose the **Gateway** (the connector) the customer will pay through. If you have only one, it is already selected.
 
 </Step>
 

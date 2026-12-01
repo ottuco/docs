@@ -16,7 +16,7 @@ The Notifications API lets you manually send or resend transaction notifications
 
 **Benefits:**
 
-- **Error recovery** — resend notifications after resolving SMS gateway, email provider, or WhatsApp service issues.
+- **Error recovery** — resend notifications after resolving SMS provider, email provider, or WhatsApp service issues.
 - **Contact updates** — re-notify customers when their email or phone details change.
 - **Manual control** — trigger notifications on demand when automatic delivery fails or is delayed.
 
@@ -26,7 +26,7 @@ Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/
 
 ## When to Use
 
-- **Payment notification failed** — SMS gateway or email provider had an outage, and the customer didn't receive the payment link or receipt.
+- **Payment notification failed** — SMS provider or email provider had an outage, and the customer didn't receive the payment link or receipt.
 - **Customer updated contact info** — email or phone number changed after the transaction was created.
 - **Manual resend needed** — business process requires re-sending a notification for a specific transaction state.
 - **Template-based messaging** — send notifications using pre-configured templates for custom communication flows.
@@ -137,7 +137,7 @@ The API allows unlimited resends, but overuse can frustrate customers and increa
 
 #### Handle errors gracefully
 
-Check the API response for failures. Build retry mechanisms or alerts for third-party service issues (SMS gateway downtime, email bounces).
+Check the API response for failures. Build retry mechanisms or alerts for third-party service issues (SMS provider downtime, email bounces).
 
 #### Secure API requests
 

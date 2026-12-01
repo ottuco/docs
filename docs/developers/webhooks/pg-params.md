@@ -1,6 +1,6 @@
 ---
-title: PG Params
-sidebar_label: PG Params
+title: Connector Params
+sidebar_label: Connector Params
 description: Unified payment gateway response fields — search and browse all pg_params fields that Ottu normalizes across 60+ gateways.
 ---
 
@@ -9,7 +9,7 @@ import TabItem from "@theme/TabItem";
 import PGParamsReference from "@site/src/components/PGParamsReference";
 import FAQ, { FAQItem } from '@site/src/components/FAQ';
 
-# PG Params
+# Connector Params
 
 Every payment gateway returns transaction results in its own format — different field names, different nesting structures, even different response shapes for the same gateway depending on the transaction type. Ottu sits in front of [60+ payment gateways](https://enc.ottu.me/business/payments/gateways/) and normalizes all of these varied responses into a consistent set of fields called **`pg_params`**.
 
