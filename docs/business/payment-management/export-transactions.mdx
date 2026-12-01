@@ -115,12 +115,12 @@ Users with the **Can view export settings** permission also see the list of colu
 
 ## Where else can I export?
 
-Every plugin's **Transactions** table has the same **Export Transactions** button, and it works as in [How do I export my transactions?](#how-do-i-export-my-transactions): the file covers that table only, and it lands in **Generated Reports**.
+Each plugin's **Transactions** and **Deleted Paid Transactions** tables, and the **Refund Transactions** page, have the same **Export Transactions** button. It works as in [How do I export my transactions?](#how-do-i-export-my-transactions): the file covers that table only, and it lands in **Generated Reports**. Wallet and event bookings have their own export, at the end of the table.
 
 | What you export | Where to click |
 |---|---|
 | Payment Request transactions | **Payment Request** > **Transactions** > **Export Transactions** |
-| Deleted paid transactions | **Payment Request** > **Deleted Paid Transactions** > **Export Transactions** (the same in Bulk, Customer payment, Catalogue and E-commerce) |
+| Deleted paid transactions | **Deleted Paid Transactions** > **Export Transactions**, in each of Payment Request, Bulk, Customer payment, Catalogue and E-commerce |
 | Bulk transactions | **Bulk** > **Transactions** > **Export Transactions** |
 | Customer payment transactions | **Customer payment** > **Transactions** > **Export Transactions** |
 | Catalogue transactions | **Catalogue** > **Transactions** > **Export Transactions** |
@@ -154,7 +154,7 @@ If you use the Events plugin, you can export the bookings of your events. This e
     Go to **Events** > **Bookings** and click **Export Bookings**, next to **Filter**.
   </Step>
   <Step image="/img/business/payment-management/event-bookings-02-file-type.png" alt="The Export Bookings menu with Select file type: CSV or XLSX">
-    Under **Select file type**, choose **CSV** or **XLSX**, then click **Export Bookings** in the menu. The message "Your export request was successful" confirms it.
+    Under **Select file type**, choose **CSV** or **XLSX**, then confirm with the **Export Bookings** link at the bottom of the menu. The message "Your export request was successful" confirms it.
   </Step>
   <Step image="/img/business/payment-management/event-bookings-04-event-reports.png" alt="The Event Booking Reports list with the download icon in the Download URL column">
     Go to **Events** > **Event Reports** and click the download icon in the **Download URL** column of your export.
@@ -162,6 +162,10 @@ If you use the Events plugin, you can export the bookings of your events. This e
 </StepShow>
 
 The file has one row per booking: the event, quantity, customer name, purchase type (free or paid), email, event date, booking date and customer phone.
+
+:::note
+This file holds your customers' names, emails and phone numbers. Store it and share it only as your data protection rules allow.
+:::
 
 ## Find your files in Generated Reports
 
