@@ -1,6 +1,7 @@
 ---
 title: Integrations
 sidebar_label: Integrations
+description: Ottu plugins for Shopify, WooCommerce, Magento, OpenCart, Odoo, Lightspeed, CS-Cart, nopCommerce, Laravel, WHMCS and QuickBooks, what each one supports and how to install it.
 ---
 
 import StepGuide from "@site/src/components/StepGuide";
@@ -21,16 +22,88 @@ Unlock the full potential of your e-commerce suite with Ottu's RESTful API. Well
 
 ### Plug-In Integration
 
-Ottu provides pre-built plugins for popular e-commerce platforms:
+Ottu has a ready-made plugin for each of the e-commerce platforms below. See [E-commerce platform plugins](#e-commerce-platform-plugins) for the full list, what each plugin supports and how to install it.
 
-| Platform                    | Plugin Available                                         |
-| --------------------------- | -------------------------------------------------------- |
-| **Shopify**                 | Ottu Payment App ([install guide](#shopify-integration)) |
-| **WordPress / WooCommerce** | Ottu WooCommerce Plugin                                  |
-| **Magento**                 | Ottu Magento Extension                                   |
-| **PrestaShop**              | Ottu PrestaShop Module                                   |
-| **OpenCart**                | Ottu OpenCart Extension                                  |
-| **NopCommerce**             | Ottu NopCommerce Plugin                                  |
+## E-commerce platform plugins
+
+A platform plugin adds Ottu to the checkout of your online store, so your customers pay through your Ottu [connectors](/business/payments/gateways) without any code on your side. Ottu has a plugin for 11 platforms:
+
+| Platform | Tested versions | What the customer can pay with | Install guide |
+|---|---|---|---|
+| **Shopify** | Shopify (cloud) | Ottu checkout | [Install the Ottu Payment App](#shopify-integration) |
+| **WooCommerce** (WordPress) | WordPress 5.5 to 5.9, WooCommerce 4.5 to 6.2 | Ottu checkout, MPGS, FSS cards, American Express (MiGS), OmanNet, Cybersource (Oman), Apple Pay, Benefit, STC Pay, Tamara, Tabby | [Install on WooCommerce](#install-on-woocommerce) |
+| **Magento 2** | 2.3.3 to 2.4.5-p1 | Ottu checkout, cards, MPGS, MiGS, FSS cards, OmanNet, Cybersource (Oman), Apple Pay, Pay by link | [Install on Magento 2](#install-on-magento-2) |
+| **Magento 1** | 1.9 | Ottu checkout, cards, MPGS, American Express (MiGS) | Through Ottu support |
+| **OpenCart** | 3.0 | Ottu checkout, MPGS, Apple Pay, Benefit | [Install on OpenCart](#install-on-opencart) |
+| **Odoo** | 14, 15, 16, 17, 18 | Ottu checkout, MPGS, OmanNet, Cybersource (Oman) | [Install on Odoo](#install-on-odoo) |
+| **Lightspeed** | Lightspeed (cloud) | Ottu checkout, MPGS, Apple Pay, Tamara | Through Ottu support |
+| **CS-Cart** | 4.13.1 SP1 | Ottu checkout, MPGS | Through Ottu support |
+| **nopCommerce** | 4.20 | Ottu checkout, MPGS | Through Ottu support |
+| **Laravel** | 5.5.48 | Ottu checkout, MPGS | Through Ottu support |
+| **WHMCS** | Ask Ottu support | Ottu checkout, cards | Through Ottu support |
+| **QuickBooks** | QuickBooks (cloud) | Pay by link (a payment link for each invoice) | Through Ottu support |
+
+**Ottu checkout** means the customer is sent to Ottu's checkout page and pays with any of the connectors set up for you, such as KNET, cards, Apple Pay or Google Pay. The other entries are single-connector options inside the plugin. Using a platform or a version that is not in the table? Ask Ottu support whether a plugin fits it.
+
+:::note
+Except for the Shopify app, Ottu's plugins are not on the platforms' own marketplaces. Ottu support sends you the plugin file and your settings.
+:::
+
+### How do I get a plugin?
+
+1. Email Ottu support at **support@ottu.com** with your platform, its version, and the payment methods you want to offer.
+2. Ottu sets up your [connectors](/business/payments/gateways) and sends you the plugin file and your plugin settings: your Ottu address (merchant ID), your API keys and your connector codes.
+3. Install the plugin with the steps for your platform below, and enter the settings.
+4. Make a test payment in your store, then tell Ottu support you are ready to go live.
+
+:::danger
+The private API key lets anyone who has it act on your Ottu account through the API. Enter it only in the plugin settings, and never put it in your store's pages, emails or chat.
+:::
+
+### Install on WooCommerce
+
+1. In WordPress, go to **Plugins** > **Add New** > **Upload Plugin**.
+2. Choose the plugin file Ottu sent you (a `.zip` file), then click **Install Now**.
+3. Click **Activate Plugin**.
+4. Go to **WooCommerce** > **Settings** > **Payments** and open the Ottu payment method.
+5. Enter the settings from Ottu support, then click **Save changes**:
+   - **Method Title**: the name your customers see at checkout, for example "Pay by card or KNET".
+   - **Gateway URL**: Ottu's Checkout API address on your Ottu domain, ending in `/b/checkout/v1/pymt-txn/`.
+   - **Merchant ID**: your Ottu domain, for example `yourbusiness.ottu.net`.
+   - **Private API Key** and **Public API Key**: your Ottu API keys.
+   - **PG Codes**: your connector codes, separated by commas.
+   - **Form of Payments**: the payment options to show, for example `redirect`, `applePay`, `stcPay`.
+   - **Checkout SDK URL**: the address of Ottu's Checkout SDK, given by Ottu support.
+
+Older versions of the plugin also ask for an **HMAC Key** and a **Signature API URL**; Ottu support gives you both.
+
+### Install on Magento 2
+
+Ottu support sends the Magento 2 extension and installs it with you, because the steps depend on how your Magento server is hosted. After it is installed, its settings are in **Stores** > **Configuration** > **Sales** > **Payment Methods**, under the Ottu payment method.
+
+From Magento 2.4, the MPGS and KNET options keep the customer's cart when they come back from a failed or cancelled payment.
+
+:::tip
+If a payment times out on the way back to your store, ask your hosting to raise PHP's time limit for Magento's `pub` folder (for example `set_time_limit(45);` in `pub/.user.ini`).
+:::
+
+### Install on OpenCart
+
+The Ottu extensions work with OpenCart 3.0 only.
+
+1. In the OpenCart admin panel, go to **Extensions** > **Installer**.
+2. Click **Upload** and choose the extension file Ottu sent you (it ends in `.ocmod.zip`).
+3. Go to **Extensions** > **Extensions**, choose **Payments** in the filter, and find the Ottu extension.
+4. Click **Install**, then **Edit**. Enter the settings from Ottu support and click **Save**.
+
+### Install on Odoo
+
+1. If an older Ottu module is installed, open **Apps**, find `payment_ottu` and uninstall it.
+2. Copy the new `payment_ottu` module that Ottu sent you into your Odoo add-ons folder, replacing the old one.
+3. Restart the Odoo service.
+4. In **Apps**, find `payment_ottu` and click **Install**.
+5. Open the Ottu payment method (**Invoicing** > **Configuration** > **Payment Providers**; called **Payment Acquirers** in Odoo 14 and 15) and enter the settings from Ottu support: **Gateway URL**, **Signing Mechanism URL**, **Gateway Code** (your connector codes), **Universal Merchant ID**, **Form of Payments**, **Private API Key** and **Public API Key**.
+6. Keep **Send Billing Address to Gateway** turned off.
 
 ## Shopify Integration
 
