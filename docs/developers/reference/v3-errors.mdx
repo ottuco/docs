@@ -87,9 +87,9 @@ The link to the code's entry on this page.
 
 ## Every code {#summary}
 
-- [`operation_declined`](#operation_declined) (`422`): The payment gateway refused a capture or a void, or the wallet refused a refund to the wallet.
-- [`gateway_timeout`](#gateway_timeout) (`504`): The payment gateway (or the wallet, for a refund to the wallet) did not answer in time.
-- [`gateway_error`](#gateway_error) (`502`): The payment gateway answered something Ottu could not use as a result.
+- [`operation_declined`](#operation_declined) (`422`): The payment provider refused a capture or a void, or the wallet refused a refund to the wallet.
+- [`gateway_timeout`](#gateway_timeout) (`504`): The payment provider (or the wallet, for a refund to the wallet) did not answer in time.
+- [`gateway_error`](#gateway_error) (`502`): The payment provider answered something Ottu could not use as a result.
 - [`amount_exceeds_refundable`](#amount_exceeds_refundable) (`400`): The refund `amount` is greater than what is still refundable.
 - [`amount_exceeds_capturable`](#amount_exceeds_capturable) (`400`): The capture `amount` is greater than what is still available to capture.
 - [`wallet_not_available`](#wallet_not_available) (`400`): `destination: wallet` cannot be served.
@@ -111,15 +111,15 @@ The generic codes in [Request and framework errors](#generic) can appear on any 
 
 **HTTP 422** · `type`: `client_error`
 
-The payment gateway refused a capture or a void, or the wallet refused a refund to the wallet. `detail` holds the gateway's own message. (A declined card refund is not this error: it answers `200` with `status: refund_rejected`.)
+The payment provider refused a capture or a void, or the wallet refused a refund to the wallet. `detail` holds the payment provider's own message. (A declined card refund is not this error: it answers `200` with `status: refund_rejected`.)
 
-**What to do:** Read `detail`. Nothing was changed on the payment, so fix the cause (for example the amount or the payment's state at the gateway) and send a new request with a **new** `Idempotency-Key`. The answer is stored under the key you used.
+**What to do:** Read `detail`. Nothing was changed on the payment, so fix the cause (for example the amount or the payment's state at the payment provider) and send a new request with a **new** `Idempotency-Key`. The answer is stored under the key you used.
 
 ### `gateway_timeout` {#gateway_timeout}
 
 **HTTP 504** · `type`: `gateway_error`
 
-The payment gateway (or the wallet, for a refund to the wallet) did not answer in time. The result is **unknown**: the operation may or may not have happened.
+The payment provider (or the wallet, for a refund to the wallet) did not answer in time. The result is **unknown**: the operation may or may not have happened.
 
 **What to do:** Do not retry blindly. Check the payment with the [Payment Status Query v3](/developers/payments/psq-v3). Only if the operation did not happen, retry with a **new** `Idempotency-Key`. The same key replays this answer.
 
@@ -127,7 +127,7 @@ The payment gateway (or the wallet, for a refund to the wallet) did not answer i
 
 **HTTP 502** · `type`: `gateway_error`
 
-The payment gateway answered something Ottu could not use as a result. The result is **unknown**.
+The payment provider answered something Ottu could not use as a result. The result is **unknown**.
 
 **What to do:** Same as `gateway_timeout`: check the payment with the [Payment Status Query v3](/developers/payments/psq-v3) before you retry with a new key.
 

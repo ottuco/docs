@@ -96,7 +96,7 @@ const cards: FlowCard[] = [
     id: "gateway",
     x: 240,
     y: 440,
-    title: "Payment gateways",
+    title: "Payment providers",
     sub: "KNET · MPGS · Cybersource · +40",
     icon: mdiBankTransfer,
     tone: "success",

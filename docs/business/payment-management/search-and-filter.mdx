@@ -144,15 +144,15 @@ Two other ways to find the payment:
   },
   {
     title: "Add Payment Link Headers",
-    description: <>To display payment links and gateway names in the transactions table:<br /><br />1. Navigate to the <strong>Table Headers</strong> subsection under <strong>Settings</strong>.<br />2. From the available headers, search for <strong>Payment URL</strong> and add it to the selected headers.<br />3. Also add <strong>Gateway Name</strong> to the selected headers.<br /><br />When you return to the <strong>Transactions</strong> table, the <strong>Payment URL</strong> and <strong>Gateway Name</strong> columns will be visible.<br /><br /><div className="alert alert--info" role="alert">You can customize which columns appear in any transaction table. See <a href="/business/payment-management/transaction-insights#proxy-fields">Proxy Fields</a> for details on managing table headers.</div></>,
+    description: <>To display payment links and connector names in the transactions table:<br /><br />1. Navigate to the <strong>Table Headers</strong> subsection under <strong>Settings</strong>.<br />2. From the available headers, search for <strong>Payment URL</strong> and add it to the selected headers.<br />3. Also add <strong>Gateway Name</strong> (the connector's name) to the selected headers.<br /><br />When you return to the <strong>Transactions</strong> table, the <strong>Payment URL</strong> and <strong>Gateway Name</strong> columns will be visible.<br /><br /><div className="alert alert--info" role="alert">You can customize which columns appear in any transaction table. See <a href="/business/payment-management/transaction-insights#proxy-fields">Proxy Fields</a> for details on managing table headers.</div></>,
   },
   {
     title: "Filter by User",
     description: <>1. Click the <strong>Filter</strong> option.<br />2. In the <strong>Created By</strong> field, enter the username.<br />3. Click <strong>Search</strong>.<br /><br />All payment links created by the specified user are displayed.</>,
   },
   {
-    title: "Filter by Payment Gateway",
-    description: <>1. In the filter options, specify the desired <strong>Payment Gateway</strong>.<br />2. Click <strong>Search</strong>.<br /><br />All payment links associated with the selected payment gateway are displayed.</>,
+    title: "Filter by connector",
+    description: <>1. In the filter options, specify the desired <strong>Payment Gateway</strong> (your connector).<br />2. Click <strong>Search</strong>.<br /><br />All payment links associated with the selected connector are displayed.</>,
   },
 ]} nextSectionId="video-demonstration" />
 
@@ -179,7 +179,7 @@ Each row under **Filter Fields** adds one filter to every transactions table:
 | **Order** | The position of the filter. |
 | **Is active?** | Clear it to hide the filter without deleting it. |
 
-By default there are filters for the created, modified and state-changed dates, the state, gateway, currency and initiator, and the **Seen** and **Email Seen** flags. A dropdown lists the values its field can have, for example your gateways, your users, or the applications found on your payments.
+By default there are filters for the created, modified and state-changed dates, the state, connector, currency and initiator, and the **Seen** and **Email Seen** flags. A dropdown lists the values its field can have, for example your connectors, your users, or the applications found on your payments.
 
 ### Search Fields
 

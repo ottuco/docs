@@ -9,7 +9,7 @@ const cards: FlowCard[] = [
   { id: "ottu", x: 270, y: 55, title: "Ottu", sub: "Checks the response", icon: mdiShieldCheckOutline, tone: "accent" },
   { id: "backend", x: 540, y: 0, title: "Backend", sub: "Your server", icon: mdiServer },
   { id: "log", x: 540, y: 125, title: "Log", sub: "Keep the failure", icon: mdiFileDocumentEditOutline },
-  { id: "inquiry", x: 810, y: 0, title: "Inquiry", sub: "Payment Status Query", icon: mdiMagnify },
+  { id: "inquiry", x: 810, y: 0, title: "PSQ", sub: "Payment Status Query", icon: mdiMagnify },
 ];
 const arrows: FlowArrow[] = [
   { from: "client", to: "ottu" },
@@ -19,5 +19,5 @@ const arrows: FlowArrow[] = [
 ];
 
 export default function NativePaymentResultFlow(): React.JSX.Element {
-  return <FlowDiagram title="Native payment result" sub="The backend confirms with an inquiry" cards={cards} arrows={arrows} height={290} />;
+  return <FlowDiagram title="Native payment result" sub="The backend confirms with a PSQ" cards={cards} arrows={arrows} height={290} />;
 }

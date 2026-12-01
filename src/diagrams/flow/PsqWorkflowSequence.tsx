@@ -13,7 +13,7 @@ import styles from "./ourDiagrams.module.css";
 const actors: SequenceActor[] = [
   { title: "You (merchant)", icon: mdiServer },
   { title: "Ottu", icon: mdiShieldCheckOutline, tone: "accent" },
-  { title: "Payment gateway", icon: mdiBankTransfer },
+  { title: "Payment provider", icon: mdiBankTransfer },
 ];
 
 const messages: SequenceMessage[] = [
@@ -27,7 +27,7 @@ export default function PsqWorkflowSequence(): React.JSX.Element {
     <div className={styles.center}>
       <SequenceDiagram
         title="Payment Status Query v3"
-        sub="Open: pending, attempted, failed or expired · paid and authorized are answered straight away, without the gateway"
+        sub="Open: pending, attempted, failed or expired · paid and authorized are answered straight away, without the payment provider"
         actors={actors}
         messages={messages}
       />

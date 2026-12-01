@@ -136,15 +136,15 @@ Some endpoints return specific error codes beyond the standard HTTP errors:
 ### Checkout Page
 
 The hosted checkout status endpoint returns a stable `code` alongside its display text, both when a
-payment link cannot be paid (HTTP 200) and when its gateway is misconfigured (HTTP 400).
+payment link cannot be paid (HTTP 200) and when its connector is misconfigured (HTTP 400).
 
 | Code | HTTP | Cause | Remedy |
 |------|:----:|-------|--------|
 | `canceled` | 200 | The merchant canceled the payment | Nothing to retry — return the customer to the merchant |
 | `expired` | 200 | Not paid before expiry | Request a new payment link |
 | `unavailable` | 200 | Configuration change made the transaction unprocessable | Contact the merchant; a retry will not help |
-| `pg_unavailable` | 200 / 400 | The gateway cannot settle the transaction currency | Contact the merchant; a retry will not help |
-| `awaiting_payment` | 200 | A gateway result is still expected | Wait and poll |
+| `pg_unavailable` | 200 / 400 | The connector cannot settle the transaction currency | Contact the merchant; a retry will not help |
+| `awaiting_payment` | 200 | A payment provider result is still expected | Wait and poll |
 | `unknown` | 200 | Terminal state with no specific code | Contact the merchant |
 
 Branch on `code`, never on the message text — see [Checkout Status Codes](/developers/reference/checkout-status-codes)
@@ -154,7 +154,7 @@ for the full contract, the bilingual copy, and the SDK error shapes.
 
 | HTTP | Code | When |
 |:----:|------|------|
-| 400 | Operation not supported | The payment gateway doesn't support this operation (e.g., refund) |
+| 400 | Operation not supported | The connector doesn't support this operation (e.g., refund) |
 | 400 | Invalid state for operation | Transaction is not in a valid state for the requested operation (see [State Groups](/developers/reference/payment-states#state-groups)) |
 | 400 | Amount exceeds balance | Refund or capture amount exceeds the available amount |
 
@@ -197,7 +197,7 @@ for the full contract, the bilingual copy, and the SDK error shapes.
   </FAQItem>
 
   <FAQItem question="Are error response formats consistent across all endpoints?">
-    Most endpoints follow the standard error format documented above. Gateway-specific operations may include additional fields in the response (e.g., `pg_response` for operation errors). For normalized gateway fields, see [PG Params](/developers/webhooks/pg-params). Always check the `message` field for human-readable details.
+    Most endpoints follow the standard error format documented above. Connector-specific operations may include additional fields in the response (e.g., `pg_response` for operation errors). For normalized payment provider fields, see [Connector Params](/developers/webhooks/pg-params). Always check the `message` field for human-readable details.
   </FAQItem>
 </FAQ>
 

@@ -17,7 +17,7 @@ Consider tokenization as a powerful security vault where all sensitive data is r
 
 Just like a vault secures precious jewels by keeping them out of sight and replacing them with a secure code, tokenization replaces sensitive card data with unique identifiers, protecting it from prying eyes. This process is paramount for securing payments, offering merchants the luxury of securely processing transactions without having to be PCI DSS compliant. For more details, please check [here](<https://en.wikipedia.org/wiki/Tokenization_(data_security)>).
 
-With Ottu, we handle this complexity, so you don’t have to! To activate tokenization or for any inquiries, KSA merchants can reach us at [support@ottu.com](mailto:support@ottu.com).
+With Ottu, we handle this complexity, so you don’t have to! To activate tokenization or for any questions, KSA merchants can reach us at [support@ottu.com](mailto:support@ottu.com).
 
 ## How to Add New Card
 
@@ -43,7 +43,7 @@ In addition, for the tokenization process to be initiated correctly, all other r
 
 :::info
 
-The merchant must ensure that the selected Payment Gateway `pg_codes` supports tokenization.
+The merchant must ensure that the selected connector `pg_codes` supports tokenization.
 
 :::
 
@@ -160,7 +160,7 @@ Getting started with simplifying your checkout process through tokenization is s
 
 It empowers merchants a seamless way not only to process transactions but also to securely save customer card details for future use.
 
-By leveraging the [Checkout API](/developers/payments/checkout-api), a [payment session](/developers/payments/checkout-api) is created, associated with a [customer ID](/developers/payments/checkout-api) and Merchant Identification Number [MID](/developers/payments/checkout-api) that supports tokenization, thus enhancing the customer experience by providing an option to save card details during the payment process. This can be further streamlined by using the [Checkout SDK](/developers/payments/checkout-sdk). It's important to note that the Card Verification Value (CVV) may be required, depending on your Payment Gateway's configuration; this setting can be adjusted by contacting our technical support team.
+By leveraging the [Checkout API](/developers/payments/checkout-api), a [payment session](/developers/payments/checkout-api) is created, associated with a [customer ID](/developers/payments/checkout-api) and Merchant Identification Number [MID](/developers/payments/checkout-api) that supports tokenization, thus enhancing the customer experience by providing an option to save card details during the payment process. This can be further streamlined by using the [Checkout SDK](/developers/payments/checkout-sdk). It's important to note that the Card Verification Value (CVV) may be required, depending on your connector's configuration; this setting can be adjusted by contacting our technical support team.
 
 This method is especially valuable for encouraging repeat business, as it simplifies future transactions by eliminating the need for customers to re-enter their card details.
 
@@ -169,7 +169,7 @@ This method is especially valuable for encouraging repeat business, as it simpli
 To ensure the successful tokenization of a card, merchants are required to adhere to the following requirements:
 
 - **Payment Link:** Generate a [payment link](/developers/payments/checkout-api) by utilizing the [Checkout API](/developers/payments/checkout-api), ensuring all necessary parameters for the `Checkout API` are included, along with the [customer_id](/developers/payments/checkout-api) parameter.
-- **Payment Gateway:** Use a [Payment Gateway](/developers/payments/payment-methods#activating-payment-gateway-codes) that supports tokenization.
+- **Connector:** Use a [connector](/developers/payments/payment-methods#activating-payment-gateway-codes) that supports tokenization.
 - **Save Card:** Ensure the **Save Card** option is enabled and selected by the customer during his initial payment to facilitate token creation.
 - **Customer ID:** For subsequent payments utilizing the same token, the same `customer_id` associated with that token must be provided each time it is used. A token saved by one customer cannot be charged on another customer's session: the payment is rejected with `This token is not valid for this session.`
 - **Successful Payment:** The customer must complete a successful payment.
@@ -186,7 +186,7 @@ This guide outlines the steps for initiating payment sessions and securely savin
    \
    **Key Notes:**
    - **Choosing Between Checkout SDK and API:** The `Checkout SDK` is preferred for its user-friendly UI implementation and essential support for specific payment methods like [Apple Pay](/developers/payments/checkout-sdk/ios) and [Google Pay](/developers/payments/checkout-sdk/android). Your choice should align with your specific operational needs.
-   - **CVV Requirements:** The necessity for Card Verification Value (CVV) may differ based on the Payment Gateway configuration. Adjustments can be made by reaching out to technical support.
+   - **CVV Requirements:** The necessity for Card Verification Value (CVV) may differ based on the connector configuration. Adjustments can be made by reaching out to technical support.
 
 3. **Save the Card:**\
    When customer elects to save his card details, the information is tokenized and securely stored upon payment completed successfully, enabling easier transactions in the future.
@@ -285,8 +285,8 @@ By following these steps, you can easily streamline your payment process, ensuri
 ## FAQ
 
 <FAQ>
-  <FAQItem question="Can I use tokenization if my payment gateway doesn’t support it?">
-    Tokenization is supported by specific payment gateways. If your current gateway doesn’t support it, please reach out to our support team at [support@ottu.com](mailto:support@ottu.com) for the latest information and possible alternatives.
+  <FAQItem question="Can I use tokenization if my connector doesn’t support it?">
+    Tokenization is supported by specific connectors. If your current connector doesn’t support it, please reach out to our support team at [support@ottu.com](mailto:support@ottu.com) for the latest information and possible alternatives.
   </FAQItem>
   <FAQItem question="How do I handle the token received in the webhook payload for future transactions?">
     Once you receive the tokenized card information in the webhook payload, you can use this token to process future transactions without needing to store sensitive card details. To do this, store the token securely in your system and reference it in subsequent payment requests as the payment method. This approach not only simplifies transaction processing but also enhances security by minimizing the exposure of sensitive card information.
@@ -332,7 +332,7 @@ By following these steps, you can easily streamline your payment process, ensuri
     - **Brand**: The card brand (e.g., Visa, MasterCard).
     - **Expiry Year**: The year the card expires.
     - **Name on Card**: The name of the cardholder as it appears on the card.
-    - **PG Code**: Payment Gateway code indicating the processing network.
+    - **Connector Code**: Connector code indicating the processing network.
 
     For comprehensive instructions on how to implement this API, including request and response parameters, please consult our detailed documentation [here](/developers/cards-and-tokens/user-cards#fetch-cards).
 

@@ -318,7 +318,7 @@ This flow is ideal when you want to immediately process a payment as it's create
 - A wallet-based purchase (Apple Pay / Google Pay) where you already have the payment payload on the server and don't use [Checkout SDK.](/developers/payments/checkout-sdk/)
 - Instant, server-triggered payments that must both create and execute the payment in real time.
 
-By using `payment_instrument,` Ottu automatically creates the session, validates the configuration, and processes the payment through the selected gateway — returning a unified response that includes both the session and transaction details.
+By using `payment_instrument,` Ottu automatically creates the session, validates the configuration, and processes the payment through the selected connector — returning a unified response that includes both the session and transaction details.
 
 :::tip[Try it live]
 See One-Step Checkout in action with a saved token on the [Recurring Payments live demo](/developers/cards-and-tokens/recurring-payments#live-demo).
@@ -344,7 +344,7 @@ Use One-Step Checkout when you:
 ### Rules & Restrictions
 
 - Only one [pg_codes](/developers/payments/checkout-api/) is allowed per request.
-- The selected gateway must support the chosen instrument_type.
+- The selected connector must support the chosen instrument_type.
 - The payload must match exactly the format received from the provider — no alterations should be made.
 - The API must be called server-to-server, never from the client.
 
@@ -392,7 +392,7 @@ The `payment_instrument` parameter **must only be used in server-to-server integ
   }
 }'`}</CodeBlock>
 
-In this example, Ottu receives an Apple Pay token in `payment_instrument.payload` and uses it to authorize and capture the payment with the selected gateway.
+In this example, Ottu receives an Apple Pay token in `payment_instrument.payload` and uses it to authorize and capture the payment with the selected connector.
 
 ### Response Behavior When `payment_instrument` Is Used
 
@@ -416,7 +416,7 @@ When a valid [payment_instrument](/developers/payments/checkout-api/) is provide
 
 <FAQ>
   <FAQItem question="What is the Ottu Checkout API used for?">
-    The **Checkout API** is used to create and manage payment transactions. It enables merchants to generate a **payment session** (`session_id`), redirect users to a payment gateway, and receive payment updates via [webhooks](../webhooks/).
+    The **Checkout API** is used to create and manage payment transactions. It enables merchants to generate a **payment session** (`session_id`), redirect users to a payment provider, and receive payment updates via [webhooks](../webhooks/).
   </FAQItem>
 
   <FAQItem question="How do I create a payment transaction?">
@@ -424,7 +424,7 @@ When a valid [payment_instrument](/developers/payments/checkout-api/) is provide
 
     - `amount` – Payment amount
     - `currency_code` – Transaction currency
-    - `pg_codes` – Payment gateways allowed
+    - `pg_codes` – Connectors allowed
     - `type` - `e_commerce` or `payment_request`
 
     After submission, the API returns a `session_id`, which is required for processing the transaction.
@@ -432,14 +432,14 @@ When a valid [payment_instrument](/developers/payments/checkout-api/) is provide
   </FAQItem>
 
   <FAQItem question="How can I ensure that the payer cannot make a payment after a certain amount of time since redirection?">
-    Configure the `expiration_time` parameter based on the payment gateway (PG) auto inquiry time:
+    Configure the `expiration_time` parameter based on the automatic Payment Status Query (PSQ) time and the payment provider timeout:
 
-    `expiration_time` = auto inquiry time + max(PG auto inquiry time)
+    `expiration_time` = auto PSQ time + max(payment provider timeout)
 
-    - **Auto inquiry time:** The time Ottu waits before automatically checking the transaction status with the payment gateway. For more information, please refer to the [Inquiry API](../apis/inquiry).
-    - **PG auto inquiry time:** The maximum duration the payment gateway allows before timing out a payment session. More information about payment gateway setup is accessible [here](./payment-methods.md#activating-payment-gateway-codes).
+    - **Auto PSQ time:** The time Ottu waits before automatically checking the transaction status with the payment provider. For more information, please refer to the [Payment Status Query API](../apis/inquiry).
+    - **Payment provider timeout:** The maximum duration the payment provider allows before timing out a payment session. More information about connector setup is accessible [here](./payment-methods.md#activating-payment-gateway-codes).
 
-    **Example:** If your auto inquiry time is **5 minutes**, then for MPGS (11 min PG timeout): 5 + 11 = **16 minutes**. For KNET (8 min PG timeout): 5 + 8 = **13 minutes**. After this time, the payer will not be able to complete the transaction.
+    **Example:** If your auto PSQ time is **5 minutes**, then for MPGS (11 min payment provider timeout): 5 + 11 = **16 minutes**. For KNET (8 min payment provider timeout): 5 + 8 = **13 minutes**. After this time, the payer will not be able to complete the transaction.
 
   </FAQItem>
 
@@ -451,7 +451,7 @@ When a valid [payment_instrument](/developers/payments/checkout-api/) is provide
 
 <FAQItem question="What happens if a customer abandons the payment?">
   If a customer does not complete the payment, the transaction remains in a
-  `pending` state until it expires. Ottu's automatic inquiry will check the
+  `pending` state until it expires. Ottu's automatic PSQ will check the
   status based on the configured timing and update the state accordingly.
 </FAQItem>
 
@@ -459,7 +459,7 @@ When a valid [payment_instrument](/developers/payments/checkout-api/) is provide
   Ottu sends a [payment notification](../webhooks/payment-events.mdx) webhook to
   the `webhook_url` you provided in the API request. The webhook contains
   details like `status`, `amount`, `currency_code`, and
-  [`pg_params`](../webhooks/pg-params) (normalized gateway response fields).
+  [`pg_params`](../webhooks/pg-params) (normalized payment provider response fields).
   Ensure your server verifies and processes these webhook notifications.
 </FAQItem>
 

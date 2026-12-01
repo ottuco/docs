@@ -27,9 +27,9 @@ import { StoryControls, StoryFrame } from "./storyParts";
 
 const lanes: StoryLane[] = [
   {
-    title: "Bank / gateway",
+    title: "Bank / provider",
     icon: mdiBankTransfer,
-    chip: "Gateway's part",
+    chip: "Provider's part",
     chipOrder: 1,
     about: {
       does: "Accepts, declines or never answers the operation Ottu sent.",
@@ -42,8 +42,8 @@ const lanes: StoryLane[] = [
     chip: "Ottu's part",
     chipOrder: 0,
     about: {
-      does: "Turns what the gateway did into one HTTP status and one body.",
-      relies: "The gateway's reply.",
+      does: "Turns what the payment provider did into one HTTP status and one body.",
+      relies: "The payment provider's reply.",
     },
   },
 ];
@@ -54,7 +54,7 @@ const steps: StoryStep[] = [
     title: "Accepts the operation",
     sub: "Refund, capture or void",
     icon: mdiCheckCircleOutline,
-    detail: "The gateway confirms the operation, or accepts a refund it will confirm later.",
+    detail: "The payment provider confirms the operation, or accepts a refund it will confirm later.",
   },
   {
     lane: 1,
@@ -63,14 +63,14 @@ const steps: StoryStep[] = [
     icon: mdiCheckCircleOutline,
     tone: "success",
     detail:
-      "A refund answers status refunded, or refund_pending when the gateway has not confirmed it yet. A capture answers paid and a void answers voided.",
+      "A refund answers status refunded, or refund_pending when the payment provider has not confirmed it yet. A capture answers paid and a void answers voided.",
   },
   {
     lane: 0,
     title: "Declines a refund",
-    sub: "The gateway says no",
+    sub: "The payment provider says no",
     icon: mdiCloseCircleOutline,
-    detail: "The gateway refuses the refund.",
+    detail: "The payment provider refuses the refund.",
   },
   {
     lane: 1,
@@ -84,24 +84,24 @@ const steps: StoryStep[] = [
   {
     lane: 0,
     title: "Declines a capture or void",
-    sub: "The gateway says no",
+    sub: "The payment provider says no",
     icon: mdiCloseCircleOutline,
-    detail: "The gateway refuses the capture or the void.",
+    detail: "The payment provider refuses the capture or the void.",
   },
   {
     lane: 1,
     title: "422 operation_declined",
-    sub: "Gateway's message in detail",
+    sub: "Provider's message in detail",
     icon: mdiCloseCircleOutline,
     detail:
-      "A declined capture or void is an error: nothing was recorded, and the gateway's own message is in the detail field.",
+      "A declined capture or void is an error: nothing was recorded, and the payment provider's own message is in the detail field.",
   },
   {
     lane: 0,
     title: "Does not answer",
     sub: "Timeout",
     icon: mdiClockAlertOutline,
-    detail: "The gateway did not reply in time, so Ottu cannot know the result.",
+    detail: "The payment provider did not reply in time, so Ottu cannot know the result.",
   },
   {
     lane: 1,
@@ -117,7 +117,7 @@ const steps: StoryStep[] = [
     title: "Sends an unusable reply",
     sub: "Error or garbled",
     icon: mdiHelpCircleOutline,
-    detail: "The gateway replied with something Ottu cannot read as a result.",
+    detail: "The payment provider replied with something Ottu cannot read as a result.",
   },
   {
     lane: 1,
@@ -140,7 +140,7 @@ const links: StoryLink[] = [
 // The hint sits with the buttons in the text column, so the diagram keeps
 // only its title line.
 const props: StoryProps = {
-  title: "What each gateway outcome becomes",
+  title: "What each provider outcome becomes",
   lanes,
   steps,
   links,

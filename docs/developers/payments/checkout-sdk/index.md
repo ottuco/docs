@@ -18,7 +18,7 @@ By following this process, you can ensure that your application is able to prope
 
 ## Ottu-Checkout definition
 
-Ottu-checkout is a seamless, confidential and flexible payment checkout. Allows the merchant(s) to proceed the payment either single or bulk payment by a few steps. Ottu-checkout gives the merchant(s) the possibility to utilize many multiple payment gateways, simply generate the payment link and share it by different ways such as Email, WhatsApp, and SMS.
+Ottu-checkout is a seamless, confidential and flexible payment checkout. Allows the merchant(s) to proceed the payment either single or bulk payment by a few steps. Ottu-checkout gives the merchant(s) the possibility to utilize many multiple connectors, simply generate the payment link and share it by different ways such as Email, WhatsApp, and SMS.
 
 ## Ottu-Checkout SDK flow
 
@@ -45,11 +45,11 @@ The customer has the option of choosing from different payment methods.
 
 1. Card: Customer enters the card details directly.
 2. Saved card: tokenization.
-3. Ottu redirect: Will guide to the required payment gateway page.
+3. Ottu redirect: Will guide to the required payment provider page.
 4. Apple Pay: A type of payment service, Apple Pay is only available for iOS devices.
 
 :::note Identifying payment methods programmatically
-The SDK fetches and renders the available payment methods for you, so you normally don't handle the list yourself. If you build a custom payment-selection UI instead, call the [Payment Methods API](../payment-methods) directly — each method includes a [`connector`](../payment-methods#api-reference) object that identifies its gateway (`connector.identifier`) and the processor it routes through (`connector.processor`).
+The SDK fetches and renders the available payment methods for you, so you normally don't handle the list yourself. If you build a custom payment-selection UI instead, call the [Payment Methods API](../payment-methods) directly — each method includes a [`connector`](../payment-methods#api-reference) object that identifies its connector (`connector.identifier`) and the processor it routes through (`connector.processor`).
 :::
 
 <figure><img src="/img/checkout-sdk/diagram%20copy.png" alt="Payment method selection flow diagram" /><figcaption></figcaption></figure>

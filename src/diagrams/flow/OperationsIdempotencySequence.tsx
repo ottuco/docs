@@ -11,7 +11,7 @@ import {
 const actors: SequenceActor[] = [
   { title: "You (merchant)", icon: mdiServer },
   { title: "Ottu", icon: mdiShieldCheckOutline, tone: "accent" },
-  { title: "Gateway", icon: mdiBankTransfer },
+  { title: "Provider", icon: mdiBankTransfer },
 ];
 
 const messages: SequenceMessage[] = [
@@ -31,7 +31,7 @@ export default function OperationsIdempotencySequence(): React.JSX.Element {
   return (
     <SequenceDiagram
       title="Idempotency-Key: four cases"
-      sub="Orange = request · blue = reply · the gateway is called once"
+      sub="Orange = request · blue = reply · the payment provider is called once"
       actors={actors}
       messages={messages}
     />

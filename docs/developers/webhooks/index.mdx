@@ -37,7 +37,7 @@ Looking for the old docs? [Click here](/developers/webhooks/legacy). Still on th
 - Fulfil an order when [`payment.paid`](#payment-paid) arrives, and release stock when [`payment.expired`](#payment-expired) or [`payment.canceled`](#payment-canceled) arrives.
 - Record [refunds, captures and voids](/developers/operations-v3) at the same URL: they arrive as [`payment.refunded`](#payment-refunded), `payment.paid` with `data.operation` equal to `capture`, and [`payment.voided`](#payment-voided).
 - Follow [AutoPay](/developers/payments/autopay) subscriptions through their [`subscription.*` events](#subscription-events).
-- Parse one shape for every [payment gateway](/developers/payments/payment-methods). MPGS, KNET or PayPal: the event is the same, and the gateway's own details sit in [`data.connector`](#data-keys).
+- Parse one shape for every [connector](/developers/payments/payment-methods). MPGS, KNET or PayPal: the event is the same, and the payment provider's own details sit in [`data.connector`](#data-keys).
 
 ## Setup
 
@@ -695,7 +695,7 @@ Answer `503` only when you cannot store the event: that asks Ottu to send it aga
 In the samples, `verify_ottu_signature` is the helper from [Verify signatures](/developers/webhooks/verify-signatures#verify-v2), and `enqueue` hands the stored event id to your background worker. Have the worker also pick up stored events that are not processed yet, so an event is not lost when the hand-off fails.
 
 :::warning The key stops repeated deliveries, not repeated business actions
-Two different events can describe the same outcome: a payment can be re-disclosed, retried or confirmed by an inquiry. Before you **fulfil an order or refund money**, also check your own record of `data.connector.reference_number`. It is the attempt's own reference, so a refund or a capture has its own. Act only when the event `id` is new **and** the reference has not been applied.
+Two different events can describe the same outcome: a payment can be re-disclosed, retried or confirmed by a Payment Status Query (PSQ). Before you **fulfil an order or refund money**, also check your own record of `data.connector.reference_number`. It is the attempt's own reference, so a refund or a capture has its own. Act only when the event `id` is new **and** the reference has not been applied.
 :::
 
 To test it, send the same signed event twice ([Testing](#testing)): both calls must answer `200`, and the second one must not store or queue the event again.
@@ -911,7 +911,7 @@ Fulfil an order only when all four are true:
 
 1. **`event` is `payment.paid` and `data.operation` is `purchase`.** `payment.authorized` holds the money without taking it, and `payment.attempted` is a failed try.
 2. **`data.order_no` or `data.session_id` is an order you created**, and `data.amount` and `data.currency` are what you asked for.
-3. **`data.connector.reference_number` is new to you.** It is the reference of this one attempt at the gateway. Store it with the order.
+3. **`data.connector.reference_number` is new to you.** It is the reference of this one attempt at the payment provider. Store it with the order.
 4. **`is_sandbox` is `false`** on your live account.
 
 Then keep three values with the order, because every later case uses them: `data.session_id`, `data.connector.reference_number` and the event `id`.
@@ -928,9 +928,9 @@ Both stay the same in every event of the payment, including its refunds, capture
 
 ##### A payment to a bank settlement line {#payment-to-settlement}
 
-**Match:** `data.connector.reference_number`, then `data.connector.params.rrn.value` and `data.connector.params.auth_code.value` when the gateway provides them.
+**Match:** `data.connector.reference_number`, then `data.connector.params.rrn.value` and `data.connector.params.auth_code.value` when the payment provider provides them.
 
-**Amount:** `data.connector.total` in `data.connector.currency`. This is what the gateway processed, so it is the number on the bank's line. Which params a gateway returns is in [PG Params](/developers/webhooks/pg-params).
+**Amount:** `data.connector.total` in `data.connector.currency`. This is what the payment provider processed, so it is the number on the bank's line. Which params a connector returns is in [Connector Params](/developers/webhooks/pg-params).
 
 ##### A payment in another currency {#currency-conversion}
 
@@ -1004,13 +1004,13 @@ Each capture has its own `data.connector.reference_number`. `data.totals.paid` i
 
 **Match:** each entry of `data.wallets` is one wallet leg, with its own `result` and its own `connector.reference_number`.
 
-Reconcile the gateway part with `data.connector`, and each wallet part with its entry.
+Reconcile the connector part with `data.connector`, and each wallet part with its entry.
 
 ##### Cash on delivery {#cash-on-delivery}
 
 **Match:** `payment.cod` by `data.order_no` or `data.session_id`.
 
-No gateway is involved, so `data.connector` is empty and there is no bank line. `initiator` names the user or API key that acknowledged the cash.
+No payment provider is involved, so `data.connector` is empty and there is no bank line. `initiator` names the user or API key that acknowledged the cash.
 
 ##### An AutoPay charge {#autopay-charges}
 
@@ -1038,7 +1038,7 @@ The reference is the refund's own, not the payment's. The refunded amount is `da
 
 **Match:** `payment.refund_pending` to the refund you asked for. The amount waiting is in `data.totals.refund_pending`.
 
-Do not book the refund yet. The gateway decides later, and Ottu then sends `payment.refunded` (book it) or `payment.refund_rejected` (the money did not go back).
+Do not book the refund yet. The payment provider decides later, and Ottu then sends `payment.refunded` (book it) or `payment.refund_rejected` (the money did not go back).
 
 ##### A rejected refund {#rejected-refund}
 
@@ -1565,7 +1565,7 @@ Three rules hold for every event:
 
 - **Every key is always present.** What is empty is `null`, an empty object (`{}`) or an empty list (`[]`). A key is never dropped and never `""`.
 - **The body is a snapshot.** Ottu renders it once, when the event happens, and every retry sends the same bytes. `data` shows the payment as it was then, not as it is now. For the current state, ask the [Payment Status Query v3](/developers/payments/psq-v3).
-- **Card numbers are cut.** In `responses`, `extra` and `params`, a card number shows only its first six and last four digits. Sandbox test numbers are cut too. Gateway transaction, payment and receipt ids are never touched.
+- **Card numbers are cut.** In `responses`, `extra` and `params`, a card number shows only its first six and last four digits. Sandbox test numbers are cut too. Payment provider transaction, payment and receipt ids are never touched.
 
 `is_sandbox` and `merchant_id` are in the envelope only. `data` does not repeat them.
 
@@ -1579,7 +1579,7 @@ For a `payment.*` event, `data` is the payment itself, flat, with the same keys 
 
 <EventObject part="data" />
 
-`channel`, `form_of_payment` and `card` are filled only by a real gateway attempt. An action Ottu records without a gateway (an expiry, a cancel with no attempt, a cash acknowledgement) leaves them `null`. The gateway's own fields are in [`connector.params`](/developers/webhooks/pg-params).
+`channel`, `form_of_payment` and `card` are filled only by a real payment provider attempt. An action Ottu records without a payment provider (an expiry, a cancel with no attempt, a cash acknowledgement) leaves them `null`. The payment provider's own fields are in [`connector.params`](/developers/webhooks/pg-params).
 
 #### Actor {#actor}
 
@@ -1603,18 +1603,18 @@ Ottu itself, for example the expiry job or a reconcile. `id` is `null`.
 
 ##### `connector` {#actor-connector}
 
-The gateway reported it, for example a refund approved or rejected on the gateway's side. `id` is `null`.
+The payment provider reported it, for example a refund approved or rejected on the payment provider's side. `id` is `null`.
 
 Who owns an event:
 
 - A user or API key that runs the **expire** operation owns the resulting `payment.expired`, even when the operation closed a payer's open attempt.
 - The **cash-on-delivery** acknowledgement names the user or API key that made it on `payment.cod`.
-- A **payer's own try** that failed or was canceled stays the `customer`, also when a user's status inquiry found it.
+- A **payer's own try** that failed or was canceled stays the `customer`, also when a user's PSQ found it.
 - An event nobody caused, such as an expiry because the expiry time passed, names `system`.
 
 #### `is_sandbox` {#is-sandbox}
 
-`true` when the payment ran, or will run, on a sandbox gateway. It is known before any attempt: Ottu reads it from the gateway of the attempt the event is about, and otherwise from the gateways the payment was created with, when all of them are sandbox. A payment that offers both sandbox and live gateways shows `false` until a try picks one, so a live payment is never taken for a test.
+`true` when the payment ran, or will run, on a sandbox connector. It is known before any attempt: Ottu reads it from the connector of the attempt the event is about, and otherwise from the connectors the payment was created with, when all of them are sandbox. A payment that offers both sandbox and live connectors shows `false` until a try picks one, so a live payment is never taken for a test.
 
 #### `message` text {#messages}
 
@@ -1696,11 +1696,11 @@ A capture is not a separate event: it is `payment.paid` with `data.operation` eq
 
 **Carries:** `status` `cod` · `operation` `purchase` or `authorize` · `result` `cod`
 
-No gateway is called, so `channel`, `form_of_payment`, `card` and `connector` are empty.
+No payment provider is called, so `channel`, `form_of_payment`, `card` and `connector` are empty.
 
 #### `payment.canceled` {#payment-canceled}
 
-**Sent when:** The [cancel operation](/developers/operations-v3#cancel) ran, or the payer canceled on the gateway page of a payment that allows one try.
+**Sent when:** The [cancel operation](/developers/operations-v3#cancel) ran, or the payer canceled on the payment provider's page of a payment that allows one try.
 
 **What to do:** The payment will not complete. Close or release the order.
 
@@ -1710,17 +1710,17 @@ When the payment allows more tries, a payer's cancel sends [`payment.attempted`]
 
 #### `payment.expired` {#payment-expired}
 
-**Sent when:** The payment expired: its expiry time passed, the [expire operation](/developers/operations-v3#expire) ran, or the gateway session timed out.
+**Sent when:** The payment expired: its expiry time passed, the [expire operation](/developers/operations-v3#expire) ran, or the payment provider session timed out.
 
 **What to do:** The payment will not complete. Close or release the order.
 
 **Carries:** `status` `expired` · `operation` `purchase` or `authorize` · `result` `failed`
 
-Expiry closes an open attempt as `failed`, never `canceled`. A payment that expires with no open attempt has empty gateway keys.
+Expiry closes an open attempt as `failed`, never `canceled`. A payment that expires with no open attempt has empty connector keys.
 
 #### `payment.invalidated` {#payment-invalidated}
 
-**Sent when:** Ottu can no longer start a payment for it: the gateway or currency setup changed, or the gateway page failed to open.
+**Sent when:** Ottu can no longer start a payment for it: the connector or currency setup changed, or the payment provider's page failed to open.
 
 **What to do:** The payment will not complete. Close or release the order.
 
@@ -1728,13 +1728,13 @@ Expiry closes an open attempt as `failed`, never `canceled`. A payment that expi
 
 #### `payment.refund_pending` {#payment-refund-pending}
 
-**Sent when:** The gateway accepted a refund but has not confirmed it yet (for example QPay).
+**Sent when:** The payment provider accepted a refund but has not confirmed it yet (for example QPay).
 
 **What to do:** Show "refund in progress". Do not mark the order refunded yet.
 
 **Carries:** `status` `refund_pending` · `operation` `refund` · `result` `pending`
 
-When the gateway decides, Ottu sends [`payment.refunded`](#payment-refunded) or [`payment.refund_rejected`](#payment-refund-rejected).
+When the payment provider decides, Ottu sends [`payment.refunded`](#payment-refunded) or [`payment.refund_rejected`](#payment-refund-rejected).
 
 #### `payment.refunded` {#payment-refunded}
 
@@ -1748,7 +1748,7 @@ Each partial refund is its own event, and `totals.refunded` is the running total
 
 #### `payment.refund_rejected` {#payment-refund-rejected}
 
-**Sent when:** The gateway rejected a refund.
+**Sent when:** The payment provider rejected a refund.
 
 **What to do:** The money did not go back. Alert a person.
 
@@ -1874,7 +1874,7 @@ The envelope keys mean the same as for payment events, with three differences:
 
 - `created` is when AutoPay says the event happened, in whole seconds, UTC.
 - `initiator` is the actor AutoPay reports, for example `system` for a renewal. When AutoPay reports none, all five keys are `null`.
-- `is_sandbox` is `true` when AutoPay marks the event as coming from a sandbox gateway.
+- `is_sandbox` is `true` when AutoPay marks the event as coming from a sandbox connector.
 
 `subscription.renewed` and `subscription.payment_failed` are about one billing-cycle charge. The other events report a change to the subscription itself. When the current state matters, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference).
 
@@ -1919,7 +1919,7 @@ Ottu does not promise the order in which events arrive.
 
 ### Related references {#related-references}
 
-- [**PG Params**](/developers/webhooks/pg-params): every gateway field in `data.connector.params`.
+- [**Connector Params**](/developers/webhooks/pg-params): every payment provider field in `data.connector.params`.
 - [**Verify signatures**](/developers/webhooks/verify-signatures): the `Ottu-Signature` header, the code in eight languages and the test vectors.
 
 ## Best Practices
@@ -1954,7 +1954,7 @@ Ottu does not promise the order in which events arrive.
 ## What's Next?
 
 - [**Verify signatures**](/developers/webhooks/verify-signatures): the recipe, the code in eight languages and the test vectors.
-- [**PG Params**](/developers/webhooks/pg-params): the gateway fields in `data.connector.params`.
+- [**Connector Params**](/developers/webhooks/pg-params): the payment provider fields in `data.connector.params`.
 - [**Payment Status Query v3**](/developers/payments/psq-v3): the payment's current state, when a webhook is missing.
 - [**Operations v3**](/developers/operations-v3): refund, capture and void, answered with the same events.
 - [**Migrate to v3**](/developers/webhooks/migrate-to-v3): for an integration built on the old webhooks.

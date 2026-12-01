@@ -64,7 +64,7 @@ The amount transferred or credited to the merchant's bank account.
 - **For authorize transactions:** The total amount captured by staff.
 
 :::note
-Whether a transaction is a purchase or authorization is determined by the [payment gateway](/business/payments/gateways) configuration -- specifically the gateway settings (MID) operation configuration.
+Whether a transaction is a purchase or authorization is determined by the [connector](/business/payments/gateways) configuration -- specifically the connector settings (MID) operation configuration.
 :::
 
 #### Remaining Amount
@@ -78,7 +78,7 @@ The difference between the initial [Amount](#amount) and the [Settled Amount](#s
 An additional amount added on top of the initial [amount](#amount), which the customer pays.
 
 :::note
-Depending on [currency configuration](/business/payments/currencies) and the selected [payment gateway](/business/payments/gateways), fees may or may not apply to transactions in the default or foreign currency.
+Depending on [currency configuration](/business/payments/currencies) and the selected [connector](/business/payments/gateways), fees may or may not apply to transactions in the default or foreign currency.
 :::
 
 #### Refunded Amount
@@ -97,12 +97,12 @@ The full transaction amount credited back to the customer's bank account when a 
 
 ### Track ID
 
-The **Track ID** column identifies a transaction at the payment gateway. You can add it to the transaction table via [proxy fields](#proxy-fields), and it is also available on the **Refund** and **Auto-Debit** transaction tables.
+The **Track ID** column identifies a transaction at the payment provider. You can add it to the transaction table via [proxy fields](#proxy-fields), and it is also available on the **Refund** and **Auto-Debit** transaction tables.
 
-Ottu shows the gateway's own reference for the transaction whenever the gateway returns one. If the gateway does not return its own reference, Ottu falls back to its internal transaction reference, so the column always has a value once a payment attempt exists.
+Ottu shows the payment provider's own reference for the transaction whenever the payment provider returns one. If the payment provider does not return its own reference, Ottu falls back to its internal transaction reference, so the column always has a value once a payment attempt exists.
 
 :::note
-Which value you see depends on the payment gateway. Gateways that return their own reference in their response show it directly; others show Ottu's internal reference instead.
+Which value you see depends on the payment provider. Payment providers that return their own reference in their response show it directly; others show Ottu's internal reference instead.
 :::
 
 ## Dashboard Charts

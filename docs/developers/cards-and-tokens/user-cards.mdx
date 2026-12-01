@@ -161,7 +161,7 @@ $cards = json_decode(curl_exec($ch), true);`}</CodeBlock>
 |---|---|---|---|
 | `type` | string | Yes | `sandbox` or `production` — which environment's cards to return. |
 | `customer_id` | string | Yes | The customer whose cards to return. Must belong to at least one existing payment transaction. |
-| `pg_codes` | array of strings | No | Return only cards saved through these [payment gateway codes](/developers/payments/payment-methods/). |
+| `pg_codes` | array of strings | No | Return only cards saved through these [connector codes](/developers/payments/payment-methods/). |
 | `agreement_id` | string | No | Return at most one card: the latest card the customer used for this [auto-debit agreement](/developers/cards-and-tokens/recurring-payments/#agreement). |
 
 ```json title="200 — Example response"
@@ -335,7 +335,7 @@ The one refusal that is explained is a card held by an active [auto-debit agreem
     Yes, but only if the customer has agreed and their card is enabled for auto-debit. See the [Recurring Payments](/developers/cards-and-tokens/recurring-payments/) documentation.
   </FAQItem>
   <FAQItem question="Does Ottu store cards internally?">
-    No. Card details are stored in an external PCI-compliant vault, typically at the [payment gateway](/developers/payments/payment-methods/) with which the merchant has a contract.
+    No. Card details are stored in an external PCI-compliant vault, typically at the [payment provider](/developers/payments/payment-methods/) with which the merchant has a contract.
   </FAQItem>
 </FAQ>
 

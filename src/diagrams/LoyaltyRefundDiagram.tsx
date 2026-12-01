@@ -15,7 +15,7 @@ import Diagram from "@site/src/components/Diagram";
  */
 const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="diagram-title-loyalty-refund-flow diagram-desc-loyalty-refund-flow" preserveAspectRatio="xMidYMid meet" class="ottu-dgm--loyalty-refund-flow">
   <title id="diagram-title-loyalty-refund-flow">Refunding an order paid with points</title>
-  <desc id="diagram-desc-loyalty-refund-flow">The merchant refunds the gateway portion of a split order through Ottu. Ottu refunds the payment gateway, then reverses the redeemed points at STC Qitaf, then answers the merchant with both records booked. Two operation webhooks follow, the points return first, and Ottu finally reduces the earned reward.</desc>
+  <desc id="diagram-desc-loyalty-refund-flow">The merchant refunds the payment provider portion of a split order through Ottu. Ottu refunds the payment provider, then reverses the redeemed points at STC Qitaf, then answers the merchant with both records booked. Two operation webhooks follow, the points return first, and Ottu finally reduces the earned reward.</desc>
   <defs>
     <marker id="arrow-loyalty-refund-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0,1 L9,5 L0,9 z" /></marker>
     <style>
@@ -56,7 +56,7 @@ const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 
   <text class="sub-white" x="360" y="65" text-anchor="middle">Refund handling</text>
   <line class="divider" x1="360" y1="76" x2="360" y2="570" stroke-dasharray="3 4" />
   <rect class="node" x="510" y="24" width="180" height="52" rx="8" />
-  <text class="label" x="600" y="47" text-anchor="middle">Payment gateway</text>
+  <text class="label" x="600" y="47" text-anchor="middle">Payment provider</text>
   <text class="sub" x="600" y="65" text-anchor="middle">Card portion</text>
   <line class="divider" x1="600" y1="76" x2="600" y2="570" stroke-dasharray="3 4" />
   <rect class="node" x="750" y="24" width="180" height="52" rx="8" />
@@ -65,7 +65,7 @@ const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 
   <line class="divider" x1="840" y1="76" x2="840" y2="570" stroke-dasharray="3 4" />
   <path class="arrow" d="M 124 130 L 356 130" marker-end="url(#arrow-loyalty-refund-flow)" />
   <rect class="arrow-label-bg" x="162" y="111" width="157" height="16" rx="3" />
-  <text class="arrow-label" x="240" y="122" text-anchor="middle">1 Refund gateway portion</text>
+  <text class="arrow-label" x="240" y="122" text-anchor="middle">1 Refund provider portion</text>
   <path class="arrow" d="M 364 180 L 596 180" marker-end="url(#arrow-loyalty-refund-flow)" />
   <rect class="arrow-label-bg" x="428" y="161" width="104" height="16" rx="3" />
   <text class="arrow-label" x="480" y="172" text-anchor="middle">2 Refund 70 SAR</text>
@@ -73,7 +73,7 @@ const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 
   <rect class="arrow-label-bg" x="443" y="206" width="75" height="16" rx="3" />
   <text class="arrow-label" x="480" y="217" text-anchor="middle">3 Refunded</text>
   <rect class="node" x="230" y="246" width="260" height="30" rx="6" />
-  <text class="sub" x="360" y="265" text-anchor="middle">Nothing left owed through the gateway</text>
+  <text class="sub" x="360" y="265" text-anchor="middle">Nothing left owed through the provider</text>
   <path class="arrow" d="M 364 320 L 836 320" marker-end="url(#arrow-loyalty-refund-flow)" />
   <rect class="arrow-label-bg" x="492" y="301" width="216" height="16" rx="3" />
   <text class="arrow-label" x="600" y="312" text-anchor="middle">4 Reverse redeemed points (30 SAR)</text>
@@ -88,7 +88,7 @@ const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 
   <text class="arrow-label" x="240" y="452" text-anchor="middle">7 Webhook: points return (30 SAR)</text>
   <path class="arrow" d="M 356 505 L 124 505" stroke-dasharray="4 3" marker-end="url(#arrow-loyalty-refund-flow)" />
   <rect class="arrow-label-bg" x="132" y="486" width="216" height="16" rx="3" />
-  <text class="arrow-label" x="240" y="497" text-anchor="middle">8 Webhook: gateway refund (70 SAR)</text>
+  <text class="arrow-label" x="240" y="497" text-anchor="middle">8 Webhook: provider refund (70 SAR)</text>
   <path class="arrow" d="M 364 550 L 836 550" marker-end="url(#arrow-loyalty-refund-flow)" />
   <rect class="arrow-label-bg" x="516" y="531" width="169" height="16" rx="3" />
   <text class="arrow-label" x="600" y="542" text-anchor="middle">9 Reduce the earned reward</text>
@@ -98,7 +98,7 @@ export default function LoyaltyRefundDiagram(): React.JSX.Element {
   return (
     <Diagram
       svg={SVG}
-      alt="Refunding a split order: Ottu refunds the gateway portion, then reverses the redeemed points at STC Qitaf, answers the merchant with both records booked, sends the points-return webhook before the gateway-refund webhook, and reduces the earned reward."
+      alt="Refunding a split order: Ottu refunds the provider portion, then reverses the redeemed points at STC Qitaf, answers the merchant with both records booked, sends the points-return webhook before the provider-refund webhook, and reduces the earned reward."
     />
   );
 }

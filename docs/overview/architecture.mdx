@@ -7,7 +7,7 @@ import ArchitectureDiagram from '@site/src/diagrams/ArchitectureDiagram';
 
 # Architecture at a Glance
 
-Ottu is a payment orchestration platform that sits between your systems, 45+ payment gateways, and your customers. This page summarizes the pieces that make up the platform and links to the authoritative documentation for each one.
+Ottu is a payment orchestration platform that sits between your systems, 45+ payment providers, and your customers. This page summarizes the pieces that make up the platform and links to the authoritative documentation for each one.
 
 ## High-Level Architecture
 
@@ -40,12 +40,12 @@ Full details in [Authentication](/developers/getting-started/authentication/).
 
 ### Payment Orchestration
 
-- **Multi-gateway routing** across 45+ payment gateways from a single integration
-- **Smart routing** by BIN, card country, scheme, amount, and real-time gateway success rate
-- **Automatic failover** between configured gateways when a primary route declines
+- **Multi-connector routing** across 45+ connectors from a single integration
+- **Smart routing** by BIN, card country, scheme, amount, and real-time connector success rate
+- **Automatic failover** between configured connectors when a primary route declines
 - **Multi-currency** with configurable exchange rates and markup fees
 
-See [Payment Routing](/business/payments/routing/) and [Payment Gateways](/business/payments/gateways/) for configuration.
+See [Payment Routing](/business/payments/routing/) and [Connectors](/business/payments/gateways/) for configuration.
 
 ### Checkout SDKs
 
@@ -58,7 +58,7 @@ Embeddable payment UI for collecting card details and handling 3-D Secure withou
 
 ### Tokenization
 
-Card details are exchanged for tokens at the gateway's PCI-compliant vault. Merchants store the token (not the card) and use it for:
+Card details are exchanged for tokens at the payment provider's PCI-compliant vault. Merchants store the token (not the card) and use it for:
 
 - One-click repeat payments
 - Subscription and recurring billing

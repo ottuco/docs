@@ -15,7 +15,7 @@ import PsqWorkflowSequence from "@site/src/diagrams/flow/PsqWorkflowSequence";
 
 # Payment Status Query v3
 
-The status query answers one question: **what is the state of this payment, and what happened on every try?** You send a `session_id` or an `order_no`, and Ottu answers with the **payment object**: the payment's own `status`, its money `totals`, and **every attempt** made on it, oldest first, refunds and captures included.
+The Payment Status Query (PSQ) answers one question: **what is the state of this payment, and what happened on every try?** You send a `session_id` or an `order_no`, and Ottu answers with the **payment object**: the payment's own `status`, its money `totals`, and **every attempt** made on it, oldest first, refunds and captures included.
 
 Your [webhook](/developers/webhooks) tells you when something happens. Use the status query when a webhook is missing, when you reconcile, and after a [`502` or `504` from Operations v3](/developers/operations-v3#after-504).
 
@@ -41,7 +41,7 @@ Looking for the old docs? [Click here](/developers/payments/psq).
 ### Workflow {#workflow}
 
 1. **You send `session_id` or `order_no`.** The identifier of a refund or a capture also works: Ottu answers with the payment it belongs to.
-2. **Ottu checks with the gateway when the payment is still open.** For a payment that is `pending`, `attempted`, `failed` or `expired`, Ottu first asks the gateways that support a status check. For `paid` and `authorized`, it answers straight away.
+2. **Ottu checks with the payment provider when the payment is still open.** For a payment that is `pending`, `attempted`, `failed` or `expired`, Ottu first asks the connectors that support a status check. For `paid` and `authorized`, it answers straight away.
 3. **Ottu answers with the payment object.**
 
 <PsqWorkflowSequence />
@@ -321,14 +321,14 @@ Every attempt made on the payment, **oldest first**: the customer's tries, faile
 - `message`: the result text.
 - `channel`, `form_of_payment`: how the customer paid. `null` on operations.
 - `card`: the card used.
-- `connector`: everything at the gateway: `code`, `identifier`, `processor`, `reference_number`, `currency`, `amount`, `exchange_rate`, `fee`, `total`, [`params`](/developers/webhooks/pg-params) and `responses`.
+- `connector`: the connector's details: `code`, `identifier`, `processor`, `reference_number`, `currency`, `amount`, `exchange_rate`, `fee`, `total`, [`params`](/developers/webhooks/pg-params) and `responses`.
 
 What to know about the list:
 
-- **A pending refund** is an attempt with `operation` `refund` and `result` `pending`, and it counts in `totals.refund_pending`. If the gateway rejects it, the same attempt becomes `result` `failed` and leaves the totals.
-- **Not listed:** attempts Ottu records for its own bookkeeping where no gateway ran, such as a cash on delivery acknowledgement.
+- **A pending refund** is an attempt with `operation` `refund` and `result` `pending`, and it counts in `totals.refund_pending`. If the payment provider rejects it, the same attempt becomes `result` `failed` and leaves the totals.
+- **Not listed:** attempts Ottu records for its own bookkeeping where no payment provider ran, such as a cash on delivery acknowledgement.
 - **Not listed:** the wallet part of a split payment. It is in `wallets`.
-- **A removed gateway:** an attempt whose payment gateway was later removed is still listed, with an empty `connector`.
+- **A removed connector:** an attempt whose connector was later removed is still listed, with an empty `connector`.
 
 ### Answers {#responses}
 
@@ -344,7 +344,7 @@ What to know about the list:
 
 - **Let webhooks tell you.** Ask the status query when a webhook is missing, or after a `502` or `504`.
 - **Reconcile on `totals`.** `paid` minus `refunded` and `voided` is what you kept.
-- **Match refunds on `connector.reference_number`**, the id Ottu sent to the gateway. It is the line in the gateway's settlement report.
+- **Match refunds on `connector.reference_number`**, the id Ottu sent to the payment provider. It is the line in the payment provider's settlement report.
 - **Ignore unknown keys, and unknown `operation` and `result` values.** New ones can be added.
 
 ## FAQ
@@ -359,8 +359,8 @@ What to know about the list:
   <FAQItem question="Is the answer the same as a webhook event?">
     The payment keys are the same. An event describes one moment, with one attempt's keys beside the payment's. This answer describes the whole payment and lists every attempt.
   </FAQItem>
-  <FAQItem question="Does it ask the gateway?">
-    Yes, for a payment that is `pending`, `attempted`, `failed` or `expired`, on the gateways that support a status check. A `paid` or `authorized` payment is answered straight away.
+  <FAQItem question="Does it ask the payment provider?">
+    Yes, for a payment that is `pending`, `attempted`, `failed` or `expired`, on the connectors that support a status check. A `paid` or `authorized` payment is answered straight away.
   </FAQItem>
 </FAQ>
 

@@ -64,7 +64,7 @@ const autopayLanes: StoryLane[] = [
     ...ottu,
     about: {
       does: "Hosts the checkout, saves the card, charges each cycle, retries failed charges, sends the emails and hosts the customer's page.",
-      relies: "The first payment, and a gateway that supports auto-debit.",
+      relies: "The first payment, and a connector that supports auto-debit.",
     },
   },
 ];

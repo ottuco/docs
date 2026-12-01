@@ -53,10 +53,10 @@ const EXAMPLES: ResponseExamples = [
   { code: "payment.cod", examples: [{ name: "cod", summary: "cash on delivery acknowledged", value: cod }] },
   { code: "payment.canceled", examples: [{ name: "canceled", summary: "canceled through the API", value: canceled }] },
   { code: "payment.expired", examples: [{ name: "expired", summary: "expired when its time passed", value: expired }] },
-  { code: "payment.invalidated", examples: [{ name: "invalidated", summary: "the gateway page failed to open", value: invalidated }] },
-  { code: "payment.refund_pending", examples: [{ name: "refund_pending", summary: "a refund awaiting the gateway", value: refundPending }] },
+  { code: "payment.invalidated", examples: [{ name: "invalidated", summary: "the payment provider page failed to open", value: invalidated }] },
+  { code: "payment.refund_pending", examples: [{ name: "refund_pending", summary: "a refund awaiting the payment provider", value: refundPending }] },
   { code: "payment.refunded", examples: [{ name: "refunded", summary: "a partial refund", value: refunded }] },
-  { code: "payment.refund_rejected", examples: [{ name: "refund_rejected", summary: "a refund the gateway rejected", value: refundRejected }] },
+  { code: "payment.refund_rejected", examples: [{ name: "refund_rejected", summary: "a refund the payment provider rejected", value: refundRejected }] },
   { code: "payment.voided", examples: [{ name: "voided", summary: "void of the uncaptured rest", value: voided }] },
   { code: "payment.deleted", examples: [{ name: "deleted", summary: "a paid payment archived", value: deleted }] },
 ];

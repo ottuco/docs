@@ -21,21 +21,21 @@ Payment webhooks are specific to payment events and are triggered on multiple oc
 
     Once a payer has completed the payment process and awaits redirection. To get notified for this event, the [webhook_url](/developers/payments/checkout-api/) must either be sent via the [Checkout API ](/developers/payments/checkout-api)when the payment transaction is created or set as the default [webhook_url](/developers/webhooks) in the Ottu dashboard to apply for all transactions.
 
-2.  #### Automatic Inquiry by Ottu
+2.  #### Automatic PSQ by Ottu
 
-    If a payment transaction has an associated [webhook_url](/developers/payments/checkout-api/), it can be notified during the automatic inquiry process. This can happen immediately after the payer completes the payment process or later if the payment encounters an error. More details about the timings for automatic inquiry can be found [here](/developers/payments/psq).
+    If a payment transaction has an associated [webhook_url](/developers/payments/checkout-api/), it can be notified during the automatic Payment Status Query (PSQ) process. This can happen immediately after the payer completes the payment process or later if the payment encounters an error. More details about the timings for automatic PSQ can be found [here](/developers/payments/psq).
 
-3.  #### Manual Inquiry by Staff
+3.  #### Manual PSQ by Staff
 
-    When a staff member initiates a manual inquiry from the Ottu dashboard.
+    When a staff member initiates a manual PSQ from the Ottu dashboard.
 
 4.  #### Manual Notification by Staff
 
     When a staff manually triggers a notification to the [webhook_url](/developers/payments/checkout-api/) from the Ottu dashboard.
 
-5.  #### Merchant-Initiated Inquiry
+5.  #### Merchant-Initiated PSQ
 
-    When an [inquiry API](/developers/payments/psq) call is initiated by the merchant. Optionally, a notification can be sent to the [webhook_url](/developers/payments/checkout-api/) associated with the payment transaction or to a new one specified during the inquiry API call.
+    When a [PSQ API](/developers/payments/psq) call is initiated by the merchant. Optionally, a notification can be sent to the [webhook_url](/developers/payments/checkout-api/) associated with the payment transaction or to a new one specified during the PSQ API call.
 
 ## **Setup**
 
@@ -214,7 +214,7 @@ The operation field provides insight into the type of transaction:
 #### **4. Verifying the Amount**
 
 - The [amount](#params) field provides the value the customer has paid in the currency set during the payment setup.
-- However, the actual amount captured by the [Payment Gateway](/developers/payments/payment-methods) (PG) might differ. This can be due to additional fees, currency conversion, or other factors. To get the exact amount captured by the PG, refer to [amount_details.amount](#params). The currency in which this amount is denominated can be found in [amount_details.currency_code](#params).
+- However, the actual amount captured by the [payment provider](/developers/payments/payment-methods) might differ. This can be due to additional fees, currency conversion, or other factors. To get the exact amount captured by the payment provider, refer to [amount_details.amount](#params). The currency in which this amount is denominated can be found in [amount_details.currency_code](#params).
 - In most scenarios, cross-referencing with the amount field should suffice. But if there are discrepancies or if you’ve set up fees or currency conversions, it’s advisable to verify with `amount_details`.
 
 #### **5. Cash Payments**
@@ -233,21 +233,21 @@ For implementation details and code examples in Python, PHP, Node.js, Java, C#, 
 Never process a payment webhook without verifying the signature. An unverified payload could be forged by an attacker.
 :::
 
-#### **7. Using PG Params**
+#### **7. Using Connector Params**
 
-The `pg_params` object contains normalized payment gateway response fields. Instead of parsing the raw `gateway_response` (which varies by gateway), use `pg_params` for consistent field access across all 45+ gateways.
+The `pg_params` object contains normalized payment provider response fields. Instead of parsing the raw `gateway_response` (which varies by payment provider), use `pg_params` for consistent field access across all 45+ connectors.
 
-For the complete searchable reference of all fields, see [**PG Params**](/developers/webhooks/pg-params/).
+For the complete searchable reference of all fields, see [**Connector Params**](/developers/webhooks/pg-params/).
 
 :::tip[Why pg_params matters]
-Ottu normalizes responses from all payment gateways into fixed fields. This means you can switch gateways — from KNET to MPGS to Cybersource — without changing a single line of your webhook handling code. Instead of parsing each gateway’s unique response format, just read from `pg_params`.
+Ottu normalizes responses from all payment providers into fixed fields. This means you can switch connectors — from KNET to MPGS to Cybersource — without changing a single line of your webhook handling code. Instead of parsing each payment provider’s unique response format, just read from `pg_params`.
 :::
 
 For general webhook setup and configuration, see the [Webhooks Overview](./).
 
 ## What's Next?
 
-- [**PG Params**](/developers/webhooks/pg-params/) — Searchable reference for all normalized gateway response fields
+- [**Connector Params**](/developers/webhooks/pg-params/) — Searchable reference for all normalized payment provider response fields
 - [**Operation Events**](/developers/webhooks/operation-events/) — Webhook notifications for refunds, captures, and voids
 - [**Verify Signatures**](/developers/webhooks/verify-signatures/) — Validate webhook authenticity with HMAC-SHA256
 - [**Webhooks v3**](/developers/webhooks) — The current webhooks: setup, the receiver and every event

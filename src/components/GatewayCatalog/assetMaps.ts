@@ -155,7 +155,7 @@ export const OPERATION_ICONS: Record<string, string> = {
 };
 
 export const CATEGORY_LABELS: Record<GatewayCategory, string> = {
-  gateway: "PG",
+  gateway: "Gateway",
   acquirer: "Acquirer",
   psp_ptsp: "PSPs & PTSPs",
   processor: "Processor",

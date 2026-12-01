@@ -60,17 +60,17 @@ const subscriptionInputs = (session: Session) =>
 const autopay: Scenario<Session, StepKey> = {
   steps: {
     gateway: {
-      title: "Find an auto-debit gateway",
+      title: "Find an auto-debit connector",
       method: "POST",
       path: "/b/pbl/v2/payment-methods/",
       done: (session) => Boolean(session.pgCodes),
       run: findGateway,
       picked: (session) => [
         {
-          label: "Gateway (pg_codes)",
+          label: "Connector (pg_codes)",
           value: (session.pgCodes ?? []).join(", "),
           extracted: session.pgCodes ?? [],
-          note: "an auto-debit gateway of the sandbox merchant; Create sends it in pg_codes",
+          note: "an auto-debit connector of the sandbox merchant; Create sends it in pg_codes",
         },
       ],
     },

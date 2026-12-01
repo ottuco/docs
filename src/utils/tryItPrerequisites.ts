@@ -68,7 +68,7 @@ const uniqueRef = () => `tryit-${Date.now()}-${Math.random().toString(36).slice(
 /** A gateway that can auto-debit, then a subscription on it (the request in the AutoPay guide). */
 const AUTOPAY_SUBSCRIPTION_STEPS: PrereqStep[] = [
   {
-    title: "Find a gateway that can auto-debit",
+    title: "Find a connector that can auto-debit",
     method: "POST",
     path: "/b/pbl/v2/payment-methods/",
     body: () => ({

@@ -15,12 +15,12 @@ Ottu supports Apple Pay in **Kuwait**, **Saudi Arabia (KSA)**, and **Bahrain**.
 
 ## Apple Pay Configuration Guide
 
-Setting up Apple Pay requires coordination between three portals: your **Apple Developer account**, the **Ottu Dashboard**, and your **payment gateway portal**. You will need to:
+Setting up Apple Pay requires coordination between three portals: your **Apple Developer account**, the **Ottu Dashboard**, and your **payment provider portal**. You will need to:
 
 1. [Create a Merchant ID](#creating-merchant-id)
 2. [Add and verify a domain](#adding-and-verifying-a-domain)
 3. [Create Apple Pay certificates](#creating-apple-pay-certificates)
-4. [Set up the Payment Processing Certificate for your gateway](#creating-apple-payment-processing-certificate)
+4. [Set up the Payment Processing Certificate for your payment provider](#creating-apple-payment-processing-certificate)
 
 :::warning
 You must have an Apple Developer account to accept Apple Pay payments. If you do not have one, sign up at [developer.apple.com](https://developer.apple.com).
@@ -117,7 +117,7 @@ You must have an Apple Developer account to accept Apple Pay payments. If you do
         <strong> Display Name</strong> — shown on the Apple Pay payment sheet;
         <strong> Domain</strong> — your Apple Pay domain (e.g., <code>merchant.ottu.net</code>);
         <strong> Domain Verification File</strong> — upload the <code>.txt</code> file from step 4;
-        <strong> PG</strong> — the <a href="/business/payments/gateways">payment gateway</a> to use.
+        <strong> PG</strong> — the <a href="/business/payments/gateways">connector</a> to use.
       </>
     ),
     image: "/img/business/apple-pay/domain-07-service-config-form.png",
@@ -221,15 +221,15 @@ If you have not added the payment service yet, follow the instructions in [Addin
 
 ## Creating Apple Payment Processing Certificate
 
-The Payment Processing Certificate is required by your payment gateway to decrypt Apple Pay transaction data. The setup process differs depending on your gateway.
+The Payment Processing Certificate is required by your payment provider to decrypt Apple Pay transaction data. The setup process differs depending on your payment provider.
 
-Ottu supports Apple Pay with **MPGS**, **Cybersource**, and **KNET** gateways. Follow the guide for your gateway:
+Ottu supports Apple Pay with **MPGS**, **Cybersource**, and **KNET** connectors. Follow the guide for your payment provider:
 
 - **[Setup MPGS](setup-mpgs)** — Integration process for Apple Pay with Mastercard Payment Gateway Services
 - **[Setup Cybersource](setup-cybersource)** — Integration process for Apple Pay with Cybersource
 
 :::note
-For KNET gateway setup, contact the Ottu support team for assistance.
+For KNET setup, contact the Ottu support team for assistance.
 :::
 
 ## What's Next?
@@ -237,4 +237,4 @@ For KNET gateway setup, contact the Ottu support team for assistance.
 - **[Setup MPGS](setup-mpgs)** — Create the Payment Processing Certificate for MPGS
 - **[Setup Cybersource](setup-cybersource)** — Create the Payment Processing Certificate for Cybersource
 - **[Samsung Wallet](../samsung-wallet)** — Set up Samsung Wallet for customers on Samsung devices
-- **[Payment Gateways](/business/payments/gateways)** — Browse and configure your payment gateways
+- **[Connectors](/business/payments/gateways)** — Browse and configure your connectors

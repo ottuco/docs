@@ -14,14 +14,14 @@ import { OTTU_CONNECT_BASE_URL } from "@site/src/constants/api";
 # Payment Status Query
 
 :::warning This version is obsolete
-This page describes the Payment Status Query v2. Use the [Payment Status Query v3](/developers/payments/psq-v3): it answers with the payment object and every attempt made on it. In v3, `refund_queued` is named `refund_pending` and `invalided` is `invalidated`. To move, follow [Migrate to v3](#migrate-to-v3).
+This page describes the Payment Status Query (PSQ) v2. Use the [Payment Status Query v3](/developers/payments/psq-v3): it answers with the payment object and every attempt made on it. In v3, `refund_queued` is named `refund_pending` and `invalided` is `invalidated`. To move, follow [Migrate to v3](#migrate-to-v3).
 :::
 
 The Payment Status Query API lets you manually check the status of a payment transaction. It acts as a confirmation mechanism when your system hasn't received a [webhook notification](/developers/webhooks/payment-events) about a status change — due to network issues, temporary downtime, or third-party service failures.
 
-The response mirrors the structure of a [payment webhook payload](/developers/webhooks/payment-events). For payment transactions in `pending`, `attempted`, `failed`, or `expired` states, Ottu queries the payment gateway for the latest status. For `paid` or `authorized` states, the current status is returned immediately without re-confirming with the gateway.
+The response mirrors the structure of a [payment webhook payload](/developers/webhooks/payment-events). For payment transactions in `pending`, `attempted`, `failed`, or `expired` states, Ottu asks the payment provider for the latest status. For `paid` or `authorized` states, the current status is returned immediately without re-confirming with the payment provider.
 
-When multiple payment methods were attempted using different gateways, all gateways supporting status checks are queried — ensuring you receive the most up-to-date status.
+When multiple payment methods were attempted using different connectors, all connectors supporting status checks are queried — ensuring you receive the most up-to-date status.
 
 :::tip[Boost Your Integration]
 Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/developers/getting-started/#boost-your-integration) for all available options.
@@ -31,8 +31,8 @@ Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/
 
 - **Webhook not received** — network issues, temporary downtime, or third-party failures prevented delivery.
 - **Manual verification** — a customer reports the payment was completed but your system shows `pending` or `failed`.
-- **Reconciliation** — periodic checks to ensure your records match the gateway's state.
-- **Fallback for automatic inquiry** — when Ottu's built-in [automatic inquiry](#automatic-inquiry) hasn't resolved the status yet.
+- **Reconciliation** — periodic checks to ensure your records match the payment provider's state.
+- **Fallback for automatic PSQ** — when Ottu's built-in [automatic PSQ](#automatic-inquiry) hasn't resolved the status yet.
 
 :::warning
 If you've configured [webhook notifications](/developers/webhooks/payment-events), rely on those as the primary mechanism. Use the Payment Status Query API only when webhooks haven't arrived or you need manual confirmation.
@@ -40,12 +40,12 @@ If you've configured [webhook notifications](/developers/webhooks/payment-events
 
 ## Setup
 
-- **Payment gateway** — at least one gateway that supports status checks must be configured. See [Payment Methods](/developers/payments/payment-methods) for available gateways and their capabilities.
+- **Connector** — at least one connector that supports status checks must be configured. See [Payment Methods](/developers/payments/payment-methods) for available connectors and their capabilities.
 - **Webhook familiarity** — the Payment Status Query API response matches the [payment webhook payload](/developers/webhooks/payment-events). Understand the response format before integrating.
 
-#### Gateway Inquiry Timing
+#### PSQ Timing {#gateway-inquiry-timing}
 
-Each payment gateway has a different session expiration time. Schedule your PSQ calls **after** the gateway's inquiry window closes — calling too early means the gateway may not have finalized the status yet.
+Each payment provider has a different session expiration time. Schedule your PSQ calls **after** the payment provider's PSQ window closes — calling too early means the payment provider may not have finalized the status yet.
 
 <GatewayTimingChart />
 
@@ -58,7 +58,7 @@ Each payment gateway has a different session expiration time. Schedule your PSQ 
 flowchart TD
     A([Merchant]) -->|POST /inquiry/| B[Payment Status Query API]
     B --> C{Payment transaction state?}
-    C -->|pending / attempted / failed / expired| D[Query Payment Gateway]
+    C -->|pending / attempted / failed / expired| D[Ask Payment Provider]
     C -->|paid / authorized| E[Return status immediately]
     D --> F{{Updated status}}
     E --> F
@@ -67,28 +67,28 @@ flowchart TD
     class B accent
 ```
 
-1. **Merchant sends an inquiry request** with `session_id` or `order_no`.
+1. **Merchant sends a PSQ request** with `session_id` or `order_no`.
 2. **Ottu checks the payment transaction state:**
-   - If `pending`, `attempted`, `failed`, or `expired` → Ottu queries the payment gateway for the latest status.
-   - If `paid` or `authorized` → Ottu returns the current status immediately (no gateway call needed).
+   - If `pending`, `attempted`, `failed`, or `expired` → Ottu asks the payment provider for the latest status.
+   - If `paid` or `authorized` → Ottu returns the current status immediately (no payment provider call needed).
 3. **Response** mirrors the [webhook payload](/developers/webhooks/payment-events) — same structure, same fields.
 
-### Automatic Inquiry
+### Automatic PSQ {#automatic-inquiry}
 
-Ottu includes a built-in automatic inquiry feature that runs without any merchant action. It's enabled by default for every payment gateway.
+Ottu includes a built-in automatic PSQ feature that runs without any merchant action. It's enabled by default for every connector.
 
 **How it works:**
 
-1. **Scheduled inquiry job** — for every gateway that supports inquiry, Ottu schedules an automatic check after the gateway's session expiration time. The timing varies per gateway.
-2. **Retries** — the job queries the gateway **3 times** to ensure accurate reconciliation. If a successful response is received during any call, the remaining retries are skipped.
-3. **Webhook delivery** — once the automatic inquiry resolves the status, Ottu sends a [webhook notification](/developers/webhooks/payment-events) to the merchant.
+1. **Scheduled PSQ job** — for every connector that supports PSQ, Ottu schedules an automatic check after the payment provider's session expiration time. The timing varies per payment provider.
+2. **Retries** — the job asks the payment provider **3 times** to ensure accurate reconciliation. If a successful response is received during any call, the remaining retries are skipped.
+3. **Webhook delivery** — once the automatic PSQ resolves the status, Ottu sends a [webhook notification](/developers/webhooks/payment-events) to the merchant.
 
 **PSP & PTSP handling (e.g., MyFatoorah):**
 
-Some PSP and PTSP integrations may return a `pending` status even after the customer is redirected back. This happens when the underlying gateway hasn't provided a definitive response yet. In these cases:
+Some PSP and PTSP integrations may return a `pending` status even after the customer is redirected back. This happens when the underlying payment provider hasn't provided a definitive response yet. In these cases:
 
 - Ottu does **not** send a webhook for the `pending` status.
-- Instead, Ottu schedules additional inquiry jobs to monitor the status.
+- Instead, Ottu schedules additional PSQ jobs to monitor the status.
 - Once a definitive state is reached (`paid` or `failed`), Ottu sends the webhook notification.
 
 This ensures merchants only receive webhooks with final, actionable payment statuses.
@@ -97,7 +97,7 @@ This ensures merchants only receive webhooks with final, actionable payment stat
 
 <StepGuide steps={[
   {
-    title: "Send an inquiry request",
+    title: "Send a PSQ request",
     description: <>Provide at least one identifier — <code>session_id</code> or <code>order_no</code>:<br /><br /><pre><code>{`curl -X POST "${OTTU_CONNECT_BASE_URL}/b/pbl/v2/inquiry/" \\
   -H "Authorization: Api-Key your_private_api_key" \\
   -H "Content-Type: application/json" \\
@@ -109,7 +109,7 @@ This ensures merchants only receive webhooks with final, actionable payment stat
   },
   {
     title: "Optionally trigger a webhook",
-    description: <>Include <code>"notify_webhook_url": true</code> in the request to have Ottu send a webhook notification with the inquiry result to your configured <code>webhook_url</code>:<br /><br /><pre><code>{`{
+    description: <>Include <code>"notify_webhook_url": true</code> in the request to have Ottu send a webhook notification with the PSQ result to your configured <code>webhook_url</code>:<br /><br /><pre><code>{`{
     "session_id": "your_session_id",
     "notify_webhook_url": true
 }`}</code></pre>You can also specify an alternate <code>webhook_url</code> to receive the result at a different endpoint.</>,
@@ -137,7 +137,7 @@ Additionally, the endpoint allows a maximum of **30 requests per minute** across
 
 #### Stay within request limits
 
-Respect the [throttling rules](#throttling-rules). Schedule inquiry calls based on gateway timing, not on arbitrary intervals.
+Respect the [throttling rules](#throttling-rules). Schedule PSQ calls based on payment provider timing, not on arbitrary intervals.
 
 #### Understand the webhook response
 
@@ -149,7 +149,7 @@ Provide `session_id` (preferred — always present) or `order_no`. At least one 
 
 #### Consider the payment transaction state
 
-`paid` and `authorized` payment transactions return status immediately. For other states, Ottu queries the gateway — factor in the gateway's session expiration time when scheduling your inquiry.
+`paid` and `authorized` payment transactions return status immediately. For other states, Ottu asks the payment provider — factor in the payment provider's session expiration time when scheduling your PSQ.
 
 ## Migrate to v3 {#migrate-to-v3}
 
@@ -173,7 +173,7 @@ The [Payment Status Query v3](/developers/payments/psq-v3) asks the same questio
 
 #### `refund_queued` is `refund_pending` {#migrate-refund-pending}
 
-A refund the gateway has not confirmed yet is `refund_pending` in v3. `invalided` is `invalidated`.
+A refund the payment provider has not confirmed yet is `refund_pending` in v3. `invalided` is `invalidated`.
 
 #### The IP allowlist is checked {#migrate-ip-allowlist}
 
@@ -183,19 +183,19 @@ A refund the gateway has not confirmed yet is `refund_pending` in v3. `invalided
 
 <FAQ>
   <FAQItem question="What are the prerequisites?">
-    At least one payment gateway that supports status checks, and familiarity with the [payment webhook response](/developers/webhooks/payment-events) format.
+    At least one connector that supports status checks, and familiarity with the [payment webhook response](/developers/webhooks/payment-events) format.
   </FAQItem>
   <FAQItem question="What authentication does the Payment Status Query API support?">
     Both [API Key](/developers/getting-started/authentication#api-key-auth) and [Basic Authentication](/developers/getting-started/authentication#basic-auth). No special permissions required for Basic Auth beyond `payment.inquiry`.
   </FAQItem>
-  <FAQItem question="Which payment transaction states can I inquire?">
-    You can trigger the inquiry for `pending`, `attempted`, `failed`, or `expired` states. For `paid` or `authorized`, the status is returned immediately without querying the gateway. See [Payment States](/developers/reference/payment-states).
+  <FAQItem question="Which payment transaction states can I query?">
+    You can trigger the PSQ for `pending`, `attempted`, `failed`, or `expired` states. For `paid` or `authorized`, the status is returned immediately without asking the payment provider. See [Payment States](/developers/reference/payment-states).
   </FAQItem>
   <FAQItem question="How does Ottu handle payment transactions with outdated states?">
-    If a payment transaction is still in `pending`, `attempted`, `failed`, or `expired`, Ottu queries the payment gateway for the latest status and updates accordingly.
+    If a payment transaction is still in `pending`, `attempted`, `failed`, or `expired`, Ottu asks the payment provider for the latest status and updates accordingly.
   </FAQItem>
-  <FAQItem question="What if multiple gateways were attempted?">
-    All gateways that support status checks are queried, ensuring you receive the most up-to-date status regardless of which gateway the customer used.
+  <FAQItem question="What if multiple connectors were attempted?">
+    All connectors that support status checks are queried, ensuring you receive the most up-to-date status regardless of which connector the customer used.
   </FAQItem>
   <FAQItem question="Are there throttling limits?">
     Yes. See [Throttling Rules](#throttling-rules) — per-transaction limits (grace period, 30-min intervals, max 3/day) plus a global rate limit of 30 requests/minute.
@@ -210,4 +210,4 @@ A refund the gateway has not confirmed yet is `refund_pending` in v3. `invalided
 - [**Payment Events**](/developers/webhooks/payment-events) — Webhook notifications triggered by payment state changes
 - [**Payment States**](/developers/reference/payment-states) — Complete state machine reference
 - [**Operations**](/developers/operations) — Refund, capture, void, cancel payment transactions
-- [**Checkout API**](/developers/payments/checkout-api) — Create payment transactions to inquire about
+- [**Checkout API**](/developers/payments/checkout-api) — Create payment transactions to check the status of

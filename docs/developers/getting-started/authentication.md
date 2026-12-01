@@ -85,9 +85,9 @@ Ottu supports different plugins for payment processing. Permissions are scoped p
 View permissions are automatically implied — if a user has `Can add` or `Can change` permission, they can also view transactions.
 :::
 
-#### Gateway Permissions
+#### Connector Permissions
 
-To use a specific payment gateway, the user must have the permission **`Can use pg_code`**, where `pg_code` is the code of the [payment gateway](../payments/payment-methods.md) (e.g., "Can use Credit Card", "Can use KNET").
+To use a specific connector, the user must have the permission **`Can use pg_code`**, where `pg_code` is the code of the [connector](../payments/payment-methods.md) (e.g., "Can use Credit Card", "Can use KNET").
 
 #### Operation Permissions
 
@@ -101,7 +101,7 @@ For [post-payment operations](../operations.md) (refund, capture, void, etc.), e
 | `payment.cancel` | Cancel |
 | `payment.expire` | Expire |
 | `payment.delete` | Delete |
-| `payment.inquiry` | Inquiry |
+| `payment.inquiry` | Payment Status Query (PSQ) |
 
 #### Other Permissions
 

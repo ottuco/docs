@@ -930,7 +930,7 @@ export default function GatewayCatalog(): React.JSX.Element {
     for (const gt of selectedGatewayTypes) {
       t.push({
         key: `type-${gt}`,
-        category: "Gateway Type:",
+        category: "Provider Type:",
         value: CATEGORY_LABELS[gt],
         onRemove: () => setSelectedGatewayTypes((prev) => prev.filter((x) => x !== gt)),
       });
@@ -1019,7 +1019,7 @@ export default function GatewayCatalog(): React.JSX.Element {
           />
           <FilterDropdown
             icon={<IconHierarchy className={styles.dropdownIcon} />}
-            label="Gateway Type"
+            label="Provider Type"
             options={gatewayTypeOptions}
             selected={selectedGatewayTypes}
             onChange={handleGatewayTypeToggle}
@@ -1071,7 +1071,7 @@ export default function GatewayCatalog(): React.JSX.Element {
       </div>
 
       <div className={styles.resultCount}>
-        {filtered.length} gateway{filtered.length !== 1 ? "s" : ""}
+        {filtered.length} connector{filtered.length !== 1 ? "s" : ""}
       </div>
 
       {filtered.length > 0 ? (
@@ -1082,7 +1082,7 @@ export default function GatewayCatalog(): React.JSX.Element {
         </div>
       ) : (
         <div className={styles.empty}>
-          No gateways match your filters. Try adjusting your search or
+          No connectors match your filters. Try adjusting your search or
           filters.
         </div>
       )}

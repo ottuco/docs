@@ -81,7 +81,7 @@ Branch on "event" and data.operation, never on the human text in data.message.
 - payment.cod: cash on delivery was acknowledged by the merchant; mark accordingly.
 - payment.failed: final failure; release reserved stock and tell the customer.
 - payment.canceled / payment.expired / payment.invalidated: the payment will not complete; close or release the order.
-- payment.refund_pending: the gateway accepted a refund but has not confirmed it; show "refund in progress", do not mark refunded yet.
+- payment.refund_pending: the payment provider accepted a refund but has not confirmed it; show "refund in progress", do not mark refunded yet.
 - payment.refunded: money went back; data.totals.refunded is the running total (partial refunds add up).
 - payment.refund_rejected: the refund failed; the money did not go back. Alert a human.
 - payment.voided: the authorization was released; nothing will be charged.

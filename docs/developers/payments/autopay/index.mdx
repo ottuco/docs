@@ -83,7 +83,7 @@ The response has `autopay_api_url` only when AutoPay is switched on for your acc
 
 </ReferenceCard>
 
-<ReferenceCard title="A gateway with auto-debit">
+<ReferenceCard title="A connector with auto-debit">
 
 Call [Payment Methods](/developers/payments/payment-methods/) with:
 
@@ -215,7 +215,7 @@ After the 4th fails, the cycle is `failed` and the subscription `past_due`. Set 
 
 </ReferenceCard>
 
-Ottu charges a renewal from 00:00 UTC on its billing date. It retries a failed charge one hour apart: 3 retries by default (4 attempts in total), or 1 to 10 with `retry_count` on the `autopay` block. When the last attempt fails, the cycle becomes `failed` and the subscription becomes `past_due`, normally the same day. A slow gateway or an outage can move this later. When the subscription becomes `past_due`, Ottu sends [`subscription.past_due`](#event-past-due) to your [events endpoint](#webhook-events). Ottu never cancels a `past_due` subscription and does not bill it again: it stays that way until the customer pays or you [cancel](/developers/payments/autopay/?autopay-api=cancel#api-reference) it with `mode: "immediate"`. What your customer gets: [When a payment fails](/business/autopay/#when-a-payment-fails).
+Ottu charges a renewal from 00:00 UTC on its billing date. It retries a failed charge one hour apart: 3 retries by default (4 attempts in total), or 1 to 10 with `retry_count` on the `autopay` block. When the last attempt fails, the cycle becomes `failed` and the subscription becomes `past_due`, normally the same day. A slow payment provider or an outage can move this later. When the subscription becomes `past_due`, Ottu sends [`subscription.past_due`](#event-past-due) to your [events endpoint](#webhook-events). Ottu never cancels a `past_due` subscription and does not bill it again: it stays that way until the customer pays or you [cancel](/developers/payments/autopay/?autopay-api=cancel#api-reference) it with `mode: "immediate"`. What your customer gets: [When a payment fails](/business/autopay/#when-a-payment-fails).
 
 **Next:** decide what access a customer keeps when [`subscription.past_due`](#event-past-due) arrives.
 
@@ -507,7 +507,7 @@ Renewals do not call your `webhook_url`. Ottu sends the events below to your eve
 Any expiry and CVV. All [sandbox test cards](/developers/payments/ottu-sandbox#test-cards).
 
 </ReferenceCard>
-<ReferenceCard title="Sandbox gateway">
+<ReferenceCard title="Sandbox connector">
 
 ```json
 "pg_codes": ["ottu-sandbox-kwd"]
@@ -521,7 +521,7 @@ The first renewal is charged one billing period after `start_date`; the sandbox 
 </ReferenceCard>
 
 
-Test on the sandbox with `pg_codes: ["ottu-sandbox-kwd"]` (the Ottu Sandbox gateway, KWD) and the [sandbox test cards](/developers/payments/ottu-sandbox#test-cards). The [Live Demo](#live-demo) runs a successful first payment and a cancel for you. Every scenario below was run on the sandbox.
+Test on the sandbox with `pg_codes: ["ottu-sandbox-kwd"]` (the Ottu Sandbox connector, KWD) and the [sandbox test cards](/developers/payments/ottu-sandbox#test-cards). The [Live Demo](#live-demo) runs a successful first payment and a cancel for you. Every scenario below was run on the sandbox.
 
 #### First payment succeeds {#test-first-payment}
 
@@ -969,13 +969,13 @@ Same key and body: the first response. Same key, other body: `409`.
 | Billing periods | `monthly`, `yearly` |
 | Retries | 1 to 10, set at create |
 | Edits | None: cancel and create |
-| Gateways | Auto-debit only |
+| Connectors | Auto-debit only |
 | Dashboard | None: API only |
 | Sandbox renewals | Not early |
 
 </ReferenceCard>
 
-- **Gateways.** A payment gateway without auto-debit cannot renew a subscription. `pg_codes` must name a gateway that supports tokenization and auto-debit. See the [gateways with auto-debit](/business/payments/gateways/?features=autodebit). To list the ones enabled on your account, call the [Payment Methods API](/developers/payments/payment-methods/) with `auto_debit: true`.
+- **Connectors.** A connector without auto-debit cannot renew a subscription. `pg_codes` must name a connector that supports tokenization and auto-debit. See the [connectors with auto-debit](/business/payments/gateways/?features=autodebit). To list the ones enabled on your account, call the [Payment Methods API](/developers/payments/payment-methods/) with `auto_debit: true`.
 - **Billing periods.** `autopay.frequency` is `monthly` or `yearly`. There is no weekly or custom interval.
 - **No edits.** A running subscription cannot be edited: amount, `autopay.frequency`, billing day, retry count, `language`, `notification_preferences` or customer email. [Cancel](/developers/payments/autopay/?autopay-api=cancel#api-reference) it and create a new one. There is no proration.
 - **Retries.** You set only the retry count, and only when you create the subscription. Ottu sets the interval. See [Retries & Dunning](#retries-and-dunning).
@@ -1030,7 +1030,7 @@ Same key and body: the first response. Same key, other body: `409`.
     No. A running subscription cannot be edited (see [Limits](#limits)). [Cancel](/developers/payments/autopay/?autopay-api=cancel#api-reference) the subscription with `mode: "at_period_end"` so the paid period runs out, then have the customer start a new one through checkout with the new `autopay.recurring_amount`. There is no proration.
   </FAQItem>
   <FAQItem question="How do I test a failed renewal?">
-    The sandbox [test cards](/developers/payments/ottu-sandbox#test-cards) include three Visa cards that decline renewals: `411111111111114`, `411111111111115` and `411111111111116`. They save normally on the first payment and decline on every later merchant-initiated charge. Create the subscription with `pg_codes: ["ottu-sandbox-kwd"]` (the Ottu Sandbox gateway, KWD) and pay the first charge with one of them. Other sandbox gateways don't recognise these cards. The sandbox has no way to trigger a renewal early: the first renewal is charged one billing period after `start_date`. When it declines, follow the cycle in [Billing cycles](/developers/payments/autopay/?autopay-api=cycles#api-reference): it moves through `retry_scheduled` to `failed`, and the subscription becomes `past_due`. Every scenario is in [Testing](#testing).
+    The sandbox [test cards](/developers/payments/ottu-sandbox#test-cards) include three Visa cards that decline renewals: `411111111111114`, `411111111111115` and `411111111111116`. They save normally on the first payment and decline on every later merchant-initiated charge. Create the subscription with `pg_codes: ["ottu-sandbox-kwd"]` (the Ottu Sandbox connector, KWD) and pay the first charge with one of them. Other sandbox connectors don't recognise these cards. The sandbox has no way to trigger a renewal early: the first renewal is charged one billing period after `start_date`. When it declines, follow the cycle in [Billing cycles](/developers/payments/autopay/?autopay-api=cycles#api-reference): it moves through `retry_scheduled` to `failed`, and the subscription becomes `past_due`. Every scenario is in [Testing](#testing).
   </FAQItem>
   <FAQItem question="Does Ottu send a webhook when a renewal is charged?">
     Not to your `webhook_url`. Only the first payment, made through your checkout session, calls your [`webhook_url`](/developers/webhooks/). Ottu charges renewals itself. Ottu sends [`subscription.renewed`](#event-renewed) to your [events endpoint](#webhook-events) when a renewal is paid, and [`subscription.payment_failed`](#event-payment-failed) or [`subscription.past_due`](#event-past-due) when it fails. If you have no events endpoint, send one URL to Ottu support. Ottu sends every `subscription.*` event to that URL.

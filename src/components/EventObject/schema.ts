@@ -15,7 +15,7 @@ const ACTOR = (description: string): Schema => ({
       type: "string",
       enum: ["user", "api_key", "customer", "system", "connector"],
       description:
-        "`user` (a dashboard or Basic-auth user), `api_key` (a call made with your API key), `customer` (the payer), `system` (Ottu itself, such as the expiry job) or `connector` (the gateway reported it).",
+        "`user` (a dashboard or Basic-auth user), `api_key` (a call made with your API key), `customer` (the payer), `system` (Ottu itself, such as the expiry job) or `connector` (the payment provider reported it).",
     },
     id: {
       type: ["integer", "string", "null"],
@@ -63,26 +63,26 @@ const ATTEMPT_PROPERTIES: Record<string, Schema> = {
   connector: {
     type: "object",
     description:
-      "Everything at the gateway. `currency`, `amount`, `fee` and `total` are in the **gateway's** currency; on a converted payment, `amount` and `totals` at the top level stay in the session currency.",
+      "Everything at the payment provider. `currency`, `amount`, `fee` and `total` are in the **payment provider's** currency; on a converted payment, `amount` and `totals` at the top level stay in the session currency.",
     properties: {
-      code: SN("Your gateway configuration code."),
-      identifier: SN("The gateway connector."),
+      code: SN("Your connector code."),
+      identifier: SN("The connector."),
       processor: SN("The processor behind the connector."),
-      reference_number: SN("The attempt id Ottu sends to the gateway. A refund or capture has its own."),
-      currency: SN("The gateway's currency, ISO 4217."),
-      amount: money("The event's amount in the gateway's currency."),
-      exchange_rate: SN("Converts the session currency to the gateway currency."),
-      fee: money("The fee in the gateway's currency."),
+      reference_number: SN("The attempt id Ottu sends to the payment provider. A refund or capture has its own."),
+      currency: SN("The payment provider's currency, ISO 4217."),
+      amount: money("The event's amount in the payment provider's currency."),
+      exchange_rate: SN("Converts the session currency to the payment provider currency."),
+      fee: money("The fee in the payment provider's currency."),
       total: money("`amount + fee`."),
       params: {
         type: "object",
         description:
-          'Normalised gateway attributes, each with a bilingual label: `{"rrn": {"label": {"en": "RRN", "ar": "…"}, "value": "530812345678"}}`. See [PG Params](/developers/webhooks/pg-params). `{}` when none.',
+          'Normalised payment provider attributes, each with a bilingual label: `{"rrn": {"label": {"en": "RRN", "ar": "…"}, "value": "530812345678"}}`. See [Connector Params](/developers/webhooks/pg-params). `{}` when none.',
       },
       responses: {
         type: "array",
         description:
-          "Every gateway call of the attempt, oldest first. A card number in `body` is cut. `[]` when none.",
+          "Every payment provider call of the attempt, oldest first. A card number in `body` is cut. `[]` when none.",
         items: {
           type: "object",
           properties: {
@@ -92,7 +92,7 @@ const ATTEMPT_PROPERTIES: Record<string, Schema> = {
               description: "A queued refund shows `queue`, then `approve` or `reject`.",
             },
             at: S("When the call was made, ISO 8601 UTC."),
-            body: { type: "object", description: "The gateway's own response, as JSON." },
+            body: { type: "object", description: "The payment provider's own response, as JSON." },
           },
         },
       },
@@ -120,7 +120,7 @@ export const EVENT_SCHEMA: Schema = {
     version: { type: "integer", description: "Always `3`." },
     is_sandbox: {
       type: "boolean",
-      description: "`true` when the payment runs on a sandbox gateway. See [`is_sandbox`](#is-sandbox).",
+      description: "`true` when the payment runs on a sandbox connector. See [`is_sandbox`](#is-sandbox).",
     },
     merchant_id: S("Your merchant domain, such as `merchant.ottu.net`."),
     initiator: ACTOR("Who caused this event."),
@@ -154,7 +154,7 @@ export const EVENT_SCHEMA: Schema = {
             paid: S("Paid so far."),
             settled: S("Settled so far."),
             refunded: S("Refunded so far: the running total."),
-            refund_pending: S("Refunds the gateway has not confirmed yet."),
+            refund_pending: S("Refunds the payment provider has not confirmed yet."),
             voided: S("Voided so far."),
             remaining: S("What is still due."),
           },

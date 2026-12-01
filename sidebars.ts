@@ -769,7 +769,7 @@ const sidebars: SidebarsConfig = {
             {
               type: "doc",
               id: "developers/mcp-tools/pg-capabilities",
-              label: "PG Capabilities",
+              label: "Connector Capabilities",
             },
           ],
         },
@@ -796,7 +796,7 @@ const sidebars: SidebarsConfig = {
             {
               type: "doc",
               id: "developers/webhooks/pg-params",
-              label: "PG Params",
+              label: "Connector Params",
             },
             {
               type: "doc",

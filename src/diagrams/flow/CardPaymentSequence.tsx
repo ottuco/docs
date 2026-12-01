@@ -16,7 +16,7 @@ const actors: SequenceActor[] = [
   { title: "Merchant", icon: mdiServer },
   { title: "Ottu", icon: mdiShieldCheckOutline, tone: "accent" },
   { title: "Customer", icon: mdiAccount },
-  { title: "Gateway", icon: mdiBankTransfer },
+  { title: "Provider", icon: mdiBankTransfer },
 ];
 
 // [from actor, to actor, label, kind?] — default kind is `request` (orange).
@@ -26,7 +26,7 @@ const messages: SequenceMessage[] = [
   [1, 0, "checkout_url", "reply"],
   [0, 2, "Show checkout"],
   [2, 1, "Enter card · 3DS"],
-  [1, 1, "Pick gateway"],
+  [1, 1, "Pick connector"],
   [1, 3, "Charge"],
   [3, 1, "Result", "reply"],
   [1, 0, "Webhook", "reply"],

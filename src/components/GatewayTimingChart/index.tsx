@@ -76,14 +76,14 @@ export default function GatewayTimingChart(): React.JSX.Element {
         </div>
         <div>
           <p>
-            <strong>Add 2-3 minutes margin</strong> to these values when scheduling your PSQ call. If you integrate with multiple gateways, use the longest time + margin as your standard. Calling too early means the gateway may not have finalized the status yet.
+            <strong>Add 2-3 minutes margin</strong> to these values when scheduling your PSQ call. If you integrate with multiple connectors, use the longest time + margin as your standard. Calling too early means the payment provider may not have finalized the status yet.
           </p>
         </div>
       </div>
 
       {noInquiry.length > 0 && (
         <div className={styles.noInquiry}>
-          <p className={styles.noInquiryLabel}>No inquiry support — handled by Ottu automatically</p>
+          <p className={styles.noInquiryLabel}>No PSQ support — handled by Ottu automatically</p>
           <div className={styles.noInquiryGateways}>
             {noInquiry.map((gw) => (
               <span key={gw} className={styles.noInquiryPill}>{gw}</span>

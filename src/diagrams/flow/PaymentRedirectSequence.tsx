@@ -17,7 +17,7 @@ const actors: SequenceActor[] = [
   { title: "Merchant", icon: mdiServer },
   { title: "Customer", icon: mdiAccount },
   { title: "Ottu", icon: mdiShieldCheckOutline, tone: "accent" },
-  { title: "Gateway", icon: mdiBankTransfer },
+  { title: "Provider", icon: mdiBankTransfer },
 ];
 
 const messages: SequenceMessage[] = [

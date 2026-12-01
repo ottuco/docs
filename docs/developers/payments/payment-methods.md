@@ -9,19 +9,19 @@ import FAQ, { FAQItem } from '@site/src/components/FAQ';
 
 # Payment Methods
 
-The Payment Methods API lets you discover which payment gateways and methods are available for a given transaction. Instead of hardcoding payment options, you call this API to get the current list of active gateways — filtered by currency, plugin, tokenization support, or customer. The response includes each gateway's supported operations ([refunds](../operations.md), voids, captures), wallet integrations (Apple Pay, Google Pay), currencies, and tokenization capabilities. This ensures your checkout always shows up-to-date payment options, even when gateway configurations change.
+The Payment Methods API lets you discover which connectors and payment methods are available for a given transaction. Instead of hardcoding payment options, you call this API to get the current list of active connectors — filtered by currency, plugin, tokenization support, or customer. The response includes each connector's supported operations ([refunds](../operations.md), voids, captures), wallet integrations (Apple Pay, Google Pay), currencies, and tokenization capabilities. This ensures your checkout always shows up-to-date payment options, even when connector configurations change.
 
 :::tip[Boost Your Integration]
-Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/developers/getting-started/#boost-your-integration) for all available options. For environment setup (plugins, gateway codes, sandbox vs production), see [Configure Your Environment](/developers/getting-started/#configure-your-environment).
+Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/developers/getting-started/#boost-your-integration) for all available options. For environment setup (plugins, connector codes, sandbox vs production), see [Configure Your Environment](/developers/getting-started/#configure-your-environment).
 :::
 
 ## When to Use
 
 - **Before creating a payment session** — discover available `pg_codes` to pass to the [Checkout API](./checkout-api.mdx).
-- **Currency-specific payments** — filter by `currencies`=[`"USD"`] to show only gateways that support a specific currency.
-- **Recurring payments** — filter with `tokenizable`=`true` to find gateways that support [tokenization](/developers/cards-and-tokens/) for saved cards and auto-debit.
+- **Currency-specific payments** — filter by `currencies`=[`"USD"`] to show only connectors that support a specific currency.
+- **Recurring payments** — filter with `tokenizable`=`true` to find connectors that support [tokenization](/developers/cards-and-tokens/) for saved cards and auto-debit.
 - **Customized checkout** — tailor payment options per customer based on their history or preferences.
-- **Dynamic updates** — when gateway settings or MID configurations change in the dashboard, the API automatically reflects the updates. No code changes needed.
+- **Dynamic updates** — when connector settings or MID configurations change in the dashboard, the API automatically reflects the updates. No code changes needed.
 
 ## Authentication
 
@@ -34,12 +34,12 @@ Call the Payment Methods API **from your server**, with your [private API key](/
 | [Public key](/developers/getting-started/authentication/#public-key) | Refused — `401 {"detail": "Authentication credentials were not provided."}` |
 
 :::warning[The public key is no longer accepted]
-When you send a `customer_id`, the response includes the gateways that customer has paid with, so this API only accepts credentials that stay on your server. If a headless checkout of yours called it from the browser with the public key, move the call to your server and use the private key. The [Checkout SDK](/developers/payments/checkout-sdk/) does not call this API and is not affected.
+When you send a `customer_id`, the response includes the connectors that customer has paid with, so this API only accepts credentials that stay on your server. If a headless checkout of yours called it from the browser with the public key, move the call to your server and use the private key. The [Checkout SDK](/developers/payments/checkout-sdk/) does not call this API and is not affected.
 :::
 
 ## Guide
 
-The Payment Methods API is a foundation for other Ottu APIs. It returns detailed information about each available payment method — supported operations, wallet integrations, currencies, and tokenization capabilities — giving you the data needed to create payment sessions with the right gateways.
+The Payment Methods API is a foundation for other Ottu APIs. It returns detailed information about each available payment method — supported operations, wallet integrations, currencies, and tokenization capabilities — giving you the data needed to create payment sessions with the right connectors.
 
 :::tip M-Wallet as a payment method
 When a customer has positive wallet balance in the session currency, a method with `type: "wallet"` appears in the response. See [M-Wallet](/developers/payments/wallet/) for the full integration.
@@ -60,8 +60,8 @@ graph LR
 ```
 
 1. **Merchant calls the Payment Methods API** with filters (`customer_id`, `currency`, `plugin`, `tokenizable`, etc.).
-2. **Ottu returns available `pg_codes`** — the active gateways matching the filters.
-3. **Merchant passes `pg_codes` to the Checkout API** to create a payment session with the right gateways.
+2. **Ottu returns available `pg_codes`** — the active connectors matching the filters.
+3. **Merchant passes `pg_codes` to the Checkout API** to create a payment session with the right connectors.
 4. **Customer sees current payment options** — only active, relevant methods. No manual updates needed.
 
 ### Step-by-Step {#activating-payment-gateway-codes}
@@ -82,7 +82,7 @@ graph LR
 
 2. **Pass the results to the Checkout API** — use the returned `pg_codes` when creating a payment session. For example, if the API returns `"pg_codes": ["PG001"]`, include that code in your [Checkout API](./checkout-api.mdx) call.
 
-3. **Customer sees current payment options** — the checkout page displays only the active, relevant payment methods. When gateway configurations change, the API automatically reflects the updates — no code changes needed.
+3. **Customer sees current payment options** — the checkout page displays only the active, relevant payment methods. When connector configurations change, the API automatically reflects the updates — no code changes needed.
 
 ### Use Cases
 
@@ -96,16 +96,16 @@ graph LR
 
 #### Dynamic Payment Updates
 
-**Scenario:** The merchant's gateway settings or MID configuration has changed, and they want updates reflected automatically.
+**Scenario:** The merchant's connector settings or MID configuration has changed, and they want updates reflected automatically.
 
-Once integrated with the Payment Methods API, any change in gateway settings or MID configuration is auto-reflected. Merchants don't have to initiate manual updates — the API handles seamless integration.
+Once integrated with the Payment Methods API, any change in connector settings or MID configuration is auto-reflected. Merchants don't have to initiate manual updates — the API handles seamless integration.
 
 #### Subscription Payments with Tokenization Filter
 
 **Scenario:** An online subscription service wants to offer automatic recurring payments.
 
-1. Call the Payment Methods API with `tokenizable`=`true` to get only gateways that support tokenization.
-2. Integrate these gateways into the checkout process.
+1. Call the Payment Methods API with `tokenizable`=`true` to get only connectors that support tokenization.
+2. Integrate these connectors into the checkout process.
 3. Customers choosing a subscription see only payment methods that support tokenization. The selected method is set to automatically debit at specified intervals.
 
 #### Managing Subsequent Charges with Tokenized Cards
@@ -142,10 +142,10 @@ Implement a mechanism to clear the cache on demand. When a MID change is made in
 
 <FAQ>
   <FAQItem question="What is the main purpose of the Payment Methods API?">
-    The Payment Methods API discovers which payment gateways and methods are available for a given transaction, based on filters like currency, plugin, and tokenization support.
+    The Payment Methods API discovers which connectors and payment methods are available for a given transaction, based on filters like currency, plugin, and tokenization support.
   </FAQItem>
   <FAQItem question="Do I need to make changes to my existing environment when integrating?">
-    No. You only need to call the API with the relevant filters (`operation`, `customer_id`, `currencies`, `plugin`). Any changes to gateway settings are automatically reflected in the API response.
+    No. You only need to call the API with the relevant filters (`operation`, `customer_id`, `currencies`, `plugin`). Any changes to connector settings are automatically reflected in the API response.
   </FAQItem>
 </FAQ>
 

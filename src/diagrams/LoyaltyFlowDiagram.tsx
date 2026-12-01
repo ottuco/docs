@@ -15,7 +15,7 @@ import Diagram from "@site/src/components/Diagram";
  */
 const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="diagram-title-loyalty-earn-flow diagram-desc-loyalty-earn-flow" preserveAspectRatio="xMidYMid meet" class="ottu-dgm--loyalty-earn-flow">
   <title id="diagram-title-loyalty-earn-flow">Loyalty earn flow</title>
-  <desc id="diagram-desc-loyalty-earn-flow">The merchant creates a Checkout API session with the loyalty flag and the customer's phone number. The customer pays through a payment gateway. When the transaction reaches paid, Ottu issues the reward to the customer's loyalty account at the loyalty provider, such as STC Qitaf.</desc>
+  <desc id="diagram-desc-loyalty-earn-flow">The merchant creates a Checkout API session with the loyalty flag and the customer's phone number. The customer pays through a payment provider. When the transaction reaches paid, Ottu issues the reward to the customer's loyalty account at the loyalty provider, such as STC Qitaf.</desc>
   <defs>
     <marker id="arrow-loyalty-earn-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow-head" d="M0,1 L9,5 L0,9 z" /></marker>
     <style>
@@ -62,7 +62,7 @@ const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 
   <text class="label-white" x="440" y="279" text-anchor="middle">Loyalty reward</text>
   <text class="sub-white" x="440" y="297" text-anchor="middle">Issued once paid</text>
   <rect class="node" x="720" y="100" width="200" height="64" rx="8" />
-  <text class="label" x="820" y="129" text-anchor="middle">Payment gateway</text>
+  <text class="label" x="820" y="129" text-anchor="middle">Payment provider</text>
   <text class="sub" x="820" y="147" text-anchor="middle">Settles the payment</text>
   <rect class="node" x="720" y="250" width="200" height="64" rx="8" />
   <text class="label" x="820" y="279" text-anchor="middle">Loyalty provider</text>
