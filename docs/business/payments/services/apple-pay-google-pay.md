@@ -6,7 +6,7 @@ description: How a merchant gets Apple Pay and Google Pay turned on in Ottu, ste
 
 # Enable Apple Pay and Google Pay
 
-Apple Pay and Google Pay let your customers pay with the cards saved on their phone, laptop or watch, without typing a card number. This page shows how to get each one turned on for your Ottu account, what Ottu needs from you, and what to check when the button does not show.
+Apple Pay and Google Pay let your customers pay with the cards saved in their Apple or Google wallet, on their phone, laptop or watch, without typing a card number. This page shows how to get each one turned on for your Ottu account, what Ottu needs from you, and what to check when the button does not show.
 
 Ottu shows Apple Pay and Google Pay as **payment services**: a set-up in the Ottu Dashboard that links your Apple or Google account to one of your [connectors](/business/payments/gateways) (what links your business to a payment provider such as MPGS, Cybersource or KNET). The button then appears on Ottu's checkout page and in the [Checkout SDK](/developers/payments/checkout-sdk/web) for every payment that uses that connector.
 
@@ -14,7 +14,7 @@ Ottu shows Apple Pay and Google Pay as **payment services**: a set-up in the Ott
 
 You need:
 
-- **A connector whose payment provider supports the wallet.** For Apple Pay, Ottu sets up the payment service with **MPGS**, **Cybersource** or **KNET** connectors. For Google Pay, the payment provider must accept Google Pay tokens, for example **MPGS** or **Cybersource**. The [Connectors catalogue](/business/payments/gateways) shows the wallets of each provider on its card. Ask Ottu support if you are unsure.
+- **A connector whose payment provider supports the wallet.** For Apple Pay, Ottu's own Apple Pay service (the button on Ottu's checkout page) works with **MPGS**, **Cybersource** or **KNET** connectors; with another provider, ask Ottu support first. For Google Pay, the payment provider must accept Google Pay tokens, for example **MPGS** or **Cybersource**. The [Connectors catalogue](/business/payments/gateways) shows the wallets of each provider on its card. Ask Ottu support if you are unsure.
 - **For Apple Pay:** an [Apple Developer](https://developer.apple.com) account in your company's name. Apple Pay through Ottu works in Kuwait, Saudi Arabia and Bahrain.
 - **For Google Pay:** a business profile in the [Google Pay & Wallet Console](https://pay.google.com/business/console).
 - **Access to the Ottu Dashboard's Administration Panel**, or Ottu support to do the dashboard steps for you.
@@ -22,8 +22,10 @@ You need:
 <details>
 <summary>Payment providers in Ottu's catalogue that support Apple Pay or Google Pay</summary>
 
-- **Apple Pay (31):** Al Rajhi Bank, Amazon Payment Services, Bede, CCAvenue, Checkout.com, Cybersource, eNet, Fawry, Fiserv, Geidea, Hesabe, HyperPay, KNET, Moyasar, MPGS, MyFatoorah, NBO Gateway, Network International (NI), Paymob, PayU, QPay (NAPS), SkipCash, Smartpay, Sohar International, Tabby, Taly, Tamara, Tap Payments, TESS Payments, UPayments, urpay.
-- **Google Pay (13):** Al Rajhi Bank, Checkout.com, Cybersource, Fiserv, Hesabe, MPGS, MyFatoorah, Network International (NI), PayU, SkipCash, Taly, Tap Payments, TESS Payments.
+Many of these offer the wallet on their own payment page (see the note below), not through Ottu's Apple Pay or Google Pay service.
+
+- **Apple Pay:** Al Rajhi Bank, Amazon Payment Services, Bede, CCAvenue, Checkout.com, Cybersource, eNet, Fawry, Fiserv, Geidea, Hesabe, HyperPay, KNET, Moyasar, MPGS, MyFatoorah, NBO Gateway, Network International (NI), Paymob, PayU, QPay (NAPS), SkipCash, Smartpay, Sohar International, Tabby, Taly, Tamara, Tap Payments, TESS Payments, UPayments, urpay.
+- **Google Pay:** Al Rajhi Bank, Checkout.com, Cybersource, Fiserv, Hesabe, MPGS, MyFatoorah, Network International (NI), PayU, SkipCash, Taly, Tap Payments, TESS Payments.
 
 </details>
 
@@ -58,12 +60,12 @@ For Google Pay, do not mix up the two merchant IDs. The **Merchant ID** is your 
 8. **Test.** Open a payment link or your checkout on an iPhone or a Mac with Safari, with a card in Apple Wallet. The Apple Pay button shows, and a test payment goes through.
 
 :::tip
-Apple's certificates expire (the Merchant Identity Certificate after about 25 months). Put a reminder in your calendar: when a certificate expires, Apple Pay stops working until you repeat steps 6 and 7.
+Apple's certificates expire. Apple shows each one's expiry date under **Certificates, IDs & Profiles**. Put a reminder in your calendar: when the Merchant Identity Certificate expires, repeat step 6; when the Payment Processing Certificate expires, repeat step 7.
 :::
 
 ## Enable Google Pay
 
-1. **Ask Ottu support** to confirm that your connector's payment provider accepts Google Pay, and get your merchant ID at that provider (the **Gateway Merchant ID**).
+1. **Ask Ottu support** to confirm that your connector's payment provider accepts Google Pay. Note your merchant ID at that provider (the **Gateway Merchant ID**): it is in your contract or the provider's portal, for example your MPGS merchant ID, and Ottu support can confirm it.
 2. **Get your Google Pay merchant ID.** Sign in to the [Google Pay & Wallet Console](https://pay.google.com/business/console) with your company's Google account, complete the business profile, and copy the merchant ID (it starts with `BCR2DN`).
 3. **Add the Google Pay service in Ottu.** In the Ottu Dashboard, open the **Administration Panel** > **Payment Service** and add a **Google Pay Service**. Fill in:
    - **Name** and **Code**: a name and a short code for this service.
@@ -72,7 +74,7 @@ Apple's certificates expire (the Merchant Identity Certificate after about 25 mo
    - **Gateway Merchant ID**: your merchant ID at the payment provider, from step 1.
    - **PG MID**: the connector this service uses.
    - **Enable 3DS**: keep it turned on, so the payment provider runs 3-D Secure checks when needed.
-4. **Ask Google for production access.** In the Google Pay & Wallet Console, open **Google Pay API**, add the website where customers pay, and submit it with the screenshots Google asks for. Google approves the website before live payments work. Ottu support can give you the screenshots of Ottu's checkout page.
+4. **Ask Google for production access.** In the Google Pay & Wallet Console, open **Google Pay API**, add the website where customers pay, and submit it with the screenshots Google asks for. Google approves the website before live payments work.
 5. **Test.** Open a payment link or your checkout in Chrome or on an Android phone. The Google Pay button shows, and a test payment goes through. A customer without a saved card can add one from the Google Pay sheet.
 
 ## Show the buttons at checkout
@@ -88,7 +90,7 @@ Apple's certificates expire (the Merchant Identity Certificate after about 25 mo
 |---|---|
 | No Apple Pay button anywhere | The customer must use an Apple device and a browser that supports Apple Pay (Safari). On other devices the button is hidden on purpose. |
 | No Apple Pay button on your own domain | Your domain must be added and verified in the Apple Merchant ID, and set as **Domain** in the Ottu Apple Pay service. |
-| Apple Pay stopped working | A certificate has expired. Repeat steps 6 and 7 of [Enable Apple Pay](#enable-apple-pay). |
+| Apple Pay stopped working | A certificate may have expired: check the dates in your Apple Developer account, then repeat step 6 or 7 of [Enable Apple Pay](#enable-apple-pay) for the expired one. |
 | No button for one payment | The payment's connector codes do not include the connector that has the Apple Pay or Google Pay service. |
 | Google Pay sheet opens, payment is declined | The **Merchant ID** and the **Gateway Merchant ID** may be swapped in the Google Pay service, or Google has not approved the website yet. |
 
