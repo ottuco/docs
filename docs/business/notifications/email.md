@@ -21,7 +21,9 @@ Before email notifications can be sent, the following must be in place:
 
    ![Email notification checkboxes](/img/business/notifications/email-notification-checkboxes.png)
 
-4. **Sender address (optional)** -- Ottu sends email from its own email service by default. To send from your own address and email provider, see [Which email provider can I use?](/business/notifications/message-providers#which-email-provider-can-i-use)
+:::note
+Ottu sends email from its own email service by default. To send from your own address and email provider, see [Which email provider can I use?](/business/notifications/message-providers#which-email-provider-can-i-use)
+:::
 
 ## Notification Availability
 
