@@ -35,18 +35,19 @@ Ottu does not publish server-side SDKs for other languages. Integrate directly v
 
 ### E-commerce & Platform Integrations
 
-Pre-built Ottu integrations for common e-commerce and ERP platforms, documented in [Integrations](/business/integrations/):
+Ottu plugins for e-commerce platforms, with what each supports and how to install it, in [E-commerce platform plugins](/business/integrations#e-commerce-platform-plugins):
 
 - Shopify (with automated billing)
 - WooCommerce
-- Magento
+- Magento 2 and Magento 1
 - OpenCart
-- CS-Cart
-- PrestaShop
-- Microsoft Dynamics NAV
-- SAP Hybris
 - Odoo
+- Lightspeed
+- CS-Cart
 - nopCommerce
+- Laravel
+- WHMCS
+- QuickBooks
 
 ### Industry Solutions
 
