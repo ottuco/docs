@@ -91,7 +91,7 @@ To use a specific connector, the user must have the permission **`Can use pg_cod
 
 #### Operation Permissions
 
-For [post-payment operations](../operations.md) (refund, capture, void, etc.), each action has its own permission code:
+For [post-payment operations](/developers/operations) (refund, capture, void, etc.), each action has its own permission code:
 
 | Permission Code | Operation |
 |---|---|

@@ -29,7 +29,7 @@ Permissions use the same vocabulary as dashboard users (Basic Authentication) �
 | Read or update a checkout | `Can view payment requests` / `Can change payment requests` (per plugin) |
 | Upload an attachment | `Can add payment requests` (per plugin) |
 | Create an invoice ([Invoice API](../invoices.mdx)) | `Can add payment requests` and `Can add Invoice` |
-| Payment Status Query (PSQ) ([Operations](../operations.md)) | `Can do inquiry` |
+| Payment Status Query (PSQ) ([Operations](/developers/operations)) | `Can do inquiry` |
 | List available payment methods ([Payment Methods API](../payments/payment-methods.md)) | `Can view Settings` (`gateway.view_pgmid`) |
 
 ### Post-payment operations
@@ -90,5 +90,5 @@ Each endpoint's page in the API reference also lists its exact permission requir
 ## What's Next?
 
 - [Authentication](../getting-started/authentication.md) — the three authentication methods and how to store keys safely
-- [Operations](../operations.md) — the post-payment operations these permissions gate
+- [Operations](/developers/operations) — the post-payment operations these permissions gate
 - [Checkout API](../payments/checkout-api.mdx) — creating payments

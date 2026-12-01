@@ -9,7 +9,7 @@ import FAQ, { FAQItem } from '@site/src/components/FAQ';
 
 # Payment Methods
 
-The Payment Methods API lets you discover which connectors and payment methods are available for a given transaction. Instead of hardcoding payment options, you call this API to get the current list of active connectors — filtered by currency, plugin, tokenization support, or customer. The response includes each connector's supported operations ([refunds](../operations.md), voids, captures), wallet integrations (Apple Pay, Google Pay), currencies, and tokenization capabilities. This ensures your checkout always shows up-to-date payment options, even when connector configurations change.
+The Payment Methods API lets you discover which connectors and payment methods are available for a given transaction. Instead of hardcoding payment options, you call this API to get the current list of active connectors — filtered by currency, plugin, tokenization support, or customer. The response includes each connector's supported operations ([refunds](/developers/operations), voids, captures), wallet integrations (Apple Pay, Google Pay), currencies, and tokenization capabilities. This ensures your checkout always shows up-to-date payment options, even when connector configurations change.
 
 :::tip[Boost Your Integration]
 Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/developers/getting-started/#boost-your-integration) for all available options. For environment setup (plugins, connector codes, sandbox vs production), see [Configure Your Environment](/developers/getting-started/#configure-your-environment).

@@ -93,5 +93,5 @@ flowchart LR
 
 - [**Checkout API**](checkout-api.mdx) — Create your first payment session
 - [**Checkout SDK**](checkout-sdk/index.md) — Embed payments in your website or app
-- [**Operations**](../operations.md) — Refund, capture, or void completed payments
+- [**Operations**](/developers/operations) — Refund, capture, or void completed payments
 - [**Cards & Tokenization**](../cards-and-tokens/) — Save cards and set up recurring billing

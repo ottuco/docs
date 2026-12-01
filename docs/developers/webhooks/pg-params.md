@@ -24,7 +24,7 @@ Every payment provider answers in its own format: other field names, other nesti
 
 #### In the Payment Status Query v3 {#in-psq}
 
-The same object, as `connector.params` on [each attempt](/developers/payments/psq-v3#attempts).
+The same object, as `connector.params` on [each attempt](/developers/payments/psq#attempts).
 
 #### In a direct payment answer {#in-direct-payments}
 

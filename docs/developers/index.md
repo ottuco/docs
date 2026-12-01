@@ -40,7 +40,7 @@ Based on your use case, start with the section that fits:
 
 - **Apple Pay, Google Pay, Digital Wallets** — These work through the [Checkout SDK](payments/checkout-sdk/index.md), which automatically enables supported services on your website or app.
 
-- **Refund, Capture, or Void** — After familiarizing yourself with the [Checkout API](payments/checkout-api.mdx), see the [Operations](operations.md) section. Set up [Operation Webhooks](webhooks/operation-events.md) to get notified about operation results.
+- **Refund, Capture, or Void** — After familiarizing yourself with the [Checkout API](payments/checkout-api.mdx), see the [Operations](/developers/operations) section. Set up [Operation Webhooks](webhooks/operation-events.md) to get notified about operation results.
 
 - **Subscriptions & Recurring Payments** — See [User Cards](cards-and-tokens/user-cards.mdx) for saving payment methods and [Recurring Payments](cards-and-tokens/recurring-payments.mdx) for auto-debit flows.
 

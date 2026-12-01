@@ -92,7 +92,7 @@ Capture, refund and void events describe the child transaction: data.status, dat
 - Find our order by data.order_no (our reference) or data.session_id (Ottu's).
 - Check that data.amount and data.currency match the order (our advice: refuse to fulfil on a mismatch and alert).
 - Keep a record of applied data.connector.reference_number values: act only when the event id is new AND that reference has not been applied yet.
-- Events can arrive out of order (a retried payment.paid can arrive after a payment.refunded). Order the events of one payment by "created". Never move an order backwards (for example from paid back to pending because a late payment.pending arrived). When two events have the same "created" second, or the final state matters, ask Ottu with the Payment Status Query v3 API: https://docs.ottu.com/developers/payments/psq-v3
+- Events can arrive out of order (a retried payment.paid can arrive after a payment.refunded). Order the events of one payment by "created". Never move an order backwards (for example from paid back to pending because a late payment.pending arrived). When two events have the same "created" second, or the final state matters, ask Ottu with the Payment Status Query v3 API: https://docs.ottu.com/developers/payments/psq
 - "data" is a snapshot of the payment when the event happened, not its current state.
 - "is_sandbox": true is a test payment: never ship goods for it in production.
 

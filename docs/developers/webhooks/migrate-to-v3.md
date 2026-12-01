@@ -64,7 +64,7 @@ Before, only `200` and `201` were. On the payment's own `webhook_url`, `201` use
 
 #### A moment with no event sends nothing {#no-type}
 
-After the switch you never receive an old body. If a payment moment has no event in the [list](/developers/webhooks#catalogue), nothing is sent for it, and when the payer is waiting on that moment, their page moves to its failure state. Build on the listed events, and check anything else with the [Payment Status Query v3](/developers/payments/psq-v3).
+After the switch you never receive an old body. If a payment moment has no event in the [list](/developers/webhooks#catalogue), nothing is sent for it, and when the payer is waiting on that moment, their page moves to its failure state. Build on the listed events, and check anything else with the [Payment Status Query](/developers/payments/psq).
 
 ## Field map {#field-map}
 

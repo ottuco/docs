@@ -35,7 +35,7 @@ Looking for the old docs? [Click here](/developers/webhooks/legacy). Still on th
 ## When to Use
 
 - Fulfil an order when [`payment.paid`](#payment-paid) arrives, and release stock when [`payment.expired`](#payment-expired) or [`payment.canceled`](#payment-canceled) arrives.
-- Record [refunds, captures and voids](/developers/operations-v3) at the same URL: they arrive as [`payment.refunded`](#payment-refunded), `payment.paid` with `data.operation` equal to `capture`, and [`payment.voided`](#payment-voided).
+- Record [refunds, captures and voids](/developers/operations) at the same URL: they arrive as [`payment.refunded`](#payment-refunded), `payment.paid` with `data.operation` equal to `capture`, and [`payment.voided`](#payment-voided).
 - Follow [AutoPay](/developers/payments/autopay) subscriptions through their [`subscription.*` events](#subscription-events).
 - Parse one shape for every [connector](/developers/payments/payment-methods). MPGS, KNET or PayPal: the event is the same, and the payment provider's own details sit in [`data.connector`](#data-keys).
 
@@ -142,7 +142,7 @@ Ottu can send events to four kinds of URL. Use one receiver for all of them: eve
 
 **Where you set it:** **Operations webhook_url** in Webhook Config.
 
-**What it receives:** the events of the [operations](/developers/operations-v3) run on a payment: refund, capture, void and the others.
+**What it receives:** the events of the [operations](/developers/operations) run on a payment: refund, capture, void and the others.
 
 **Example:** `https://yourcompany.com/webhooks/ottu` gets `payment.refunded` after you refund a payment.
 
@@ -896,7 +896,7 @@ http_response_code(200);
 
 When attempt 8 fails, Ottu sends **one** email to the addresses in [Email list](#emails), provided [Notify on error](#error-notification) is on and at least one address is set. There is no email per attempt, and the addresses are the ones in Webhook Config, also for a webhook endpoint.
 
-Fix the receiver, then find what you missed with the [Payment Status Query v3](/developers/payments/psq-v3): see [Missed webhooks](#missed-webhooks).
+Fix the receiver, then find what you missed with the [Payment Status Query](/developers/payments/psq): see [Missed webhooks](#missed-webhooks).
 
 
 ### Reconciliation {#reconciliation}
@@ -1056,7 +1056,7 @@ Store every `id` you process and skip a repeat. For a shipment or a refund, also
 
 ##### Missed webhooks {#missed-webhooks}
 
-**Ask:** the [Payment Status Query v3](/developers/payments/psq-v3) with `session_id` or `order_no`.
+**Ask:** the [Payment Status Query](/developers/payments/psq) with `session_id` or `order_no`.
 
 It answers with the payment as it is now: `status`, `totals` and every attempt, oldest first. Use it after downtime, after a [failure email](#failure-email), and for any order that has waited longer than you expect.
 
@@ -1064,7 +1064,7 @@ It answers with the payment as it is now: `status`, `totals` and every attempt, 
 
 **Match:** order the events of one payment by `created`.
 
-When two events carry the same `created`, or the final state matters, ask the Payment Status Query v3 instead of guessing. See [Order and unknown events](#ordering).
+When two events carry the same `created`, or the final state matters, ask the Payment Status Query instead of guessing. See [Order and unknown events](#ordering).
 
 ### Testing {#testing}
 
@@ -1509,7 +1509,7 @@ A stale `t` is never the reason a retry fails: Ottu signs every attempt again. T
 3. **Is Version 3?** If you receive a body with a `signature` field and no `event` key, the account is still on the old webhooks. Set **Version** to 3 and follow [Migrate to v3](/developers/webhooks/migrate-to-v3).
 4. **Can the internet reach you?** A firewall, a VPN-only host or a private DNS name blocks Ottu.
 5. **Did a failure email arrive?** Then Ottu did call you, and your server did not answer `2xx`: go to [Ottu says the delivery failed](#delivery-failed). No email? Check that [Notify on error](#error-notification) is on and [Email list](#emails) has an address.
-6. **Catch up.** Ask the [Payment Status Query v3](/developers/payments/psq-v3) for the payment's current state and apply what your system does not have yet. See [Missed webhooks](#missed-webhooks).
+6. **Catch up.** Ask the [Payment Status Query](/developers/payments/psq) for the payment's current state and apply what your system does not have yet. See [Missed webhooks](#missed-webhooks).
 
 Log the `id` and `event` of every request you receive. They identify the exact delivery when you ask Ottu support about it.
 
@@ -1539,7 +1539,7 @@ Both are **expected**, not a fault.
 
 **Why:** `created` has one-second resolution.
 
-**Do:** treat the tie as unordered and ask the [Payment Status Query v3](/developers/payments/psq-v3) for the current state.
+**Do:** treat the tie as unordered and ask the [Payment Status Query](/developers/payments/psq) for the current state.
 
 #### The data looks old {#old-data}
 
@@ -1549,7 +1549,7 @@ That is by design. Ottu renders the body **once**, when the event happens, and e
 - A retried `payment.paid` arriving hours later does not show the refund that happened in between.
 - After a refund, capture or void, the payment's own status does not change. Read `data.totals` for the money that moved.
 
-For the current state, ask the [Payment Status Query v3](/developers/payments/psq-v3).
+For the current state, ask the [Payment Status Query](/developers/payments/psq).
 
 ## API Reference
 
@@ -1564,7 +1564,7 @@ The body is one JSON object: the envelope keys at the top, and the payment itsel
 Three rules hold for every event:
 
 - **Every key is always present.** What is empty is `null`, an empty object (`{}`) or an empty list (`[]`). A key is never dropped and never `""`.
-- **The body is a snapshot.** Ottu renders it once, when the event happens, and every retry sends the same bytes. `data` shows the payment as it was then, not as it is now. For the current state, ask the [Payment Status Query v3](/developers/payments/psq-v3).
+- **The body is a snapshot.** Ottu renders it once, when the event happens, and every retry sends the same bytes. `data` shows the payment as it was then, not as it is now. For the current state, ask the [Payment Status Query](/developers/payments/psq).
 - **Card numbers are cut.** In `responses`, `extra` and `params`, a card number shows only its first six and last four digits. Sandbox test numbers are cut too. Payment provider transaction, payment and receipt ids are never touched.
 
 `is_sandbox` and `merchant_id` are in the envelope only. `data` does not repeat them.
@@ -1666,7 +1666,7 @@ The event shows the payment as it was created: `totals` are zero and `remaining`
 
 **Sent when:** An [authorize](/glossary/#term-authorization) succeeded, or the merchant acknowledged it manually.
 
-**What to do:** The money is held, not taken. Reserve stock, and [capture](/developers/operations-v3#capture) later.
+**What to do:** The money is held, not taken. Reserve stock, and [capture](/developers/operations#capture) later.
 
 **Carries:** `status` `authorized` · `operation` `authorize` · `result` `success`
 
@@ -1700,7 +1700,7 @@ No payment provider is called, so `channel`, `form_of_payment`, `card` and `conn
 
 #### `payment.canceled` {#payment-canceled}
 
-**Sent when:** The [cancel operation](/developers/operations-v3#cancel) ran, or the payer canceled on the payment provider's page of a payment that allows one try.
+**Sent when:** The [cancel operation](/developers/operations#cancel) ran, or the payer canceled on the payment provider's page of a payment that allows one try.
 
 **What to do:** The payment will not complete. Close or release the order.
 
@@ -1710,7 +1710,7 @@ When the payment allows more tries, a payer's cancel sends [`payment.attempted`]
 
 #### `payment.expired` {#payment-expired}
 
-**Sent when:** The payment expired: its expiry time passed, the [expire operation](/developers/operations-v3#expire) ran, or the payment provider session timed out.
+**Sent when:** The payment expired: its expiry time passed, the [expire operation](/developers/operations#expire) ran, or the payment provider session timed out.
 
 **What to do:** The payment will not complete. Close or release the order.
 
@@ -1738,7 +1738,7 @@ When the payment provider decides, Ottu sends [`payment.refunded`](#payment-refu
 
 #### `payment.refunded` {#payment-refunded}
 
-**Sent when:** A [refund](/developers/operations-v3#refund) succeeded, full or partial, wallet legs included.
+**Sent when:** A [refund](/developers/operations#refund) succeeded, full or partial, wallet legs included.
 
 **What to do:** The money went back. Record `totals.refunded`.
 
@@ -1756,7 +1756,7 @@ Each partial refund is its own event, and `totals.refunded` is the running total
 
 #### `payment.voided` {#payment-voided}
 
-**Sent when:** A [void](/developers/operations-v3#void) succeeded.
+**Sent when:** A [void](/developers/operations#void) succeeded.
 
 **What to do:** The authorization was released. Nothing will be charged.
 
@@ -1764,7 +1764,7 @@ Each partial refund is its own event, and `totals.refunded` is the running total
 
 #### `payment.deleted` {#payment-deleted}
 
-**Sent when:** The [delete operation](/developers/operations-v3#delete) archived the payment.
+**Sent when:** The [delete operation](/developers/operations#delete) archived the payment.
 
 **What to do:** It is archived on Ottu's side. Keep your own records.
 
@@ -1911,7 +1911,7 @@ The envelope keys mean the same as for payment events, with three differences:
 Ottu does not promise the order in which events arrive.
 
 - **Order by `created`, not by arrival.** `payment.created` is delivered a few seconds after the payment is created, so it can arrive after a fast `payment.paid`. A `payment.paid` that was retried for an hour can arrive after a `payment.refunded` that succeeded first time.
-- **A tie is unordered.** `created` has one-second resolution. When two events of one payment carry the same value, ask the [Payment Status Query v3](/developers/payments/psq-v3) for the current state.
+- **A tie is unordered.** `created` has one-second resolution. When two events of one payment carry the same value, ask the [Payment Status Query](/developers/payments/psq) for the current state.
 - **De-duplicate on the event `id`.** It is the same value as the `Idempotency-Key` header. A retry sends the same event again, so processing an `id` twice must change nothing.
 - **Ignore unknown `event` values and unknown keys.** New ones are added over time. Answer `2xx` and move on. Existing keys keep their meaning.
 
@@ -1947,7 +1947,7 @@ Ottu does not promise the order in which events arrive.
     8 attempts over about 42 hours. After the last one fails, Ottu sends one failure email and stops. See the [retry schedule](#retry-schedule).
   </FAQItem>
   <FAQItem question="Can events arrive out of order?">
-    Yes. Order the events of one payment by `created`, and ask the [Payment Status Query v3](/developers/payments/psq-v3) when the current state matters. See [Order and unknown events](#ordering).
+    Yes. Order the events of one payment by `created`, and ask the [Payment Status Query](/developers/payments/psq) when the current state matters. See [Order and unknown events](#ordering).
   </FAQItem>
 </FAQ>
 
@@ -1955,7 +1955,7 @@ Ottu does not promise the order in which events arrive.
 
 - [**Verify signatures**](/developers/webhooks/verify-signatures): the recipe, the code in eight languages and the test vectors.
 - [**Connector Params**](/developers/webhooks/pg-params): the payment provider fields in `data.connector.params`.
-- [**Payment Status Query v3**](/developers/payments/psq-v3): the payment's current state, when a webhook is missing.
-- [**Operations v3**](/developers/operations-v3): refund, capture and void, answered with the same events.
+- [**Payment Status Query**](/developers/payments/psq): the payment's current state, when a webhook is missing.
+- [**Operations**](/developers/operations): refund, capture and void, answered with the same events.
 - [**Migrate to v3**](/developers/webhooks/migrate-to-v3): for an integration built on the old webhooks.
 - [**Boost your integration**](/developers/getting-started/#boost-your-integration): the SDKs and tools that speed it up.

@@ -1,5 +1,5 @@
 // Payment Status Query v3: what happens on one inquiry (the Workflow list of
-// docs/developers/payments/psq-v3.mdx, and nothing more).
+// docs/developers/payments/psq.mdx, and nothing more).
 // Usage in MDX:  import PsqWorkflowSequence from "@site/src/diagrams/flow/PsqWorkflowSequence";  <PsqWorkflowSequence />
 import React from "react";
 import { mdiBankTransfer, mdiServer, mdiShieldCheckOutline } from "@mdi/js";

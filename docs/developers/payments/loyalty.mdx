@@ -137,7 +137,7 @@ Refunding a transaction touches loyalty in two independent ways, and your integr
 The order, trigger and amount rules (money first, points second, always in full, only once) are operator-facing and are documented for the business side in [Refunding a points-funded order](/business/loyalty#refund-rules). The step-by-step dashboard workflow is in [Refunding Orders Paid with Qitaf Points](/business/operations/qitaf-points-refund).
 
 :::note The points come back on their own — the API does not return them directly
-The automatic return follows the same refund permission and the same [maker-checker approval](/business/operations/two-step-authorization) as the connector refund that triggers it. The public [Operations API](../operations.md) has no call that returns loyalty points: a `refund` with `destination: "wallet"` is rejected on a points-funded order. What your integration *does* see is the outcome, through the webhooks below.
+The automatic return follows the same refund permission and the same [maker-checker approval](/business/operations/two-step-authorization) as the connector refund that triggers it. The public [Operations API](/developers/operations) has no call that returns loyalty points: a `refund` with `destination: "wallet"` is rejected on a points-funded order. What your integration *does* see is the outcome, through the webhooks below.
 :::
 
 ### What your webhooks receive
@@ -250,7 +250,7 @@ The provider identifier is the [`customer_phone`](/developers/apis/create-paymen
     Two different things, depending on which points you mean. Points the customer **earned** on the order are reversed automatically, amount-matched to the money you refund. Points the customer **redeemed** to pay are returned to their Qitaf account automatically, in the same request as the refund that clears the connector portion — or through the parent's Refund on a points-only order. See [Refund and points return](#refund-points).
   </FAQItem>
   <FAQItem question="Can I return redeemed points through the API?">
-    Not with a dedicated call. Refunding the connector portion through the [Operations API](../operations.md) returns the points automatically once nothing is owed through the connector. A points-only order is returned from the dashboard with Refund on the parent, under the same refund permission and maker-checker approval as a connector refund. Your integration is told about every return through the same operation and payment webhooks a connector refund emits. Sending `destination: "wallet"` to the Operations API on a points-funded order is rejected.
+    Not with a dedicated call. Refunding the connector portion through the [Operations API](/developers/operations) returns the points automatically once nothing is owed through the connector. A points-only order is returned from the dashboard with Refund on the parent, under the same refund permission and maker-checker approval as a connector refund. Your integration is told about every return through the same operation and payment webhooks a connector refund emits. Sending `destination: "wallet"` to the Operations API on a points-funded order is rejected.
   </FAQItem>
   <FAQItem question="Where did the Return Qitaf points action go?">
     It was removed. Points are returned only through the parent transaction: automatically with the last connector refund, or through the parent's Refund. A refund sent to the points leg itself is refused.
@@ -262,6 +262,6 @@ The provider identifier is the [`customer_phone`](/developers/apis/create-paymen
 - [Loyalty for business](/business/loyalty) — supported providers, what a reward is calculated on, and refunding a points-funded order.
 - [Checkout API](./checkout-api.mdx) — the create call that carries `loyalty` and `customer_phone`.
 - [Payment Methods API](./payment-methods.md) — discovering the `pg_codes` your loyalty service is linked to.
-- [Operations](../operations.md) — refunds, and how they trigger reward reversal.
+- [Operations](/developers/operations) — refunds, and how they trigger reward reversal.
 - [Operation events](../webhooks/operation-events.md) — the webhook that reports a points return.
 - [M-Wallet](./wallet/index.mdx) — the related wallet-credit flow, including multi-wallet stacking with Qitaf.

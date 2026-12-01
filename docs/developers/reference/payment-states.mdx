@@ -42,7 +42,7 @@ For most integrations, check the `state` field in [webhook payloads](/developers
 ### Names in v3 {#v3-names}
 
 :::warning Two states are renamed
-[Webhooks v3](/developers/webhooks#catalogue), [Operations v3](/developers/operations-v3) and the [Payment Status Query v3](/developers/payments/psq-v3) rename two states: `refund_queued` is sent as **`refund_pending`** (event `payment.refund_pending`, `data.status` `refund_pending`) and `invalided` is sent as **`invalidated`** (event `payment.invalidated`). The older API versions and the old webhooks keep the stored values `refund_queued` and `invalided`.
+[Webhooks v3](/developers/webhooks#catalogue), [Operations](/developers/operations) and the [Payment Status Query](/developers/payments/psq) rename two states: `refund_queued` is sent as **`refund_pending`** (event `payment.refund_pending`, `data.status` `refund_pending`) and `invalided` is sent as **`invalidated`** (event `payment.invalidated`). The older API versions and the old webhooks keep the stored values `refund_queued` and `invalided`.
 :::
 
 ### Payment Transaction Lifecycle

@@ -109,37 +109,37 @@ const sidebars: SidebarsConfig = {
             {
               type: "category",
               label: "Payment Status Query",
-              link: { type: "doc", id: "developers/payments/psq-v3" },
+              link: { type: "doc", id: "developers/payments/psq" },
               items: [
                 {
                   type: "link",
                   label: "When to Use",
-                  href: "/developers/payments/psq-v3#when-to-use",
+                  href: "/developers/payments/psq#when-to-use",
                 },
                 {
                   type: "link",
                   label: "Setup",
-                  href: "/developers/payments/psq-v3#setup",
+                  href: "/developers/payments/psq#setup",
                 },
                 {
                   type: "link",
                   label: "Guide",
-                  href: "/developers/payments/psq-v3#guide",
+                  href: "/developers/payments/psq#guide",
                 },
                 {
                   type: "link",
                   label: "API Reference",
-                  href: "/developers/payments/psq-v3#api-reference",
+                  href: "/developers/payments/psq#api-reference",
                 },
                 {
                   type: "link",
                   label: "Best Practices",
-                  href: "/developers/payments/psq-v3#best-practices",
+                  href: "/developers/payments/psq#best-practices",
                 },
                 {
                   type: "link",
                   label: "FAQ",
-                  href: "/developers/payments/psq-v3#faq",
+                  href: "/developers/payments/psq#faq",
                 },
               ],
             },
@@ -493,37 +493,37 @@ const sidebars: SidebarsConfig = {
         {
           type: "category",
           label: "Operations",
-          link: { type: "doc", id: "developers/operations-v3" },
+          link: { type: "doc", id: "developers/operations" },
           items: [
             {
               type: "link",
               label: "When to Use",
-              href: "/developers/operations-v3#when-to-use",
+              href: "/developers/operations#when-to-use",
             },
             {
               type: "link",
               label: "Setup",
-              href: "/developers/operations-v3#setup",
+              href: "/developers/operations#setup",
             },
             {
               type: "link",
               label: "Guide",
-              href: "/developers/operations-v3#guide",
+              href: "/developers/operations#guide",
             },
             {
               type: "link",
               label: "API Reference",
-              href: "/developers/operations-v3#api-reference",
+              href: "/developers/operations#api-reference",
             },
             {
               type: "link",
               label: "Best Practices",
-              href: "/developers/operations-v3#best-practices",
+              href: "/developers/operations#best-practices",
             },
             {
               type: "link",
               label: "FAQ",
-              href: "/developers/operations-v3#faq",
+              href: "/developers/operations#faq",
             },
           ],
         },

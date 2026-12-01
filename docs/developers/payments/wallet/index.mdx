@@ -44,7 +44,7 @@ Ottu offers SDKs and tools to speed up your integration. See [Getting Started](.
 
 <WalletFlowDiagram />
 
-Wallet credit is created when a merchant refunds with `destination: "wallet"` — see [Refund to Wallet](../../operations#refund-to-wallet). Once a customer has positive balance in the session currency, the developer journey to spend it is:
+Wallet credit is created when a merchant refunds with `destination: "wallet"` — see [Refund to Wallet](/developers/operations#field-destination). Once a customer has positive balance in the session currency, the developer journey to spend it is:
 
 1. **Filter the payment methods** — call the [Payment Methods API](../payment-methods) with `payment_services: ["wallet"]` to get the wallet-capable `pg_codes`.
 2. **Create a Checkout session** — call the [Checkout API](../checkout-api) with those `pg_codes` and the `customer_id`. The `customer_id` is what binds the session to that customer's wallet account.
@@ -212,7 +212,7 @@ When the session is configured for authorization-only (no immediate capture), wa
 
 #### Refunding to wallet
 
-See [Refund to Wallet](../../operations#refund-to-wallet) on the Operations page for the full API and behavior. The refund endpoint accepts `destination: "wallet"` to credit the wallet instead of reversing through the payment provider.
+See [Refund to Wallet](/developers/operations#field-destination) on the Operations page for the full API and behavior. The refund endpoint accepts `destination: "wallet"` to credit the wallet instead of reversing through the payment provider.
 
 :::warning Wallet-paid transactions cannot be refunded
 A transaction settled with wallet credit cannot be refunded back to the wallet — or to any other destination. Once a customer spends their balance at checkout, that leg of the payment is final.
@@ -328,7 +328,7 @@ Three read APIs let you query wallet state from your backend. All three accept t
 
 ## What's Next?
 
-- [Refund to M-Wallet (Operations)](../../operations#refund-to-wallet) — the refund API change that creates wallet credits.
+- [Refund to M-Wallet (Operations)](/developers/operations#field-destination) — the refund API change that creates wallet credits.
 - [Checkout SDK — M-Wallet section](../checkout-sdk/web#ottu-wallet) — how wallet appears in the SDK.
 - [Payment Methods API](../payment-methods) — discovering available payment methods.
 - [M-Wallet for merchants](/business/wallet/) — business-side documentation.

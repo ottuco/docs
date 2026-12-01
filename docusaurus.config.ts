@@ -275,6 +275,12 @@ const config: Config = {
           "/overview/changelog*",
           // Internal reference page for authors of React Flow diagrams.
           "/diagrams/*",
+          // Obsolete v2 pages: the plain URLs show the current version, and
+          // agents must not answer from v2.
+          "/developers/payments/psq/v2",
+          "/developers/payments/psq/v2*",
+          "/developers/operations/v2",
+          "/developers/operations/v2*",
           // Removed pages kept as redirects (src/components/MovedTo/routes.ts).
           ...Object.keys(MOVED).flatMap((route) => [route.replace(/\/$/, ""), `${route}*`]),
         ],

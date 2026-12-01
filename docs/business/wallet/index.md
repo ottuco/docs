@@ -420,4 +420,4 @@ Export Accounts or Ledger data as **CSV** or **XLSX** for offline analysis and a
 
 - [M-Wallet for developers](/developers/payments/wallet/) — API and SDK integration.
 - [Payment Management](/business/payment-management/) — viewing and managing all transactions.
-- [Refund to M-Wallet (developer reference)](/developers/operations#refund-to-wallet) — the API behind the dashboard refund flow.
+- [Refund to M-Wallet (developer reference)](/developers/operations#field-destination) — the API behind the dashboard refund flow.

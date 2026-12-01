@@ -11,7 +11,7 @@ import Beside, { Visual } from "@site/src/components/Beside";
 
 # Error Reference (v3)
 
-[Operations v3](/developers/operations-v3) and the [Payment Status Query v3](/developers/payments/psq-v3) answer every failure in **one format**. Every error carries a `code`, and its `doc_url` points at that code's entry on this page, for example `https://docs.ottu.com/errors#amount_exceeds_refundable`. Branch your code on `code`, never on the `detail` text.
+[Operations](/developers/operations) and the [Payment Status Query](/developers/payments/psq) answer every failure in **one format**. Every error carries a `code`, and its `doc_url` points at that code's entry on this page, for example `https://docs.ottu.com/errors#amount_exceeds_refundable`. Branch your code on `code`, never on the `detail` text.
 
 The Checkout API and the other Ottu APIs have their own errors: see [Error codes](/developers/reference/error-codes).
 
@@ -83,7 +83,7 @@ The link to the code's entry on this page.
 - **`422 idempotency_key_reused`:** no. You changed the body under a used key. Use a new key for a new operation.
 - **`422 operation_declined`:** only as a new operation with a new key, once the cause is fixed.
 - **`429 throttled`:** yes, after the wait in `Retry-After`.
-- **`500`, `502`, `504`:** check the payment with the [Payment Status Query v3](/developers/payments/psq-v3) first. Retry with a new key only when the operation did not happen.
+- **`500`, `502`, `504`:** check the payment with the [Payment Status Query](/developers/payments/psq) first. Retry with a new key only when the operation did not happen.
 
 ## Every code {#summary}
 
@@ -121,7 +121,7 @@ The payment provider refused a capture or a void, or the wallet refused a refund
 
 The payment provider (or the wallet, for a refund to the wallet) did not answer in time. The result is **unknown**: the operation may or may not have happened.
 
-**What to do:** Do not retry blindly. Check the payment with the [Payment Status Query v3](/developers/payments/psq-v3). Only if the operation did not happen, retry with a **new** `Idempotency-Key`. The same key replays this answer.
+**What to do:** Do not retry blindly. Check the payment with the [Payment Status Query](/developers/payments/psq). Only if the operation did not happen, retry with a **new** `Idempotency-Key`. The same key replays this answer.
 
 ### `gateway_error` {#gateway_error}
 
@@ -129,7 +129,7 @@ The payment provider (or the wallet, for a refund to the wallet) did not answer 
 
 The payment provider answered something Ottu could not use as a result. The result is **unknown**.
 
-**What to do:** Same as `gateway_timeout`: check the payment with the [Payment Status Query v3](/developers/payments/psq-v3) before you retry with a new key.
+**What to do:** Same as `gateway_timeout`: check the payment with the [Payment Status Query](/developers/payments/psq) before you retry with a new key.
 
 ### `amount_exceeds_refundable` {#amount_exceeds_refundable}
 
@@ -161,7 +161,7 @@ The capture `amount` is greater than what is still available to capture. `attr` 
 
 The payment cannot be refunded in its current state, for example it was never paid.
 
-**What to do:** Check the payment's `status` and `totals` with the [Payment Status Query v3](/developers/payments/psq-v3). Nothing was stored.
+**What to do:** Check the payment's `status` and `totals` with the [Payment Status Query](/developers/payments/psq). Nothing was stored.
 
 ### `operation_not_allowed` {#operation_not_allowed}
 
@@ -177,7 +177,7 @@ The operation is not allowed for the payment in its current state: for example c
 
 Capture, refund and void need the `Idempotency-Key` header and the request did not send it.
 
-**What to do:** Add the header with a unique value, such as a UUID. See [Idempotency](/developers/operations-v3#idempotency).
+**What to do:** Add the header with a unique value, such as a UUID. See [Idempotency](/developers/operations#idempotency).
 
 ### `idempotency_key_invalid` {#idempotency_key_invalid}
 
@@ -201,7 +201,7 @@ The key was already used (within 24 hours) with a **different** request body on 
 
 A request with this key is still being processed, or its answer could not be stored after a failure on Ottu's side.
 
-**What to do:** Wait a moment and send the same request again. If it keeps answering `409` after a failure, check the payment with the [Payment Status Query v3](/developers/payments/psq-v3); the key frees itself 24 hours after its first use, and if the operation did not happen you can retry with a **new** key.
+**What to do:** Wait a moment and send the same request again. If it keeps answering `409` after a failure, check the payment with the [Payment Status Query](/developers/payments/psq); the key frees itself 24 hours after its first use, and if the operation did not happen you can retry with a **new** key.
 
 ### `operation_in_progress` {#operation_in_progress}
 
@@ -225,7 +225,7 @@ No payment matches the `session_id` or `order_no`. The same answer is given when
 
 Something went wrong on Ottu's side. Nothing internal is shown.
 
-**What to do:** Check the payment with the [Payment Status Query v3](/developers/payments/psq-v3) before you retry a capture, refund or void: the operation may have been done. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
+**What to do:** Check the payment with the [Payment Status Query](/developers/payments/psq) before you retry a capture, refund or void: the operation may have been done. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
 
 ## Request and framework errors {#generic}
 
@@ -434,7 +434,7 @@ Too many requests: each endpoint allows 30 requests per minute by default.
 
 ## What's Next?
 
-- [**Operations v3**](/developers/operations-v3): refund, capture, void, cancel, expire and delete.
-- [**Payment Status Query v3**](/developers/payments/psq-v3): check what happened after a `502` or `504`.
+- [**Operations**](/developers/operations): refund, capture, void, cancel, expire and delete.
+- [**Payment Status Query**](/developers/payments/psq): check what happened after a `502` or `504`.
 - [**Error codes**](/developers/reference/error-codes): the errors of the other APIs.
 - [**Authentication**](/developers/getting-started/authentication): API keys and permissions.

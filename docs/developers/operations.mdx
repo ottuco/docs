@@ -1,6 +1,6 @@
 ---
-title: Operations v3
-sidebar_label: Operations v3
+title: Operations
+sidebar_label: Operations
 description: Capture, refund, void, cancel, expire and delete payments with the Operations API - one endpoint per operation, a required Idempotency-Key on money operations, the payment event as the answer, and one error format.
 hide_table_of_contents: true
 ---
@@ -14,14 +14,14 @@ import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import CodeBlock from "@theme/CodeBlock";
 
-# Operations v3
+# Operations
 
 Operations act on a payment after it was created: [capture](#capture), [refund](#refund), [void](#void), [cancel](#cancel), [expire](#expire) and [delete](#delete). Each one has its own endpoint. The three that move money need an `Idempotency-Key`, so a retry can never act twice. A successful call answers with the [payment event](/developers/webhooks#envelope) of that operation, and a failed one with one [error format](/errors).
 
 Every call on this page targets <code>{OTTU_CONNECT_BASE_URL}</code>: swap in your own merchant domain when you integrate. Authentication is the same as for every Ottu API: see [Authentication](/developers/getting-started/authentication).
 
 :::note
-Looking for the old docs? [Click here](/developers/operations).
+Looking for the old docs? [Click here](/developers/operations/v2). Still on v2? [Migrate to v3](/developers/operations/v2#migrate-to-v3).
 :::
 
 ## When to Use
@@ -47,7 +47,7 @@ Looking for the old docs? [Click here](/developers/operations).
 2. **Ottu runs it.** Capture, refund and void go to the payment provider. Cancel, expire and delete change the payment inside Ottu.
 3. **Ottu answers with the payment event** of the operation: read `status` and `result`.
 4. **The same event goes to your webhook**, so a refund that finishes later reaches you without asking. See [Webhooks](/developers/webhooks).
-5. **A `502` or `504` means "unknown".** Ask the [Payment Status Query v3](/developers/payments/psq-v3) what happened before you try again with a new key.
+5. **A `502` or `504` means "unknown".** Ask the [Payment Status Query](/developers/payments/psq) what happened before you try again with a new key.
 
 <OperationsOutcomeControls />
 
@@ -324,7 +324,7 @@ An answer that is not stored changed nothing: fix the request and send it again 
 #### After a `502` or `504` {#after-504}
 
 :::warning Check the payment before you retry with a new key
-`504 gateway_timeout` and `502 gateway_error` mean the payment provider may or may not have done the operation. The answer is stored, so the same key replays it. Do not simply send a new key. First ask the [Payment Status Query v3](/developers/payments/psq-v3) what happened: for a refund, look for it in `attempts` and in `totals.refunded`. Retry with a **new** key only when the operation did not happen.
+`504 gateway_timeout` and `502 gateway_error` mean the payment provider may or may not have done the operation. The answer is stored, so the same key replays it. Do not simply send a new key. First ask the [Payment Status Query](/developers/payments/psq) what happened: for a refund, look for it in `attempts` and in `totals.refunded`. Retry with a **new** key only when the operation did not happen.
 :::
 
 #### A key that keeps answering `409` {#stuck-key}
@@ -571,7 +571,7 @@ Each key in full: [The error format](/errors#format).
 
 - **Store the key with your refund record** before you send the call, so a crash and restart retries with the same key.
 - **Never reuse a key for another request**, and never change the body when you retry.
-- **Treat `502` and `504` as "unknown"**, not as "failed": check the [Payment Status Query v3](/developers/payments/psq-v3) first.
+- **Treat `502` and `504` as "unknown"**, not as "failed": check the [Payment Status Query](/developers/payments/psq) first.
 - **Check `status`, not only the HTTP status.** A `200` can be `refund_pending` or `refund_rejected`.
 - **Let the [webhook](/developers/webhooks) tell you** when a pending refund finishes.
 - **Branch on `errors[].code`**, never on `detail`.
@@ -607,7 +607,7 @@ Each key in full: [The error format](/errors#format).
 
 ## What's Next?
 
-- [**Payment Status Query v3**](/developers/payments/psq-v3): the payment and every attempt, to check what happened after a `504`.
+- [**Payment Status Query**](/developers/payments/psq): the payment and every attempt, to check what happened after a `504`.
 - [**Error reference**](/errors): every error code, what it means and what to do.
 - [**Webhooks**](/developers/webhooks): the same payment events, sent to your server.
 - [**Reconciliation**](/developers/webhooks#refund): match each refund and capture to your records.

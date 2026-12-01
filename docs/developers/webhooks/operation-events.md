@@ -44,7 +44,7 @@ By following these steps and ensuring your webhook is correctly configured, you�
 Operation webhooks are activated under the following scenarios:
 
 1. **Ottu Dashboard Trigger:** When a payment operation (`refund`, `void`, or `capture`) is initiated directly from the Ottu dashboard, the system will automatically send a webhook notification to the subscriber’s registered endpoint.
-2. **REST API Trigger:** If a payment operation is executed via Ottu’s REST API, [external operations API](/developers/operations#external-operations), the webhook system will again ensure that a notification is dispatched to the subscriber’s endpoint. This ensures that even automated or system-driven operations are communicated in real-time.
+2. **REST API Trigger:** If a payment operation is executed via Ottu’s REST API, [external operations API](/developers/operations/v2#external-operations), the webhook system will again ensure that a notification is dispatched to the subscriber’s endpoint. This ensures that even automated or system-driven operations are communicated in real-time.
 3. **Payment Provider Dashboard Trigger:** Some [payment providers](/developers/payments/payment-methods) have their own webhook systems in place. If a payment operation is performed on the payment provider’s dashboard and that payment provider has enabled webhooks, it will notify Ottu. Ottu, in turn, will relay this information to the subscriber by triggering the operation webhook. This cascading notification ensures that even if operations are performed outside of Ottu’s immediate ecosystem, subscribers remain in the loop. To access further details regarding the available operations for each connector, please click [here](/developers/operations).
 
 ## Payload example (refund)
