@@ -42,7 +42,7 @@ Set up recurring billing with a single checkout call. Ottu runs the schedule aft
 
 [**Go to AutoPay →**](autopay/index.mdx)
 
-### Ottu Sandbox (Simulated Connector)
+### Ottu Sandbox (Simulated Connector) {#ottu-sandbox-simulated-gateway}
 
 A built-in, simulated connector for testing every payment scenario end-to-end — success, failure, refunds, tokens, recurring charges, authorizations — with no live payment provider and no real money. You decide the outcome in advance via the test card you use or the Checkout `extra` object.
 

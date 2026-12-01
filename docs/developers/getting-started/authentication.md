@@ -85,7 +85,7 @@ Ottu supports different plugins for payment processing. Permissions are scoped p
 View permissions are automatically implied — if a user has `Can add` or `Can change` permission, they can also view transactions.
 :::
 
-#### Connector Permissions
+#### Connector Permissions {#gateway-permissions}
 
 To use a specific connector, the user must have the permission **`Can use pg_code`**, where `pg_code` is the code of the [connector](../payments/payment-methods.md) (e.g., "Can use Credit Card", "Can use KNET").
 

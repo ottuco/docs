@@ -233,7 +233,7 @@ For implementation details and code examples in Python, PHP, Node.js, Java, C#, 
 Never process a payment webhook without verifying the signature. An unverified payload could be forged by an attacker.
 :::
 
-#### **7. Using Connector Params**
+#### **7. Using Connector Params** {#7-using-pg-params}
 
 The `pg_params` object contains normalized payment provider response fields. Instead of parsing the raw `gateway_response` (which varies by payment provider), use `pg_params` for consistent field access across all 45+ connectors.
 

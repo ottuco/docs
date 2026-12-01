@@ -32,7 +32,7 @@ Ottu uses plugins to define payment types. Enable the one that matches your use 
 - **Payment Request** — for invoices, payment links, and manual payment collection
 - **E-Commerce** — for online store checkout flows
 
-### Activate Connector Codes
+### Activate Connector Codes {#activate-payment-gateway-codes}
 
 Activate the connectors (`pg_codes`) you intend to use. Ensure all desired `pg_codes` are set to **active** status in your configuration. These codes are passed to the [Checkout API](../payments/checkout-api.mdx) to determine which payment methods the customer can choose from.
 
