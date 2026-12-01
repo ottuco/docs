@@ -846,6 +846,7 @@ const sidebars: SidebarsConfig = {
               label: "Payment Services",
               link: { type: "doc", id: "business/payments/services/index" },
               items: [
+                "business/payments/services/apple-pay-google-pay",
                 {
                   type: "category",
                   label: "Apple Pay",
