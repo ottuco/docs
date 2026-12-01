@@ -6,7 +6,7 @@ Ottu provides a unified payment API — integrate once, and we handle the comple
 
 Before diving into the technical details, familiarize yourself with a few concepts that recur throughout the documentation.
 
-#### Connector
+#### Connector {#payment-gateway}
 
 In Ottu, a connector holds the MID (Merchant Identification Number) credentials provided by your bank. Our staff handle connector configuration and provide you with the [pg_codes](payments/payment-methods.md#activating-payment-gateway-codes) needed for the API. You can also fetch these codes dynamically using the [Payment Methods API](payments/payment-methods.md).
 
