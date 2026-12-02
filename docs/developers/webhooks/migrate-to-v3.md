@@ -30,9 +30,6 @@ export const formatTwoBody = {
   result: "pending",
   amount: "30.000",
   currency_code: "KWD",
-  timestamp_utc: "2026-10-22T11:00:00Z",
-  reference_number: "PG-20261022-0002",
-  signature: "6143b8ad4bd283540721ab000f6de746e722231aaaa90bc38f639081d3ff9f67",
 };
 
 # Migrate to Webhooks v3

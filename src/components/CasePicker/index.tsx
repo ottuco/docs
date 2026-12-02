@@ -31,6 +31,8 @@ import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import { useHashNavigation } from "@site/src/components/ApiReference/useHash";
 import SplitColumns from "@site/src/components/SplitColumns";
 import ApiPanel from "@site/src/components/ApiPanel";
+import fullStyles from "@site/src/components/JsonCard/styles.module.css";
+import Collapsible from "@site/src/components/JsonCard/Collapsible";
 import styles from "./styles.module.css";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -158,22 +160,82 @@ export function markedLines(value: unknown, keys: string[]): boolean[] {
  * shows its examples), with the lines of `keys` marked and optional plain
  * lines (a request line, headers) above it.
  */
-export function EventPanel({
-  label,
-  event,
-  keys,
-  preamble,
-}: {
-  label: string;
-  event: unknown;
-  keys: string[];
-  /** Plain lines printed above the JSON (a request line, headers). */
-  preamble?: string[];
-}) {
-  const json = JSON.stringify(event, null, 2) ?? "";
-  const head = preamble && preamble.length > 0 ? [...preamble, ""] : [];
+/** Lines the panel shows before a long example is cut to its short form. */
+const MAX_LINES = 30;
+/** Keys a short example keeps from an object (plus any key `keys` points at). */
+const SHORT_KEYS = 8;
+
+const isObject = (v: unknown): v is Record<string, Json> => v !== null && typeof v === "object" && !Array.isArray(v);
+
+/** The keys `keys` points at directly under `prefix` (e.g. "data" for "data.status"). */
+const pointedAt = (keys: string[], prefix: string[]): Set<string> =>
+  new Set(
+    keys
+      .map(parseKey)
+      .filter((k) => k.length > prefix.length && prefix.every((seg, i) => k[i] === seg))
+      .map((k) => k[prefix.length]),
+  );
+
+/**
+ * First SHORT_KEYS plain values of an object, plus every key that is pointed
+ * at. A pointed-at object keeps only the keys pointed at inside it (or all of
+ * it, when the key points at the object itself).
+ */
+function pick(obj: Record<string, Json>, keys: string[], prefix: string[]): Record<string, Json> {
+  const keep = pointedAt(keys, prefix);
+  // Keys point into this object: show just those. None: its first plain values.
+  if (keep.size > 0) return pickOnly(obj, keys, prefix);
+  const out: Record<string, Json> = {};
+  let plain = 0;
+  for (const [k, v] of Object.entries(obj)) {
+    if (!isObject(v) && !Array.isArray(v) && plain < SHORT_KEYS) {
+      out[k] = v;
+      plain += 1;
+    }
+  }
+  return out;
+}
+
+/** An object a key points at as a whole: its first SHORT_KEYS entries. */
+const firstEntries = (v: Json): Json =>
+  isObject(v) && Object.keys(v).length > SHORT_KEYS ? Object.fromEntries(Object.entries(v).slice(0, SHORT_KEYS)) : v;
+
+/** Only the keys pointed at inside an object (recursively). */
+function pickOnly(obj: Record<string, Json>, keys: string[], prefix: string[]): Record<string, Json> {
+  const keep = pointedAt(keys, prefix);
+  const out: Record<string, Json> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (!keep.has(k)) continue;
+    const deeper = keys.map(parseKey).some((p) => p.length > prefix.length + 1 && p[prefix.length] === k);
+    out[k] = isObject(v) && deeper ? pickOnly(v, keys, [...prefix, k]) : firstEntries(v);
+  }
+  return out;
+}
+
+/**
+ * A long example cut to what a reader scans: an event keeps its envelope and
+ * the first keys of `data`; any other object its first keys. Keys that
+ * `keys` points at always stay. `trimmed` says whether anything was cut.
+ */
+export function shortExample(value: unknown, keys: string[]): { short: unknown; trimmed: boolean } {
+  const lines = (JSON.stringify(value, null, 2) ?? "").split("\n").length;
+  if (lines <= MAX_LINES || !isObject(value)) return { short: value, trimmed: false };
+  if (isObject(value.data)) {
+    const top: Record<string, Json> = {};
+    const keepTop = pointedAt(keys, []);
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "data") top.data = pick(value.data, keys, ["data"]);
+      else if (!isObject(v) || keepTop.has(k)) top[k] = v;
+    }
+    return { short: top, trimmed: true };
+  }
+  return { short: pick(value, keys, []), trimmed: true };
+}
+
+function Panel({ label, value, keys, head }: { label: string; value: unknown; keys: string[]; head: string[] }) {
+  const json = JSON.stringify(value, null, 2) ?? "";
   const text = [...head, json].join("\n");
-  const marks = [...head.map(() => false), ...markedLines(event, keys)];
+  const marks = [...head.map(() => false), ...markedLines(value, keys)];
   // No inner scrollbar: the example shows in full, like the event object's.
   return (
     <ApiPanel
@@ -183,6 +245,42 @@ export function EventPanel({
       maxHeight="none"
       className={styles.panel}
     />
+  );
+}
+
+/**
+ * The JSON in the docs' one code panel (ApiPanel, as the API reference
+ * shows its examples), with the lines of `keys` marked and optional plain
+ * lines (a request line, headers) above it. A long example shows in short,
+ * with the full one behind "Show the full event" (or "example") under it,
+ * so the panel is never far taller than the text beside it.
+ */
+export function EventPanel({
+  label,
+  event,
+  keys,
+  preamble,
+  shorten = true,
+}: {
+  label: string;
+  event: unknown;
+  keys: string[];
+  /** Plain lines printed above the JSON (a request line, headers). */
+  preamble?: string[];
+  /** Cut a long example to its short form (the full one opens under it). */
+  shorten?: boolean;
+}) {
+  const head = preamble && preamble.length > 0 ? [...preamble, ""] : [];
+  const { short, trimmed } = shorten ? shortExample(event, keys) : { short: event, trimmed: false };
+  if (!trimmed) return <Panel label={label} value={event} keys={keys} head={head} />;
+  const isEvent = isObject(event) && typeof event.event === "string";
+  return (
+    <div className={fullStyles.card}>
+      <Panel label={label} value={short} keys={keys} head={head} />
+      <Collapsible summary={isEvent ? "Show the full event" : "Show the full example"}>
+        <Panel label={label} value={event} keys={keys} head={[]} />
+      </Collapsible>
+    </div>
   );
 }
 

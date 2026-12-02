@@ -766,31 +766,7 @@ Nothing arrives? [Troubleshooting](#troubleshooting).
 
 ```bash title="Send a signed sample event"
 KEY='{your_hmac_key}'
-BODY='{
-  "id": "evt_01JABCDEFGHJKMNPQRSTVWXYZ0",
-  "event": "payment.paid",
-  "created": "2026-10-22T10:00:00Z",
-  "version": 3,
-  "is_sandbox": true,
-  "merchant_id": "merchant.ottu.net",
-  "initiator": {
-    "kind": "customer",
-    "id": "C-58210",
-    "first_name": null,
-    "last_name": null,
-    "email": null
-  },
-  "data": {
-    "session_id": "9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4",
-    "order_no": "INV-10234",
-    "status": "paid",
-    "operation": "purchase",
-    "result": "success",
-    "connector": {
-      "reference_number": "PG-20261022-0001"
-    }
-  }
-}'
+BODY='{"id":"evt_01JABCDEFGHJKMNPQRSTVWXYZ0","event":"payment.paid","created":"2026-10-22T10:00:00Z","version":3,"is_sandbox":true,"data":{"session_id":"9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4","order_no":"INV-10234","status":"paid","operation":"purchase"}}'
 T=$(date +%s)
 SIG=$(printf '%s' "$T.$BODY" |
   openssl dgst -sha256 -hmac "$KEY" |

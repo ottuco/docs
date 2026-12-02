@@ -19,6 +19,7 @@
 import React from "react";
 import { EventPanel } from "@site/src/components/CasePicker";
 import styles from "./styles.module.css";
+import Collapsible from "./Collapsible";
 
 export default function JsonCard({
   title,
@@ -45,13 +46,12 @@ export default function JsonCard({
 }): React.JSX.Element {
   return (
     <div className={styles.card}>
-      <EventPanel label={title} event={json} keys={keys} preamble={lines} />
+      <EventPanel label={title} event={json} keys={keys} preamble={lines} shorten={full === undefined} />
       {caption && <p className={styles.caption}>{caption}</p>}
       {full !== undefined && (
-        <details className={styles.full}>
-          <summary className={styles.summary}>{fullSummary}</summary>
-          <EventPanel label={fullTitle ?? title} event={full} keys={keys} />
-        </details>
+        <Collapsible summary={fullSummary}>
+          <EventPanel label={fullTitle ?? title} event={full} keys={keys} shorten={false} />
+        </Collapsible>
       )}
     </div>
   );
