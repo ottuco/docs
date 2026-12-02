@@ -1,0 +1,145 @@
+/* The panel is ApiPanel's (header, Copy button, body): this file adds the
+   chips, the JSON colours and the highlighted lines. */
+
+.picker {
+  margin: 16px 0 var(--ifm-leading);
+}
+
+.label {
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.groups {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.groupLabel {
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 4px 12px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ifm-color-emphasis-800);
+  background: var(--ifm-background-surface-color);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.chip:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary-darker);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary-darkest);
+  background: rgba(242, 126, 32, 0.12);
+  font-weight: 600;
+}
+
+:global(html[data-theme="dark"]) .chip:hover {
+  color: var(--ifm-color-primary-lighter);
+}
+
+:global(html[data-theme="dark"]) .chip[aria-pressed="true"] {
+  color: var(--ifm-color-primary-lightest);
+  background: rgba(242, 126, 32, 0.16);
+}
+
+.caseTitle {
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--ifm-heading-color);
+}
+
+.explanation > :last-child {
+  margin-bottom: 0;
+}
+
+.keys {
+  font-size: 13.5px;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.keys code {
+  font-size: 12px;
+}
+
+/* The panel in the right column: no outer margin, room for a longer event. */
+.picker .panel {
+  margin: 0;
+}
+
+.panel .body {
+  max-height: min(70vh, 560px);
+}
+
+/* Ottu code palette (src/css/brand-code.css): keys in the accent, values in
+   the plain colour. Pages without the brand variables get Ottu orange and
+   the site's code colour. */
+.code {
+  --case-key: var(--ottu-code-accent, var(--ifm-color-primary-dark));
+  --case-value: var(--ottu-code-value, var(--ifm-code-color));
+}
+
+:global(html[data-theme="dark"]) .code {
+  --case-key: var(--ottu-code-accent, var(--ifm-color-primary));
+}
+
+.key {
+  color: var(--case-key);
+}
+
+.string,
+.literal {
+  color: var(--case-value);
+}
+
+/* Each line is a block, so a highlighted line's band spans the width (as
+   ApiPanel's marked lines), in Ottu orange. */
+.code > span {
+  display: block;
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+
+.code > span.hit {
+  background: rgba(242, 126, 32, 0.12);
+  box-shadow: inset 3px 0 0 var(--ifm-color-primary);
+}
+
+:global(html[data-theme="dark"]) .code > span.hit {
+  background: rgba(242, 126, 32, 0.18);
+}

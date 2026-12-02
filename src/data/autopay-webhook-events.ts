@@ -3,11 +3,14 @@
 // Two groups: the first charge is an ordinary checkout payment, so it sends
 // the v3 payment events to its webhook_url; everything after it is reported
 // as subscription.* events, to a webhook endpoint only. Each event links to
-// its table on the Webhooks page.
+// its own row on the Webhooks Reference page.
 import type { ShortcutEvent } from "@site/src/components/ApiReference/Shortcuts";
 
-const PAYMENT_EVENTS = "/developers/webhooks/#catalogue";
-const SUBSCRIPTION_EVENTS = "/developers/webhooks/#subscription-events";
+const PAYMENT_EVENTS = "/developers/webhooks/reference/#catalogue";
+const SUBSCRIPTION_EVENTS = "/developers/webhooks/reference/#subscription-events";
+
+// Each event links to its own row: "payment.refund_pending" -> #payment-refund-pending.
+const entry = (base: string, name: string) => base.replace(/#.*$/, "#" + name.replace(/[._]/g, "-"));
 
 const FIRST_CHARGE = "First charge: sent to the webhook_url of the Create call";
 const SUBSCRIPTION = "Subscription: sent to a webhook endpoint that subscribes to subscription.*";
@@ -21,7 +24,7 @@ const firstCharge: [string, string][] = [
   ["payment.expired", "The checkout expired before the customer paid."],
 ];
 
-// Meanings as in the catalogue's "Subscription events" table.
+// Meanings as in the "Subscription events" rows of the Webhooks Reference.
 const subscription: [string, string][] = [
   ["subscription.created", "The subscription was created."],
   ["subscription.activated", "The subscription became active."],
@@ -37,8 +40,8 @@ const subscription: [string, string][] = [
 ];
 
 export const autopayEvents: ShortcutEvent[] = [
-  ...firstCharge.map(([name, meaning]) => ({ name, meaning, href: PAYMENT_EVENTS, group: FIRST_CHARGE })),
-  ...subscription.map(([name, meaning]) => ({ name, meaning, href: SUBSCRIPTION_EVENTS, group: SUBSCRIPTION })),
+  ...firstCharge.map(([name, meaning]) => ({ name, meaning, href: entry(PAYMENT_EVENTS, name), group: FIRST_CHARGE })),
+  ...subscription.map(([name, meaning]) => ({ name, meaning, href: entry(SUBSCRIPTION_EVENTS, name), group: SUBSCRIPTION })),
 ];
 
 export const AUTOPAY_EVENTS_NOTE =

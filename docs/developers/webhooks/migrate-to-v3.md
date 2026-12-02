@@ -6,7 +6,27 @@ displayed_sidebar: developerSidebar
 hide_table_of_contents: true
 ---
 
+import Beside, { Visual } from "@site/src/components/Beside";
+import AttributeList, { Attribute } from "@site/src/components/AttributeList";
+import JsonCard from "@site/src/components/JsonCard";
+import paidFull from "@site/src/components/EventObject/examples/payment.paid.json";
+import refundPending from "@site/src/components/EventObject/examples/payment.refund_pending.json";
+
+export const formatTwoBody = {
+  session_id: "9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4",
+  order_no: "INV-10234",
+  state: "refund_queued",
+  result: "pending",
+  amount: "30.000",
+  currency_code: "KWD",
+  timestamp_utc: "2026-10-22T11:00:00Z",
+  reference_number: "PG-20261022-0002",
+  signature: "6143b8ad4bd283540721ab000f6de746e722231aaaa90bc38f639081d3ff9f67",
+};
+
 # Migrate to Webhooks v3
+
+<Beside>
 
 This page is for an integration built on the old webhooks (format 2). It tells you what to change in your receiver, how to switch without risk, and where every field you read today is in v3.
 
@@ -18,7 +38,24 @@ Ottu never switches an account on its own. You keep receiving the old webhooks u
 `refund_queued` is **`refund_pending`**, and `invalided` is **`invalidated`**, in the event name and in `data.status`. If your code compares `state` with either value, change the comparison. There is no `payment.refund_queued` event.
 :::
 
+| Format 2 `state` | v3 event | v3 `data.status` |
+|---|---|---|
+| `refund_queued` | [`payment.refund_pending`](/developers/webhooks/reference#payment-refund-pending) | `refund_pending` |
+| `invalided` | [`payment.invalidated`](/developers/webhooks/reference#payment-invalidated) | `invalidated` |
+
 Three more points to get right: a capture is `payment.paid` with `data.operation` equal to `capture`, cash on delivery is `payment.cod`, and the name of the event is in the key `event`.
+
+<Visual>
+
+<JsonCard title="Format 2 · state refund_queued" json={formatTwoBody} keys={["state"]} />
+
+<JsonCard title="v3 · payment.refund_pending" json={refundPending} keys={["event", "data.status"]} />
+
+</Visual>
+
+</Beside>
+
+<Beside image="/img/developers/webhooks/admin-setup/3-version.png" alt="The Version field of Webhook Config set to 3">
 
 ## How to switch {#how-to-switch}
 
@@ -28,181 +65,101 @@ Three more points to get right: a capture is `payment.paid` with `data.operation
 
 Keep the old receiver deployable until the first live day on v3 has passed.
 
+</Beside>
+
+<Beside>
+
 ## What changes {#what-changes}
 
-#### The body is an event {#change-body}
+<AttributeList>
+<Attribute name="The body is an event" id="change-body">One [event object](/developers/webhooks#envelope) with `id`, `event`, `created`, `version`, `is_sandbox`, `merchant_id`, `initiator` and `data`. `data` is the payment, flat. There are no separate payment and operation bodies.</Attribute>
+<Attribute name="JSON only" id="change-json">If your account receives XML today, you receive JSON after the switch. Update your parser first.</Attribute>
+<Attribute name="The signature is in the header only" id="change-signature">The body has no `signature` field. Verify the `Ottu-Signature` header.</Attribute>
+<Attribute name="Any 2xx is success" id="change-success">Before, only `200` and `201` were, and `201` held the payer on the Ottu page; now any `2xx` lets the redirect proceed.</Attribute>
+<Attribute name="Retries follow a fixed schedule" id="change-retries">8 attempts over about 42 hours, for any failure. Your `retries` and `backoff_factor` settings are no longer used. See the [retry schedule](/developers/webhooks#retry-schedule).</Attribute>
+<Attribute name="The event id is in the body" id="change-event-id">`id` in the body, and the same value in the `Idempotency-Key` header.</Attribute>
+<Attribute name="Four new events" id="new-moments">`payment.created`, `payment.attempted`, `payment.refund_pending` and `payment.refund_rejected` are new: handle the ones you need and answer `2xx` to the rest.</Attribute>
+<Attribute name="Order is not guaranteed" id="change-order">`payment.created` can arrive after a fast `payment.paid`: see [Order and unknown events](/developers/webhooks/reference#ordering).</Attribute>
+<Attribute name="A moment with no event sends nothing" id="no-type">A payment moment with no [event](/developers/webhooks/reference#catalogue) sends nothing, and a payer waiting on it moves to the failure state.</Attribute>
+</AttributeList>
 
-One [event object](/developers/webhooks#envelope) with `id`, `event`, `created`, `version`, `is_sandbox`, `merchant_id`, `initiator` and `data`. `data` is the payment, flat. There are no separate payment and operation bodies.
+<Visual>
 
-#### JSON only {#change-json}
+<JsonCard title="A v3 event · payment.paid" json={paidFull} />
 
-If your account receives XML today, you receive JSON after the switch. Update your parser first.
+</Visual>
 
-#### The signature is in the header only {#change-signature}
+</Beside>
 
-The body has no `signature` field. Verify the `Ottu-Signature` header.
-
-#### Any `2xx` is success {#change-success}
-
-Before, only `200` and `201` were. On the payment's own `webhook_url`, `201` used to keep the payer on the Ottu page: now any `2xx` lets the redirect to your `redirect_url` proceed. If your receiver relied on `201` to hold the payer, change that first.
-
-#### Retries follow a fixed schedule {#change-retries}
-
-8 attempts over about 42 hours, for any failure. Your `retries` and `backoff_factor` settings are no longer used. See the [retry schedule](/developers/webhooks#retry-schedule).
-
-#### The event id is in the body {#change-event-id}
-
-`id` in the body, and the same value in the `Idempotency-Key` header.
-
-#### Four new events {#new-moments}
-
-`payment.created`, `payment.attempted`, `payment.refund_pending` and `payment.refund_rejected` have no old equivalent. You cannot switch single events off, except that a [plugin URL](/developers/webhooks#plugin-urls) can be limited to some payment states. Handle the events you need, and answer `2xx` to the rest.
-
-#### Order is not guaranteed {#change-order}
-
-`payment.created` is delivered a few seconds after the payment is created, so it can arrive after a fast `payment.paid`. Order by `created`. See [Order and unknown events](/developers/webhooks#ordering).
-
-#### A moment with no event sends nothing {#no-type}
-
-After the switch you never receive an old body. If a payment moment has no event in the [list](/developers/webhooks#catalogue), nothing is sent for it, and when the payer is waiting on that moment, their page moves to its failure state. Build on the listed events, and check anything else with the [Payment Status Query](/developers/payments/psq).
+<Beside>
 
 ## Field map {#field-map}
 
 Every old field, and where it is now. In v3, refunds, captures and voids use the same keys as payments: `data.status`, `data.operation` and the attempt keys describe the operation, while `data.session_id` stays the original payment's.
 
-#### The payment body {#map-payment-body}
+<AttributeList>
+<Attribute name="The payment body" id="map-payment-body">**Now:** `data`, in `payment.*` events.</Attribute>
+<Attribute name="The operation body (refund, capture, void)" id="map-operation-body">**Now:** `data`, the same flat object. A refund is `payment.refunded` with `data.operation` equal to `refund`, a void is `payment.voided`, and a capture is `payment.paid` with `data.operation` equal to `capture`.</Attribute>
+<Attribute name="session_id, order_no, payment_type, message, agreement, extra" id="map-same-name">**Now:** the same names, inside `data`. `extra` no longer carries `merchant_id`.</Attribute>
+<Attribute name="The autopay block" id="map-autopay">**Now:** not in the event. What happens to a subscription arrives as its own [`subscription.*` events](/developers/webhooks#subscription-events).</Attribute>
+<Attribute name="state" id="map-state">**Now:** `data.status`. Renamed values: `refund_queued` is `refund_pending`, and `invalided` is `invalidated`.</Attribute>
+<Attribute name="result" id="map-result">**Now:** `data.result`. It is `null` only on `payment.created` and `payment.deleted`.</Attribute>
+<Attribute name="timestamp_utc" id="map-timestamp-utc">**Now:** `data.processed_at`, ISO 8601 UTC with `Z`. The time of the event itself is `created`.</Attribute>
+<Attribute name="amount, currency_code" id="map-amount">**Now:** `data.amount`, `data.currency`. Money is a string with the currency's decimals.</Attribute>
+<Attribute name="amount_details, fee" id="map-amount-details">**Now:** `data.connector`: `currency`, `amount`, `exchange_rate`, `fee`, `total`, in the payment provider's currency.</Attribute>
+<Attribute name="paid_amount, settled_amount, refunded_amount, voided_amount, remaining_amount" id="map-totals">**Now:** `data.totals`: `paid`, `settled`, `refunded`, `refund_pending`, `voided`, `remaining`, in the payment's currency, fees excluded.</Attribute>
+<Attribute name="customer_*" id="map-customer">**Now:** `data.customer`: `id`, `email`, `first_name`, `last_name`, `phone`, `phone_2` (was `customer_additional_phone`), `birthdate`.</Attribute>
+<Attribute name="customer_address_*" id="map-billing-address">**Now:** `data.billing_address`: `line1`, `line2`, `city`, `state`, `country`, `postal_code`.</Attribute>
+<Attribute name="customer_shipping_address" id="map-shipping-address">**Now:** `data.shipping_address`, a fixed set of keys that is always present.</Attribute>
+<Attribute name="gateway_account, gateway_name, gateway_response, pg_params, reference_number" id="map-connector">**Now:** `data.connector`: `code`, `identifier` and `processor`, `responses`, `params`, `reference_number`. `params` keep their bilingual labels: see [Connector Params](/developers/webhooks/pg-params).</Attribute>
+<Attribute name="token" id="map-token">**Now:** `data.card`, the card used in the attempt. `data.card.token` is set when the card is saved.</Attribute>
+<Attribute name="customer_wallet_transactions" id="map-wallets">**Now:** `data.wallets`, one entry per wallet leg.</Attribute>
+<Attribute name="initiator" id="map-initiator">**Now:** `data.created_by` for who created the payment, and `initiator` in the envelope for who caused the event. Both are an [actor](/developers/webhooks/reference#actor).</Attribute>
+<Attribute name="Operation source (input, pg)" id="map-source">**Now:** `initiator.kind`: `user`, `api_key`, `customer`, `system` or `connector`.</Attribute>
+<Attribute name="Operation reference_number" id="map-operation-reference">**Now:** `data.connector.reference_number`, the operation's own reference. `data.session_id` is the original payment's.</Attribute>
+<Attribute name="signature" id="map-signature">**Now:** the `Ottu-Signature` header. Verify it on the raw body: [Verify signatures](/developers/webhooks/verify-signatures#verify-v2).</Attribute>
+<Attribute name="is_sandbox" id="map-is-sandbox">**Now:** `is_sandbox` in the envelope. `data` does not repeat it.</Attribute>
+<Attribute name="extra.merchant_id" id="map-merchant-id">**Now:** `merchant_id` in the envelope. It is no longer in `data.extra`.</Attribute>
+<Attribute name="Detecting a refund from state" id="map-detect-refund">**Now:** the event `payment.refunded`. The payment's own status stays `paid`.</Attribute>
+<Attribute name="Detecting success from result or state" id="map-detect-success">**Now:** `event`: `payment.paid`, `payment.authorized` or `payment.cod`. Branch on `event` first, then read the details.</Attribute>
+<Attribute name="Detecting duplicates from session_id or reference_number" id="map-duplicates">**Now:** the event `id`, also sent as `Idempotency-Key`. Keep your check on the reference as well.</Attribute>
+<Attribute name="Not carried over" id="map-not-carried">`transactions`, `transaction_log_id`, `capture_delivery_address`, `capture_delivery_location` and `card_acceptance_criteria`.</Attribute>
+</AttributeList>
 
-**Now:** `data`, in `payment.*` events.
+<Visual>
 
-#### The operation body (refund, capture, void) {#map-operation-body}
+<JsonCard title="data · payment.paid" json={paidFull.data} />
 
-**Now:** `data`, the same flat object. A refund is `payment.refunded` with `data.operation` equal to `refund`, a void is `payment.voided`, and a capture is `payment.paid` with `data.operation` equal to `capture`.
+</Visual>
 
-#### `session_id`, `order_no`, `payment_type`, `message`, `agreement`, `extra` {#map-same-name}
+</Beside>
 
-**Now:** the same names, inside `data`. `extra` no longer carries `merchant_id`.
-
-#### The `autopay` block {#map-autopay}
-
-**Now:** not in the event. What happens to a subscription arrives as its own [`subscription.*` events](/developers/webhooks#subscription-events).
-
-#### `state` {#map-state}
-
-**Now:** `data.status`. Renamed values: `refund_queued` is `refund_pending`, and `invalided` is `invalidated`.
-
-#### `result` {#map-result}
-
-**Now:** `data.result`. It is `null` only on `payment.created` and `payment.deleted`.
-
-#### `timestamp_utc` {#map-timestamp-utc}
-
-**Now:** `data.processed_at`, ISO 8601 UTC with `Z`. The time of the event itself is `created`.
-
-#### `amount`, `currency_code` {#map-amount}
-
-**Now:** `data.amount`, `data.currency`. Money is a string with the currency's decimals.
-
-#### `amount_details`, `fee` {#map-amount-details}
-
-**Now:** `data.connector`: `currency`, `amount`, `exchange_rate`, `fee`, `total`, in the payment provider's currency.
-
-#### `paid_amount`, `settled_amount`, `refunded_amount`, `voided_amount`, `remaining_amount` {#map-totals}
-
-**Now:** `data.totals`: `paid`, `settled`, `refunded`, `refund_pending`, `voided`, `remaining`, in the payment's currency, fees excluded.
-
-#### `customer_*` {#map-customer}
-
-**Now:** `data.customer`: `id`, `email`, `first_name`, `last_name`, `phone`, `phone_2` (was `customer_additional_phone`), `birthdate`.
-
-#### `customer_address_*` {#map-billing-address}
-
-**Now:** `data.billing_address`: `line1`, `line2`, `city`, `state`, `country`, `postal_code`.
-
-#### `customer_shipping_address` {#map-shipping-address}
-
-**Now:** `data.shipping_address`, a fixed set of keys that is always present.
-
-#### `gateway_account`, `gateway_name`, `gateway_response`, `pg_params`, `reference_number` {#map-connector}
-
-**Now:** `data.connector`: `code`, `identifier` and `processor`, `responses`, `params`, `reference_number`. `params` keep their bilingual labels: see [Connector Params](/developers/webhooks/pg-params).
-
-#### `token` {#map-token}
-
-**Now:** `data.card`, the card used in the attempt. `data.card.token` is set when the card is saved.
-
-#### `customer_wallet_transactions` {#map-wallets}
-
-**Now:** `data.wallets`, one entry per wallet leg.
-
-#### `initiator` {#map-initiator}
-
-**Now:** `data.created_by` for who created the payment, and `initiator` in the envelope for who caused the event. Both are an [actor](/developers/webhooks#actor).
-
-#### Operation `source` (`input`, `pg`) {#map-source}
-
-**Now:** `initiator.kind`: `user`, `api_key`, `customer`, `system` or `connector`.
-
-#### Operation `reference_number` {#map-operation-reference}
-
-**Now:** `data.connector.reference_number`, the operation's own reference. `data.session_id` is the original payment's.
-
-#### `signature` {#map-signature}
-
-**Now:** the `Ottu-Signature` header. Verify it on the raw body: [Verify signatures](/developers/webhooks/verify-signatures#verify-v2).
-
-#### `is_sandbox` {#map-is-sandbox}
-
-**Now:** `is_sandbox` in the envelope. `data` does not repeat it.
-
-#### `extra.merchant_id` {#map-merchant-id}
-
-**Now:** `merchant_id` in the envelope. It is no longer in `data.extra`.
-
-#### Detecting a refund from `state` {#map-detect-refund}
-
-**Now:** the event `payment.refunded`. The payment's own status stays `paid`.
-
-#### Detecting success from `result` or `state` {#map-detect-success}
-
-**Now:** `event`: `payment.paid`, `payment.authorized` or `payment.cod`. Branch on `event` first, then read the details.
-
-#### Detecting duplicates from `session_id` or `reference_number` {#map-duplicates}
-
-**Now:** the event `id`, also sent as `Idempotency-Key`. Keep your check on the reference as well.
-
-#### Not carried over {#map-not-carried}
-
-`transactions`, `transaction_log_id`, `capture_delivery_address`, `capture_delivery_location` and `card_acceptance_criteria`.
+<Beside>
 
 ## After the switch {#after-the-switch}
 
-#### The receiver answers `400` to every event {#after-400}
+<AttributeList>
+<Attribute name="The receiver answers 400 to every event" id="after-400">The parser still expects XML or the old flat body. Parse the JSON event and read `data`.</Attribute>
+<Attribute name="Every signature check fails" id="after-signature">The code verifies the body `signature` field, which no longer exists. Verify `Ottu-Signature` on the raw bytes.</Attribute>
+<Attribute name="The signature fails on some payments only" id="after-signature-some">The body was parsed and re-serialised before verifying. [Verify before parsing](/developers/webhooks/verify-signatures#verify-v2).</Attribute>
+<Attribute name="Payers stay on the Ottu page" id="after-payer-waits">The receiver answered something other than `2xx`. Answer `200` within the timeout.</Attribute>
+<Attribute name="Refund logic never runs" id="after-refund">The code waits for `state == "refunded"`. Branch on `event == "payment.refunded"`.</Attribute>
+<Attribute name="A refund_queued or invalided comparison never matches" id="after-renamed">Those values are renamed. Compare with `refund_pending` and `invalidated`.</Attribute>
+<Attribute name="An order is fulfilled twice" id="after-duplicates">The receiver does not de-duplicate. Use the event `id` and the business reference: [Drop duplicates](/developers/webhooks/reference#drop-duplicates).</Attribute>
+</AttributeList>
 
-The parser still expects XML or the old flat body. Parse the JSON event and read `data`.
+<Visual>
 
-#### Every signature check fails {#after-signature}
+<JsonCard
+  title="What a v3 receiver reads"
+  json={refundPending}
+  keys={["id", "event", "data.status"]}
+  caption="Branch on event, keep the id, compare data.status with the v3 names."
+/>
 
-The code verifies the body `signature` field, which no longer exists. Verify `Ottu-Signature` on the raw bytes.
+</Visual>
 
-#### The signature fails on some payments only {#after-signature-some}
-
-The body was parsed and re-serialised before verifying. [Verify before parsing](/developers/webhooks/verify-signatures#verify-v2).
-
-#### Payers stay on the Ottu page {#after-payer-waits}
-
-The receiver answered something other than `2xx`. Answer `200` within the timeout.
-
-#### Refund logic never runs {#after-refund}
-
-The code waits for `state == "refunded"`. Branch on `event == "payment.refunded"`.
-
-#### A `refund_queued` or `invalided` comparison never matches {#after-renamed}
-
-Those values are renamed. Compare with `refund_pending` and `invalidated`.
-
-#### An order is fulfilled twice {#after-duplicates}
-
-The receiver does not de-duplicate. Use the event `id` and the business reference: [Drop duplicates](/developers/webhooks#drop-duplicates).
+</Beside>
 
 ## What's Next?
 

@@ -29,7 +29,7 @@ Looking for the old docs? [Click here](/developers/payments/psq/v2). Still on v2
 
 - A webhook did not arrive, and you need the payment's current state.
 - An operation answered `504 gateway_timeout` or `502 gateway_error`, and you must know whether it happened before you retry with a new key.
-- You reconcile your records with Ottu: `totals` and `attempts` rebuild the whole history of a payment. See [Reconciliation](/developers/webhooks#missed-webhooks).
+- You reconcile your records with Ottu: `totals` and `attempts` rebuild the whole history of a payment. See [Reconciliation](/developers/webhooks#never-received).
 
 ## Setup
 
@@ -198,7 +198,7 @@ URL. Send that webhook here instead.
 
 <Beside>
 
-The payment itself, with the same keys as the [`data` of a payment event](/developers/webhooks#data-keys). One thing differs: the keys of a single attempt (`operation`, `processed_at`, `result`, `message`, `channel`, `form_of_payment`, `card`, `connector`) are not at the root. A payment can have many attempts, so they are in `attempts`.
+The payment itself, with the same keys as the [`data` of a payment event](/developers/payments/payment-object). One thing differs: the keys of a single attempt (`operation`, `processed_at`, `result`, `message`, `channel`, `form_of_payment`, `card`, `connector`) are not at the root. A payment can have many attempts, so they are in `attempts`.
 
 Every key is always present. An empty value is `null`, an empty list is `[]`, and an empty object keeps its keys with `null` values.
 
@@ -224,7 +224,7 @@ When the payment reached that status, or `null`.
 
 #### `customer`, `billing_address`, `shipping_address`, `agreement`, `wallets`, `extra`, `created_by` {#object-shared}
 
-The same as in a [payment event](/developers/webhooks#data-keys).
+The same as in a [payment event](/developers/payments/payment-object).
 
 #### `created_at`, `updated_at` {#object-dates}
 
@@ -367,7 +367,7 @@ What to know about the list:
 ## What's Next?
 
 - [**Operations**](/developers/operations): refund, capture, void, cancel, expire and delete.
-- [**Reconciliation**](/developers/webhooks#reconciliation): which fields to match for payments, refunds and settlements.
+- [**Reconciliation**](/developers/webhooks#confirm-a-payment): which fields to match for payments, refunds and settlements.
 - [**Error reference**](/errors): every error code and what to do.
 - [**Payment states**](/developers/reference/payment-states): what each `status` means.
 - [**Boost your integration**](/developers/getting-started/#boost-your-integration): the SDKs and tools that speed it up.

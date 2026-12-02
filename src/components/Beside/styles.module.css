@@ -69,7 +69,8 @@
 @media (min-width: 997px) {
   .columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* A page can set its own split (src/css/split-55-45.css). */
+    grid-template-columns: var(--beside-columns, minmax(0, 1fr) minmax(0, 1fr));
     column-gap: 2rem;
     align-items: start;
   }

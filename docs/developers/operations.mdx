@@ -235,7 +235,7 @@ if ($status === 200) {
 
 <Beside>
 
-The answer is the payment event of the refund. The money moved by this call is in `connector.amount`, and the payment's running totals are in `totals`. The example is shortened: a real answer carries every key of the [event's `data`](/developers/webhooks#data-keys).
+The answer is the payment event of the refund. The money moved by this call is in `connector.amount`, and the payment's running totals are in `totals`. The example is shortened: a real answer carries every key of the [event's `data`](/developers/payments/payment-object).
 
 A refund answers `200` in three different ways. Always check `status`.
 
@@ -245,7 +245,7 @@ A refund answers `200` in three different ways. Always check `status`.
 
 #### Pending {#refund-pending}
 
-`status` `refund_pending`, `result` `pending`. The payment provider accepted the refund and confirms it later. Do not book it yet: the event [`payment.refunded`](/developers/webhooks#payment-refunded) or [`payment.refund_rejected`](/developers/webhooks#payment-refund-rejected) follows on your webhook.
+`status` `refund_pending`, `result` `pending`. The payment provider accepted the refund and confirms it later. Do not book it yet: the event [`payment.refunded`](/developers/webhooks#payment-refunded) or [`payment.refund_rejected`](/developers/webhooks/reference#payment-refund-rejected) follows on your webhook.
 
 #### Rejected {#refund-rejected}
 
@@ -464,7 +464,7 @@ Releases an `authorized` payment before it is captured. The customer is not char
 
 **Calls the payment provider:** yes. **`Idempotency-Key`:** required. **Body:** `session_id` or `order_no`.
 
-**Returns** the payment event [`payment.voided`](/developers/webhooks#payment-voided): `status` `voided`, `operation` `void`, `result` `success`.
+**Returns** the payment event [`payment.voided`](/developers/webhooks/reference#payment-voided): `status` `voided`, `operation` `void`, `result` `success`.
 
 ### Cancel {#cancel}
 
@@ -474,7 +474,7 @@ Stops a payment that has not completed: one in `created`, `pending`, `cod` or `a
 
 **Calls the payment provider:** no. **`Idempotency-Key`:** not used. **Body:** `session_id` or `order_no`.
 
-**Returns** the payment event [`payment.canceled`](/developers/webhooks#payment-canceled): `status` `canceled`, with the payment's own `operation` and `result`.
+**Returns** the payment event [`payment.canceled`](/developers/webhooks/reference#payment-canceled): `status` `canceled`, with the payment's own `operation` and `result`.
 
 ### Expire {#expire}
 
@@ -494,7 +494,7 @@ Removes a payment you no longer need. A `paid`, `authorized` or `cod` payment is
 
 **Calls the payment provider:** no. **`Idempotency-Key`:** not used. **Body:** `session_id` or `order_no`.
 
-**Returns** the payment event [`payment.deleted`](/developers/webhooks#payment-deleted): `status` is the status the payment had, with the payment's own `operation`, and `result` `null`.
+**Returns** the payment event [`payment.deleted`](/developers/webhooks/reference#payment-deleted): `status` is the status the payment had, with the payment's own `operation`, and `result` `null`.
 
 ### Request fields {#request}
 

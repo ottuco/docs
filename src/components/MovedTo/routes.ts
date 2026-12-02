@@ -23,32 +23,17 @@ export type Moved = {
 
 export const MOVED: Record<string, Moved> = {
   "/developers/webhooks/event-catalogue/": {
-    to: "/developers/webhooks/",
-    defaultHash: "api-reference",
-    renames: { "quick-implementation": "step-by-step", examples: "api-reference", workflow: "workflow" },
-    keep: [
-      "catalogue",
-      "envelope",
-      "data-keys",
-      "subscription-events",
-      "actor",
-      "is-sandbox",
-      "ordering",
-      "event-data-connector-params",
-      "event-data-connector-responses",
-    ],
-    label: "Webhooks: API Reference (events)",
+    to: "/developers/webhooks/reference/",
+    defaultHash: "catalogue",
+    renames: { "quick-implementation": "request", examples: "catalogue", workflow: "workflow" },
+    keep: ["catalogue", "envelope", "data-keys", "subscription-events", "actor", "is-sandbox", "ordering"],
+    label: "Webhooks Reference: every event",
   },
   "/developers/webhooks/delivery-and-retries/": {
     to: "/developers/webhooks/",
     defaultHash: "delivery-and-retries",
-    renames: {
-      "quick-implementation": "drop-duplicates",
-      "same-url": "where-events-go",
-      "the-delivery-flow": "workflow",
-      responses: "success-rules",
-    },
-    keep: ["retry-schedule", "idempotency-key", "failure-email", "webhook-endpoints", "success-rules"],
+    renames: { responses: "success-rules" },
+    keep: ["retry-schedule", "failure-email", "success-rules"],
     label: "Webhooks: Delivery and retries",
   },
   "/developers/webhooks/troubleshooting/": {

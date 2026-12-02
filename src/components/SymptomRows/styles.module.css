@@ -1,0 +1,93 @@
+/* The rows use EventRows' styles (hairlines, chevron, hash link). This file
+   adds the list frame, the title and the two labelled parts. */
+
+/* `ul` in front: beats the docs' list margins and padding. */
+ul.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+/* Expander's title: the page's text, semibold, in the heading colour. */
+.title {
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ifm-heading-color);
+}
+
+button:hover > .title {
+  color: var(--ifm-color-primary);
+}
+
+.parts {
+  display: grid;
+  gap: 12px;
+}
+
+/* Check and Fix: a small label over each part, with a rail on the left. */
+.part {
+  padding-left: 12px;
+  border-left: 2px solid var(--ifm-color-emphasis-300);
+}
+
+.fix {
+  border-left-color: var(--ifm-color-primary);
+}
+
+.partLabel {
+  margin-bottom: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.fix .partLabel {
+  color: var(--ifm-color-primary-darker);
+}
+
+:global(html[data-theme="dark"]) .fix .partLabel {
+  color: var(--ifm-color-primary);
+}
+
+.partBody > :first-child {
+  margin-top: 0;
+}
+
+.partBody > :last-child {
+  margin-bottom: 0;
+}
+
+/* The Start here checklist: compact, inside the card. */
+.checklist ul,
+.checklist ol {
+  margin: 8px 0;
+  padding-left: 1.2rem;
+}
+
+/* A Markdown task list ("- [ ] …"): no bullet, the checkbox is the marker. */
+.checklist :global(.contains-task-list) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.checklist li + li {
+  margin-top: 6px;
+}
+
+.checklist input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: var(--ifm-color-primary);
+}
+
+.check {
+  /* Grey rail (the default above): a class so the tone is explicit. */
+  border-left-style: solid;
+}
+
+/* `hidden` must win over the display above, or a closed row shows its content. */
+.parts[hidden] {
+  display: none;
+}

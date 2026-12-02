@@ -13,6 +13,8 @@
 // while the reader scrolls past the taller one.
 //
 // Usage in MDX: <EventObject />  and  <EventObject part="data" />
+// An object page: <EventObject part="data" title="The Payment object" single />
+// (one fixed example, no picker).
 import React, { useEffect, useRef, useState } from "react";
 import FieldList from "@site/src/components/ApiReference/Fields";
 import { fieldsOf } from "@site/src/components/ApiReference/schema";
@@ -22,6 +24,7 @@ import styles from "@site/src/components/ApiReference/styles.module.css";
 import boxStyles from "@site/src/components/ApiExecute/styles.module.css";
 import own from "./styles.module.css";
 import { EVENT_SCHEMA } from "./schema";
+import { EventPanel } from "@site/src/components/CasePicker";
 import created from "./examples/payment.created.json";
 import pending from "./examples/payment.pending.json";
 import attempted from "./examples/payment.attempted.json";
@@ -145,7 +148,17 @@ function useShorter(
   return shorter;
 }
 
-export default function EventObject({ part = "event" }: { part?: "event" | "data" }): React.JSX.Element {
+export default function EventObject({
+  part = "event",
+  title,
+  single = false,
+}: {
+  part?: "event" | "data";
+  /** The right panel's title (defaults: "data" / "Example"). */
+  title?: string;
+  /** One fixed example (payment.paid), no picker: for an object page, where the panel shows the object, not a response. */
+  single?: boolean;
+}): React.JSX.Element {
   const data = part === "data";
   const left = useRef<HTMLDivElement>(null);
   const right = useRef<HTMLDivElement>(null);
@@ -157,8 +170,14 @@ export default function EventObject({ part = "event" }: { part?: "event" | "data
         <FieldList fields={data ? DATA_FIELDS : FIELDS} prefix={data ? "data" : "event"} />
       </div>
       <div ref={right} className={`${own.right} ${sticky("right")}`}>
-        {data ? (
-          <Examples examples={DATA_EXAMPLES} title="data" />
+        {data && single ? (
+          <EventPanel
+            label={title ?? "data"}
+            event={(paid as { data: unknown }).data}
+            keys={[]}
+          />
+        ) : data ? (
+          <Examples examples={DATA_EXAMPLES} title={title ?? "data"} />
         ) : (
           <Examples
             examples={SHORT_EXAMPLES}
@@ -167,8 +186,8 @@ export default function EventObject({ part = "event" }: { part?: "event" | "data
               const kept = Object.keys((value as { data: object }).data).length;
               return (
                 <>
-                  Shortened: <code>data</code> shows its first {kept} keys. The full body of every event is
-                  in <a href="#data-keys">the data object</a> below.
+                  Shortened: <code>data</code> shows its first {kept} keys. Open an event in{" "}
+                  <a href="#catalogue">Events</a> for its full body.
                 </>
               );
             }}
