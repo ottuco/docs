@@ -81,7 +81,7 @@ Apple's certificates expire. Apple shows each one's expiry date under **Certific
 
 - **Ottu's checkout page and payment links:** the buttons show by themselves when the payment uses a connector that has the Apple Pay or Google Pay service.
 - **Checkout SDK on your website or app:** the SDK shows the buttons when the session's connector codes (`pg_codes`) include a connector with the service. Your developer can limit or style the buttons: see [Checkout SDK](/developers/payments/checkout-sdk/web).
-- **E-commerce plugins:** add the wallet, for example `applePay`, to the plugin's **Form of Payments** setting. Which wallets a plugin offers depends on the platform: see [E-commerce platform plugins](/business/integrations).
+- **E-commerce plugins:** on WooCommerce, Magento 2 and Odoo, Ottu's plugin shows every payment method active on your Ottu account, so the buttons show once the service is set up. On other platforms, customers reach Apple Pay and Google Pay on Ottu's checkout page. See [E-commerce platform plugins](/business/integrations#e-commerce-platform-plugins).
 - **Your own buttons:** developers who draw the wallet buttons themselves send the payment to Ottu with [Native Payments](/developers/payments/native-payments).
 
 ## Why doesn't the button show?
