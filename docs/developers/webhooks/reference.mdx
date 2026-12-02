@@ -155,8 +155,10 @@ A `POST` with a JSON body and three headers:
 
 Every delivery carries `Idempotency-Key: {event_id}`, for example `Idempotency-Key: evt_01JABCDEFGHJKMNPQRSTVWXYZ0`. The header equals the `id` in the body. The body is signed, so trust the `id` inside it; the header lets you spot a repeat before you parse.
 
-- **The key repeats** on the first attempt and every retry of a delivery, on a manual re-disclose of a payment whose state did not change (the **Disclose** action on a transaction in the Ottu dashboard), and when the same event is delivered to several URLs.
-- **The key is new** for a new state, a new attempt, or a second partial refund: each is a new event with a new id.
+<AttributeList>
+<Attribute name="The key repeats" id="key-repeats">On every attempt and retry of a delivery, on a re-disclose of a payment whose state did not change (the **Disclose** action in the dashboard), and when one event goes to several URLs.</Attribute>
+<Attribute name="The key is new" id="key-new">For a new state, a new attempt or a second partial refund: each is a new event with a new id.</Attribute>
+</AttributeList>
 
 ### Drop duplicates {#drop-duplicates}
 
