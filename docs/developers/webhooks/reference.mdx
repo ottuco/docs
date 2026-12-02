@@ -65,35 +65,12 @@ Ottu can send events to four kinds of URL. Use one receiver for all of them: eve
 
 
 
-### The payment's `webhook_url` {#webhook-url}
-
-**Where you set it:** in the [Checkout API](/developers/payments/checkout-api) call that creates the payment.
-
-**What it receives:** the events of that payment.
-
-### The operations URL {#operations-url}
-
-**Where you set it:** **Operations webhook_url** in Webhook Config.
-
-**What it receives:** the events of the [operations](/developers/operations) run on a payment: refund, capture, void and the others.
-
-**Example:** `https://example.com/webhooks/operations` gets `payment.refunded` after you refund a payment.
-
-### A plugin URL {#plugin-urls}
-
-**Where you set it:** a row on **Payment Webhook Plugin Configs**.
-
-**What it receives:** the payments of one plugin, optionally only in the states you pick.
-
-**Example:** plugin **Payment request**, status **Paid**, URL `https://example.com/webhooks/invoices`. Only paid payment requests are sent there.
-
-### A webhook endpoint {#webhook-endpoints}
-
-**Where you set it:** **Webhook endpoints** in the Administration panel.
-
-**What it receives:** the events it subscribes to, by name or with a wildcard. [Subscription events](#subscription-events) reach endpoints only.
-
-**Example:** events `subscription.*`, URL `https://example.com/webhooks/subscriptions`. It gets `subscription.renewed` at every renewal.
+<AttributeList>
+<Attribute name="The payment's webhook_url" id="webhook-url">Set in the [Checkout API](/developers/payments/checkout-api) call that creates the payment; gets the events of that payment.</Attribute>
+<Attribute name="The operations URL" id="operations-url">Set as **Operations webhook_url** in Webhook Config; gets the events of the [operations](/developers/operations) run on a payment (refund, capture, void and the others).</Attribute>
+<Attribute name="A plugin URL" id="plugin-urls">Set as a row on **Payment Webhook Plugin Configs**; gets the payments of one plugin, optionally only in the states you pick.</Attribute>
+<Attribute name="A webhook endpoint" id="webhook-endpoints">Set in **Webhook endpoints** in the Administration panel; gets the events it subscribes to, by name or with a wildcard. [Subscription events](#subscription-events) reach endpoints only.</Attribute>
+</AttributeList>
 
 About a webhook endpoint:
 
