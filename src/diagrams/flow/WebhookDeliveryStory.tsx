@@ -1,15 +1,10 @@
 // Webhook delivery: one event, a failed first attempt, a retry the receiver de-duplicates.
-// Usage in MDX, the buttons in the text column and the diagram beside them
-// (storyParts.tsx explains how the two talk):
-//   import WebhookDeliveryStory, { WebhookDeliveryControls } from "@site/src/diagrams/flow/WebhookDeliveryStory";
-//   <Beside wideVisual>
-//   …text…
-//   <WebhookDeliveryControls />
-//   <Visual><WebhookDeliveryStory /></Visual>
-//   </Beside>
+// Usage in MDX (as AutoPayStory): import WebhookDeliveryStory from "@site/src/diagrams/flow/WebhookDeliveryStory";  <WebhookDeliveryStory />
 import React from "react";
 import {
+  mdiAccount,
   mdiAlertCircleOutline,
+  mdiCreditCardOutline,
   mdiCheckDecagramOutline,
   mdiContentCopy,
   mdiDatabasePlusOutline,
@@ -21,18 +16,38 @@ import {
   mdiShieldKeyOutline,
   mdiWebhook,
 } from "@mdi/js";
-import type {
-  StoryJourney,
-  StoryLane,
-  StoryLink,
-  StoryProps,
-  StoryStep,
+import {
+  StoryDiagram,
+  type StoryJourney,
+  type StoryLane,
+  type StoryLink,
+  type StoryStep,
 } from "@site/src/components/FlowDiagram";
-import { StoryControls, StoryFrame } from "./storyParts";
 
-// Two sides, so the part buttons read as on every story: "Your part", then
-// "Ottu's part". The lane title says who "you" is, inside the diagram.
+// The lanes follow the flow (the customer starts it); the chips start with
+// the reader's own part: Merchant's part, Ottu's part, Customer's part, as
+// on AutoPay's story.
 const lanes: StoryLane[] = [
+  {
+    title: "Customer",
+    icon: mdiAccount,
+    chip: "Customer's part",
+    chipOrder: 2,
+    about: {
+      does: "Pays the order. That payment is what the event reports.",
+      relies: "Ottu's checkout, on Ottu's page or yours.",
+    },
+  },
+  {
+    title: "You (merchant)",
+    icon: mdiServer,
+    chip: "Merchant's part",
+    chipOrder: 0,
+    about: {
+      does: "Your receiver verifies the signature, stores each event id once under a unique key, answers 2xx, and fulfils the order once.",
+      relies: "Ottu-Signature and Idempotency-Key on every attempt.",
+    },
+  },
   {
     title: "Ottu",
     icon: mdiShieldCheckOutline,
@@ -43,21 +58,18 @@ const lanes: StoryLane[] = [
       relies: "A public HTTPS webhook URL that answers quickly.",
     },
   },
-  {
-    title: "You (the merchant): your server",
-    icon: mdiServer,
-    chip: "Your part",
-    chipOrder: 0,
-    about: {
-      does: "Your receiver verifies the signature, stores each event id once under a unique key, processes it, and answers 2xx.",
-      relies: "Ottu-Signature and Idempotency-Key on every attempt.",
-    },
-  },
 ];
 
 const steps: StoryStep[] = [
   {
     lane: 0,
+    title: "Pays the order",
+    sub: "On the checkout",
+    icon: mdiCreditCardOutline,
+    detail: "Your customer pays. Ottu marks the payment paid, and that is the event your server receives.",
+  },
+  {
+    lane: 2,
     title: "Records the event",
     sub: "Body stored once",
     icon: mdiDatabasePlusOutline,
@@ -66,7 +78,7 @@ const steps: StoryStep[] = [
       "Ottu records event evt_X and stores its body bytes once, so every attempt sends exactly the same bytes.",
   },
   {
-    lane: 0,
+    lane: 2,
     title: "Sends attempt 1",
     sub: "Signed POST",
     icon: mdiWebhook,
@@ -107,7 +119,7 @@ const steps: StoryStep[] = [
       "The answer does not reach Ottu in time, or it is not 2xx. Ottu counts the attempt as failed.",
   },
   {
-    lane: 0,
+    lane: 2,
     title: "Waits, then retries",
     sub: "1 min ± 10%",
     icon: mdiReplay,
@@ -133,7 +145,7 @@ const steps: StoryStep[] = [
       "Answer 2xx without fulfilling the order again. Any 2xx tells Ottu the event arrived.",
   },
   {
-    lane: 0,
+    lane: 2,
     title: "Marks it delivered",
     sub: "Retries stop",
     icon: mdiCheckDecagramOutline,
@@ -145,70 +157,64 @@ const steps: StoryStep[] = [
 
 // [from step, to step, label?, kind?]. Steps are 1-based.
 const links: StoryLink[] = [
-  [1, 2],
-  [2, 3, "Attempt 1"],
-  [3, 4],
-  [4, 5, undefined, "reply"],
-  [5, 6],
-  [6, 7, undefined, "reply"],
-  [7, 8, "Attempt 2"],
-  [8, 9, undefined, "reply"],
+  [1, 2, "payment.paid"],
+  [2, 3],
+  [3, 4, "Attempt 1"],
+  [4, 5],
+  [5, 6, undefined, "reply"],
+  [6, 7],
+  [7, 8, undefined, "reply"],
+  [8, 9, "Attempt 2"],
   [9, 10, undefined, "reply"],
+  [10, 11, undefined, "reply"],
 ];
 
 const journeys: StoryJourney[] = [
   {
     name: "Delivered on the retry",
     stops: [
-      { step: 1, text: "Ottu records the event and its body once." },
-      { step: 2, text: "Attempt 1 arrives, signed, with Idempotency-Key evt_X." },
-      { step: 3, text: "Your receiver verifies v2 on the raw body." },
-      { step: 4, text: "evt_X is new, so your database stores it." },
-      { step: 5, text: "You fulfil the order after checking your own reference." },
-      { step: 6, text: "Your answer times out, so Ottu sees a failure." },
-      { step: 7, text: "After about a minute Ottu sends the same bytes and key again." },
-      { step: 8, text: "Your database already has evt_X." },
-      { step: 9, text: "You answer 200 and do not fulfil the order twice." },
-      { step: 10, text: "Ottu marks the event delivered and stops retrying." },
+      { step: 1, text: "Your customer pays; the payment is paid." },
+      { step: 2, text: "Ottu records the event and its body once." },
+      { step: 3, text: "Attempt 1 arrives, signed, with Idempotency-Key evt_X." },
+      { step: 4, text: "Your receiver verifies v2 on the raw body." },
+      { step: 5, text: "evt_X is new, so your database stores it." },
+      { step: 6, text: "You fulfil the order after checking your own reference." },
+      { step: 7, text: "Your answer times out, so Ottu sees a failure." },
+      { step: 8, text: "After about a minute Ottu sends the same bytes and key again." },
+      { step: 9, text: "Your database already has evt_X." },
+      { step: 10, text: "You answer 200 and do not fulfil the order twice." },
+      { step: 11, text: "Ottu marks the event delivered and stops retrying." },
     ],
   },
   {
     name: "If every attempt fails",
     stops: [
-      { step: 2, text: "Ottu sends attempt 1." },
-      { step: 6, text: "Your receiver times out, returns 5xx, or any other non-2xx answer." },
+      { step: 1, text: "Your customer pays; the payment is paid." },
+      { step: 3, text: "Ottu sends attempt 1." },
+      { step: 7, text: "Your receiver times out, returns 5xx, or any other non-2xx answer." },
       {
-        step: 7,
+        step: 8,
         text: "Ottu retries on the schedule, up to 8 attempts over about 42 hours.",
       },
       {
-        step: 10,
+        step: 11,
         text: "When attempt 8 also fails, the delivery is marked failed and one failure email goes to your webhook recipients.",
       },
     ],
   },
 ];
 
-// The hint ("click a step") sits with the buttons in the text column, so the
-// diagram keeps only its title line.
-const props: StoryProps = {
-  title: "How a webhook is delivered",
-  lanes,
-  steps,
-  links,
-  journeys,
-};
-
-const KEY = "webhook-delivery";
-/** Natural size without the buttons, figure margin included (measured in
- * the browser at zoom 1), for the placeholder. */
-const WIDTH = 627;
-const HEIGHT = 1094;
-
-export function WebhookDeliveryControls(): React.JSX.Element {
-  return <StoryControls storyKey={KEY} props={props} hint="Read top to bottom · click a step" />;
-}
-
 export default function WebhookDeliveryStory(): React.JSX.Element {
-  return <StoryFrame storyKey={KEY} props={props} width={WIDTH} height={HEIGHT} />;
+  return (
+    <StoryDiagram
+      title="How a webhook is delivered"
+      sub="One event, a failed first attempt, a retry you skip · click a side or a step, or walk a journey"
+      lanes={lanes}
+      steps={steps}
+      links={links}
+      journeys={journeys}
+      controls="side"
+      fillWidth
+    />
+  );
 }

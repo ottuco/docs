@@ -8,8 +8,7 @@ hide_table_of_contents: true
 
 import Beside, { Visual } from "@site/src/components/Beside";
 import StepShow, { Step } from "@site/src/components/StepShow";
-import WebhookDeliveryStory, { WebhookDeliveryControls } from "@site/src/diagrams/flow/WebhookDeliveryStory";
-import { StoryStep } from "@site/src/diagrams/flow/storyParts";
+import WebhookDeliveryStory from "@site/src/diagrams/flow/WebhookDeliveryStory";
 import PaymentEventOrder from "@site/src/diagrams/flow/PaymentEventOrder";
 import AttributeList, { Attribute } from "@site/src/components/AttributeList";
 import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
@@ -113,27 +112,11 @@ Optional. On the **Payment Webhook Plugin Configs** tab of Webhook Config, add a
   </Step>
 </StepShow>
 
-<Beside wideVisual>
-
 ## Workflow {#workflow}
-
-One event travels like this:
-
-1. <StoryStep storyKey="webhook-delivery" step={1}>Something happens.</StoryStep> Ottu records one event with its own `id`. [Events](/developers/webhooks#catalogue)
-2. <StoryStep storyKey="webhook-delivery" step={2}>Ottu signs it and calls your URL.</StoryStep> A signed `POST` with an `Idempotency-Key`. [The request](#request)
-3. <StoryStep storyKey="webhook-delivery" step={3}>You verify, store and answer `2xx`.</StoryStep> That ends the delivery. [Step-by-Step](/developers/webhooks#step-by-step)
-4. <StoryStep storyKey="webhook-delivery" step={7}>No `2xx`? Ottu tries again</StoryStep> with the same body and `id`. [Retry schedule](/developers/webhooks#retry-schedule)
-5. <StoryStep storyKey="webhook-delivery" step={8}>You skip the repeat.</StoryStep> A stored `id` gets `2xx` and no work. [Drop duplicates](#drop-duplicates)
-
-<WebhookDeliveryControls />
-
-<Visual>
 
 <WebhookDeliveryStory />
 
-</Visual>
-
-</Beside>
+In the diagram and on this page, "you" is the merchant: your server receives the events.
 
 
 <Beside>
