@@ -14,7 +14,7 @@ const gateways = (gatewaysData as Gateway[]).filter(
 );
 
 const STATS = [
-  { value: "45+", label: "Connectors" },
+  { value: "50+", label: "Connectors" },
   { value: "15+", label: "Countries" },
   { value: "1", label: "Unified API" },
   { value: "L1", label: "PCI DSS Certified" },
