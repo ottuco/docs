@@ -12,7 +12,7 @@ import Diagram from "@site/src/components/Diagram";
  */
 const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 460" role="img" aria-labelledby="arch-title-architecture arch-desc-architecture" preserveAspectRatio="xMidYMid meet" class="ottu-dgm--architecture">
   <title id="arch-title-architecture">Ottu Platform Architecture</title>
-  <desc id="arch-desc-architecture">The merchant backend calls Ottu's REST API. The customer enters card details in the Checkout SDK embedded in the merchant frontend. Ottu's orchestration engine routes to 45+ payment gateways. Webhooks deliver HMAC-signed outcome events back to the merchant backend.</desc>
+  <desc id="arch-desc-architecture">The merchant backend calls Ottu's REST API. The customer enters card details in the Checkout SDK embedded in the merchant frontend. Ottu's orchestration engine routes to 50+ connectors. Webhooks deliver HMAC-signed outcome events back to the merchant backend.</desc>
 
   <defs>
     <marker id="arrow-architecture" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -87,14 +87,14 @@ const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100
 
   <!-- Payment Gateway -->
   <rect class="node" x="900" y="100" width="180" height="210" rx="8" />
-  <text class="label" x="990" y="135" text-anchor="middle">Payment Gateway</text>
+  <text class="label" x="990" y="135" text-anchor="middle">Payment provider</text>
   <line class="divider" x1="930" y1="150" x2="1050" y2="150" />
   <text class="sub" x="990" y="175" text-anchor="middle">KNET</text>
   <text class="sub" x="990" y="193" text-anchor="middle">MPGS</text>
   <text class="sub" x="990" y="211" text-anchor="middle">Cybersource</text>
   <text class="sub" x="990" y="229" text-anchor="middle">Tabby · Tamara</text>
   <text class="sub" x="990" y="247" text-anchor="middle">STC Bank · Benefit</text>
-  <text class="sub" x="990" y="287" text-anchor="middle" font-style="italic">+ 40 more gateways</text>
+  <text class="sub" x="990" y="287" text-anchor="middle" font-style="italic">+ 45 more connectors</text>
 
   <!-- Arrows -->
   <path class="arrow" d="M 210 60 C 280 60 310 120 340 140" marker-end="url(#arrow-architecture)" />
@@ -126,7 +126,7 @@ export default function ArchitectureDiagram(): React.JSX.Element {
   return (
     <Diagram
       svg={SVG}
-      alt="Ottu platform architecture: the merchant backend calls the REST API, the merchant frontend embeds the Checkout SDK for the customer, the orchestration engine routes to the payment gateway, and webhooks send HMAC-signed events back to the merchant backend."
+      alt="Ottu platform architecture: the merchant backend calls the REST API, the merchant frontend embeds the Checkout SDK for the customer, the orchestration engine routes to the payment provider, and webhooks send HMAC-signed events back to the merchant backend."
     />
   );
 }

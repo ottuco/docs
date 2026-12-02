@@ -1,14 +1,14 @@
 # Introduction
 
-Ottu provides a unified payment API — integrate once, and we handle the complexity of multiple payment gateways, currencies, and payment methods behind a single interface.
+Ottu provides a unified payment API — integrate once, and we handle the complexity of multiple payment providers, currencies, and payment methods behind a single interface.
 
 ## Key Concepts
 
 Before diving into the technical details, familiarize yourself with a few concepts that recur throughout the documentation.
 
-#### Payment Gateway
+#### Connector {#payment-gateway}
 
-In Ottu, a payment gateway holds the MID (Merchant Identification Number) credentials provided by your bank. Our staff handle gateway configuration and provide you with the [pg_codes](payments/payment-methods.md#activating-payment-gateway-codes) needed for the API. You can also fetch these codes dynamically using the [Payment Methods API](payments/payment-methods.md).
+In Ottu, a connector holds the MID (Merchant Identification Number) credentials provided by your bank. Our staff handle connector configuration and provide you with the [pg_codes](payments/payment-methods.md#activating-payment-gateway-codes) needed for the API. You can also fetch these codes dynamically using the [Payment Methods API](payments/payment-methods.md).
 
 #### Currency Configuration
 

@@ -452,7 +452,7 @@ const sidebars: SidebarsConfig = {
             {
               type: "doc",
               id: "developers/webhooks/pg-params",
-              label: "PG Params",
+              label: "Connector Params",
             },
             {
               type: "doc",
@@ -571,6 +571,7 @@ const sidebars: SidebarsConfig = {
               label: "Payment Services",
               link: { type: "doc", id: "business/payments/services/index" },
               items: [
+                "business/payments/services/apple-pay-google-pay",
                 {
                   type: "category",
                   label: "Apple Pay",

@@ -114,6 +114,20 @@ const glossaryTerms: GlossaryTerm[] = [
       "Adherence to laws, regulations, and industry standards. In payments, this often refers to PCI DSS compliance.",
   },
   {
+    term: "Connector",
+    id: "connector",
+    definition:
+      'What links a merchant to a payment provider: the bank or processor that handles the payment, such as KNET, Mastercard Payment Gateway Services or Cybersource. Ottu sets up each connector for the merchant and gives it a code. Some dashboard screens still label it "Gateway" or "PG".',
+    aliases: ["Payment Gateway", "Gateway", "PG", "Payment Gateway Connection"],
+  },
+  {
+    term: "Connector Code",
+    id: "connector-code",
+    definition:
+      'The code of one of your <a href="#term-connector">connectors</a>, for example the KNET one. You pass connector codes in the API field <code>pg_codes</code>, and the <a href="/developers/payments/payment-methods">Payment Methods API</a> lists the ones you can use.',
+    aliases: ["PG Code", "Payment Gateway Code", "pg_code", "pg_codes", "Gateway Code"],
+  },
+  {
     term: "Conversion Rate",
     id: "conversion-rate",
     definition:
@@ -166,12 +180,6 @@ const glossaryTerms: GlossaryTerm[] = [
     id: "exchange-rate",
     definition:
       "The rate at which one currency can be exchanged for another. Ottu handles real-time currency conversion.",
-  },
-  {
-    term: "Gateway Error",
-    id: "gateway-error",
-    definition:
-      "An error that occurs at the payment gateway level, often related to payment processing issues.",
   },
   {
     term: "Gross Revenue",
@@ -227,7 +235,7 @@ const glossaryTerms: GlossaryTerm[] = [
     term: "MID (Merchant Identification Number)",
     id: "mid",
     definition:
-      'A unique identifier assigned to a merchant by the payment gateway or acquiring bank. In Ottu, each payment gateway configuration holds MID credentials provided by your bank. Ottu staff handle gateway configuration and provide you with the <code>pg_codes</code> needed for the API. See <a href="/developers/payments/payment-methods">Payment Methods</a> for details.',
+      'A unique identifier that the acquiring bank or payment provider assigns to a merchant. In Ottu, each connector holds the MID credentials your bank gives you. Ottu staff set up your connectors and give you their connector codes, which the API calls <code>pg_codes</code>. See <a href="/developers/payments/payment-methods">Payment Methods</a> for details.',
     aliases: ["Merchant Identification Number"],
   },
   {
@@ -282,25 +290,25 @@ const glossaryTerms: GlossaryTerm[] = [
     aliases: ["PCI DSS", "PCI"],
   },
   {
-    term: "PG Code",
-    id: "pg-code",
-    definition:
-      "Payment Gateway Code \u2014 Ottu's internal identifier for different payment gateways and methods.",
-    aliases: ["Payment Gateway Code"],
-  },
-  {
     term: "Payment Attempt",
     id: "payment-attempt",
     definition:
-      "A single try to settle a PaymentTransaction through a specific payment gateway. Owns the per-attempt FSM state (PENDING → AUTHORIZED / PAID / FAILED / CANCELED / COD / ERROR), the unique reference_number sent to the PG, and the raw gateway response. A PaymentTransaction can have many PaymentAttempts (e.g., customer's card declines, they retry with another gateway), but at most one reaches a terminal \"paid\" state.",
+      "A single try to settle a PaymentTransaction through a specific connector. Owns the per-attempt FSM state (PENDING → AUTHORIZED / PAID / FAILED / CANCELED / COD / ERROR), the unique reference_number sent to the payment provider, and the provider's raw response. A PaymentTransaction can have many PaymentAttempts (e.g., customer's card declines, they retry with another connector), but at most one reaches a terminal \"paid\" state.",
     aliases: ["PaymentAttempt"],
   },
   {
-    term: "Payment Gateway",
-    id: "payment-gateway",
+    term: "Payment Provider",
+    id: "payment-provider",
     definition:
-      "The service that processes credit card transactions. Ottu integrates with multiple gateways like Stripe, PayPal, and others.",
-    aliases: ["PG"],
+      'The bank, processor, acquirer or wallet company that handles a payment, such as KNET, Mastercard, Cybersource or Tabby. A merchant reaches it through a <a href="#term-connector">connector</a>.',
+    aliases: ["Provider", "Acquirer", "Processor"],
+  },
+  {
+    term: "Payment Provider Error",
+    id: "payment-provider-error",
+    definition:
+      "An error the payment provider returns while it handles a payment, for example a decline or a timeout.",
+    aliases: ["Gateway Error", "PG Error"],
   },
   {
     term: "Payment Request",
@@ -309,17 +317,24 @@ const glossaryTerms: GlossaryTerm[] = [
       "A PaymentTransaction representing a merchant-initiated intent to collect payment from a customer, typically delivered as a payment link via email, SMS, or WhatsApp. Contains all the details needed to process a payment.",
   },
   {
+    term: "Payment Status Query (PSQ)",
+    id: "psq",
+    definition:
+      'A request that asks the payment provider for the current status of a payment and updates the payment in Ottu. Merchants send it with the <a href="/developers/payments/psq">Payment Status Query API</a>, and Ottu also runs it automatically for payments that are not finished. Some dashboard screens still label it "Inquiry".',
+    aliases: ["PSQ", "Inquiry", "Payment Inquiry", "Status Inquiry", "Payment Status Inquiry"],
+  },
+  {
     term: "Payment Transaction",
     id: "payment-transaction",
     definition:
-      "The top-level Ottu object representing a customer's intent to pay. Holds the merchant's order context (amount, currency, customer details, allowed gateways, callback URLs, type — e_commerce / payment_request / bulk / etc.) and tracks the overall payment lifecycle via FSM state. One PaymentTransaction corresponds to one logical \"thing being paid for.\"",
+      "The top-level Ottu object representing a customer's intent to pay. Holds the merchant's order context (amount, currency, customer details, allowed connectors, callback URLs, type — e_commerce / payment_request / bulk / etc.) and tracks the overall payment lifecycle via FSM state. One PaymentTransaction corresponds to one logical \"thing being paid for.\"",
     aliases: ["PaymentTransaction"],
   },
   {
     term: "Processing Fee",
     id: "processing-fee",
     definition:
-      "The fee charged by Ottu for processing payments, separate from gateway fees.",
+      "The fee charged by Ottu for processing payments, separate from payment provider fees.",
   },
   {
     term: "REST (Representational State Transfer)",

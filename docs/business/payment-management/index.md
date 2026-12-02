@@ -17,7 +17,7 @@ Find any payment quickly, and see which transactions are paid and which are not,
 
 ## Export Transactions
 
-Export the transactions you are looking at to a CSV or Excel file, for example only the unpaid ones, and see what to do when an export is slow.
+Export the transactions you are looking at to a CSV or Excel file, for example only the unpaid ones; export wallet accounts and event bookings; find your files in Generated Reports; and see what to do when an export is slow.
 
 [Go to Export Transactions](/business/payment-management/export-transactions)
 

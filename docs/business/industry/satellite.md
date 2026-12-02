@@ -50,7 +50,7 @@ The **Transactions** section provides an overview of all transactions across rel
 | **Created** | Date the transaction was created |
 | **Modified** | Date the transaction was last updated |
 
-**Search and Filter:** Find transactions by plugin type, installation name, payment gateway name/code, status, and creation/modification dates.
+**Search and Filter:** Find transactions by plugin type, installation name, connector name/code, status, and creation/modification dates.
 
 ![Transactions Overview](/img/business/satellite/transactions-overview.png)
 

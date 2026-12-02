@@ -1,7 +1,7 @@
 ---
-title: PG Params
-sidebar_label: PG Params
-description: Unified payment gateway response fields — search and browse all pg_params fields that Ottu normalizes across 60+ gateways.
+title: Connector Params
+sidebar_label: Connector Params
+description: Unified payment provider response fields — search and browse all pg_params fields that Ottu normalizes across 50+ connectors.
 ---
 
 import Tabs from "@theme/Tabs";
@@ -9,19 +9,19 @@ import TabItem from "@theme/TabItem";
 import PGParamsReference from "@site/src/components/PGParamsReference";
 import FAQ, { FAQItem } from '@site/src/components/FAQ';
 
-# PG Params
+# Connector Params
 
-Every payment gateway returns transaction results in its own format — different field names, different nesting structures, even different response shapes for the same gateway depending on the transaction type. Ottu sits in front of [60+ payment gateways](https://enc.ottu.me/business/payments/gateways/) and normalizes all of these varied responses into a consistent set of fields called **`pg_params`**.
+Every payment provider returns transaction results in its own format — different field names, different nesting structures, even different response shapes for the same provider depending on the transaction type. Ottu sits in front of [50+ connectors](/business/payments/gateways/) and normalizes all of these varied responses into a consistent set of fields called **`pg_params`**.
 
-When your webhook handler reads `pg_params.card_number`, you get the masked card number regardless of whether the transaction was processed by KNET, MPGS, Cybersource, Tap, or any other gateway. No gateway-specific parsing required.
+When your webhook handler reads `pg_params.card_number`, you get the masked card number regardless of whether the transaction was processed by KNET, MPGS, Cybersource, Tap, or any other payment provider. No provider-specific parsing required.
 
-## Why PG Params Matter
+## Why Connector Params Matter {#why-pg-params-matter}
 
-If you parse the raw `gateway_response` directly, your code is tightly coupled to one gateway's format. The moment you add a second gateway or switch providers, your webhook handler breaks and requires new development work.
+If you parse the raw `gateway_response` directly, your code is tightly coupled to one payment provider's format. The moment you add a second connector or switch providers, your webhook handler breaks and requires new development work.
 
-`pg_params` eliminates this problem. Ottu does the heavy lifting of extracting and normalizing fields from every gateway's unique response format, so your code stays the same regardless of which gateway processed the transaction.
+`pg_params` eliminates this problem. Ottu does the heavy lifting of extracting and normalizing fields from every payment provider's unique response format, so your code stays the same regardless of which provider processed the transaction.
 
-**Without PG Params** — parsing raw gateway responses:
+**Without connector params** — parsing raw payment provider responses:
 
 ```json title="KNET gateway_response"
 { "auth": "A83921", "tranid": "9201831", "trackid": "TRK001", "ref": "REF001" }
@@ -36,17 +36,17 @@ If you parse the raw `gateway_response` directly, your code is tightly coupled t
 
 Two completely different structures. Your code would need separate parsing logic for each.
 
-**With PG Params** — same fields, every gateway:
+**With connector params** — same fields, every payment provider:
 
 ```json title="pg_params (identical structure regardless of gateway)"
 { "auth_code": "A83921", "transaction_id": "9201831", "ref": "REF001" }
 ```
 
-:::tip[Switch gateways without code changes]
-Always build your webhook handling logic against `pg_params`. When you add a new payment connection or switch from one gateway to another, your code keeps working — Ottu handles the extraction and normalization behind the scenes.
+:::tip[Switch connectors without code changes]
+Always build your webhook handling logic against `pg_params`. When you add a new connector or switch from one connector to another, your code keeps working — Ottu handles the extraction and normalization behind the scenes.
 :::
 
-## Where PG Params Appear
+## Where Connector Params Appear {#where-pg-params-appear}
 
 `pg_params` is included in:
 
@@ -63,7 +63,7 @@ Search or filter all normalized fields below. Click any field name to get a shar
 <PGParamsReference />
 
 :::info[Need a parameter that's not listed?]
-If you need a gateway response field that isn't currently in `pg_params`, contact us at **csd@ottu.com** and we'll add it. New parameters are added regularly as merchants request them.
+If you need a payment provider response field that isn't currently in `pg_params`, contact us at **csd@ottu.com** and we'll add it. New parameters are added regularly as merchants request them.
 :::
 
 ## pg_params vs gateway_response
@@ -72,14 +72,14 @@ Both fields are included in webhook payloads. Here's when to use each:
 
 |                 | `pg_params`                             | `gateway_response`                               |
 | --------------- | --------------------------------------- | ------------------------------------------------ |
-| **Format**      | Consistent across all gateways          | Varies by gateway                                |
-| **Structure**   | Flat key-value object                   | Nested, gateway-specific                         |
-| **Stability**   | Field names are fixed                   | Can change when a gateway updates their API      |
-| **Use for**     | Business logic, display, reconciliation | Audit trails, debugging, gateway support tickets |
+| **Format**      | Consistent across all connectors        | Varies by payment provider                       |
+| **Structure**   | Flat key-value object                   | Nested, provider-specific                        |
+| **Stability**   | Field names are fixed                   | Can change when a provider updates their API     |
+| **Use for**     | Business logic, display, reconciliation | Audit trails, debugging, provider support tickets |
 | **Recommended** | Yes — primary integration field         | Store for audit, don't build logic on it         |
 
 :::warning
-The raw `gateway_response` format can change without notice when a payment gateway updates their API. Building business logic on raw gateway responses means your integration can break at any time. Use `pg_params` for all programmatic decisions.
+The raw `gateway_response` format can change without notice when a payment provider updates their API. Building business logic on raw provider responses means your integration can break at any time. Use `pg_params` for all programmatic decisions.
 :::
 
 ## Code Examples
@@ -190,16 +190,16 @@ echo 'OK';
 
 <FAQ>
   <FAQItem question="What if a field I need is not in pg_params?">
-    Contact us at **csd@ottu.com** with the field you need and which gateway returns it. We'll add it to the normalized `pg_params` set. New parameters are added regularly.
+    Contact us at **csd@ottu.com** with the field you need and which payment provider returns it. We'll add it to the normalized `pg_params` set. New parameters are added regularly.
   </FAQItem>
-  <FAQItem question="Are pg_params available for all gateways?">
-    Yes. Ottu normalizes responses from all [60+ supported payment gateways](https://enc.ottu.me/business/payments/gateways/). The same `pg_params` fields are available regardless of which gateway processed the transaction.
+  <FAQItem question="Are pg_params available for all connectors?">
+    Yes. Ottu normalizes responses from all [50+ supported connectors](/business/payments/gateways/). The same `pg_params` fields are available regardless of which payment provider processed the transaction.
   </FAQItem>
   <FAQItem question="Can pg_params fields be empty?">
-    Yes. Not all gateways return all fields. For example, `dcc_payer_amount` is only present when Dynamic Currency Conversion is active, and `card_holder` depends on whether the gateway includes cardholder details in its response. Only fields available from the gateway's response are populated — empty fields are omitted from the object.
+    Yes. Not all payment providers return all fields. For example, `dcc_payer_amount` is only present when Dynamic Currency Conversion is active, and `card_holder` depends on whether the payment provider includes cardholder details in its response. Only fields available from the provider's response are populated — empty fields are omitted from the object.
   </FAQItem>
   <FAQItem question="Should I still store the raw gateway_response?">
-    Yes — store it for audit and debugging purposes. If you ever need to open a support ticket with a payment gateway, they'll want to see their original response. But don't build your processing logic on it.
+    Yes — store it for audit and debugging purposes. If you ever need to open a support ticket with a payment provider, they'll want to see their original response. But don't build your processing logic on it.
   </FAQItem>
   <FAQItem question="Do operation webhooks include pg_params too?">
     Yes. [Operation webhooks](/developers/webhooks/operation-events/) (refunds, captures, voids) include `pg_params` with the same normalized fields.

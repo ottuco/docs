@@ -71,7 +71,7 @@ const config: Config = {
           sidebarPath: "./sidebars.ts",
           docItemComponent: "@theme/ApiItem",
           showLastUpdateTime: true,
-          exclude: ["superpowers/**"],
+          exclude: ["superpowers/**", "**/CLAUDE.md"],
         },
         blog: false,
         theme: {
@@ -169,7 +169,7 @@ const config: Config = {
               to: "/business/",
             },
             {
-              label: "Payment Gateways",
+              label: "Connectors",
               to: "/business/payments/gateways",
             },
             {

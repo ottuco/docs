@@ -304,7 +304,7 @@ The `formsOfPayment` parameter allows customization of the payment methods displ
 
 - **`cardOnsite`**: A direct payment method (onsite checkout) where cardholder data (CHD) is entered directly in the SDK. If 3DS authentication is required, a payment provider is involved.
 - `tokenPay`: Uses [tokenization](../../../cards-and-tokens) to securely store and process customers' payment information.
-- `redirect`: Redirects customers to an external [payment gateway](../../payment-methods#activating-payment-gateway-codes) or a third-party payment processor to complete the transaction.
+- `redirect`: Redirects customers to an external [payment provider](../../payment-methods#activating-payment-gateway-codes) or a third-party payment processor to complete the transaction.
 - `stcPay`: Requires customers to enter their mobile number and authenticate with an OTP sent to their device to complete the payment.
 - `flexMethods`: Allows payments to be split into multiple installments. These methods, also known as BNPL (Buy Now, Pay Later), support providers such as Tabby and Tamara.
 
@@ -343,7 +343,7 @@ By default, **BottomSheet mode** is used, as was implemented in previous release
 If 0 is passed, an exception is thrown by the SDK, which must be handled by the parent app.
 :::
 
-- `defaultSelectedPgCode` is a PG code that will be automatically selected. The SDK searches for the payment option with the matching PG code and selects it if found. If no match is found, no selection is made.
+- `defaultSelectedPgCode` is a connector code that will be automatically selected. The SDK searches for the payment option with the matching connector code and selects it if found. If no match is found, no selection is made.
 
 All these parameters are optional and are constructed using the following function:
 
@@ -679,7 +679,7 @@ Detailed description of the `payload` for specific payment type you may find her
 
 Once the STC Bank integration between Ottu and STC Bank has been completed, the necessary checks are automatically handled by the Checkout SDK to ensure the seamless display of the STC Bank button.
 
-Upon initialization of the Checkout SDK with the [session_id](../../checkout-api) and payment gateway codes ([pg_codes](../../checkout-api)), the following condition is automatically verified:
+Upon initialization of the Checkout SDK with the [session_id](../../checkout-api) and connector codes ([pg_codes](../../checkout-api)), the following condition is automatically verified:
 
 - The `session_id` and pg_codes provided during SDK initialization must be linked to the STC Bank Payment Service. This verification ensures that the STC Bank option is made available for selection as a payment method.
 
@@ -695,7 +695,7 @@ This payment option facilitates direct payments within the mobile SDK. A user-fr
   <img src="/img/checkout-sdk/image%20%2896%29.png" alt="Onsite checkout screen" />
 </figure>
 
-The SDK supports multiple instances of onsite checkout payments. Therefore, for each payment method with a PG code of `ottu_pg`, the card form (as shown above) will be displayed.
+The SDK supports multiple instances of onsite checkout payments. Therefore, for each payment method with a connector code of `ottu_pg`, the card form (as shown above) will be displayed.
 
 <figure className="checkout-sdk-figure">
   <img src="/img/checkout-sdk/image%20%283%29%20%281%29.png" alt="Onsite checkout with multiple payment options" />
@@ -703,7 +703,7 @@ The SDK supports multiple instances of onsite checkout payments. Therefore, for 
 
 :::info
 
-Fees are not displayed for onsite checkout instances due to the support of multiple card types through omni PG (multi-card) configurations. The presence of multiple payment icons also indicates this multi-card functionality.
+Fees are not displayed for onsite checkout instances due to the support of multiple card types through omni connector (multi-card) configurations. The presence of multiple payment icons also indicates this multi-card functionality.
 :::
 
 ## M-Wallet {#ottu-wallet}
@@ -719,7 +719,7 @@ The wallet only appears when its currency matches the order currency.
 <StepGuide steps={[
   {
     title: "Wallet appears as a method",
-    description: <>When the customer has positive balance in the session currency, <strong>Wallet (10.000 KWD)</strong> renders alongside cards and other gateways. No SDK config is needed beyond passing <code>customer_id</code> on the Checkout API session.</>,
+    description: <>When the customer has positive balance in the session currency, <strong>Wallet (10.000 KWD)</strong> renders alongside cards and other connectors. No SDK config is needed beyond passing <code>customer_id</code> on the Checkout API session.</>,
     image: "/img/developers/wallet/sdk-01-wallet-method-android.png",
     imageAlt: "Android Checkout SDK showing Wallet as a payment method",
   },

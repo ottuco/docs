@@ -7,11 +7,11 @@ import SchemaEmbed from "@site/src/components/SchemaEmbed";
 
 # Operation Notification
 
-Ottu’s operation webhooks provide real-time insights into post-transaction activities, specifically focusing on `refund`, `capture`, and `void`. Operating asynchronously, they ensure merchants are promptly informed about these crucial subsequent payment gateway operations without disrupting the main transaction flow. By utilizing these webhooks, merchants gain a clearer view of their transactional landscape, enhancing decision-making and customer interactions.
+Ottu’s operation webhooks provide real-time insights into post-transaction activities, specifically focusing on `refund`, `capture`, and `void`. Operating asynchronously, they ensure merchants are promptly informed about these crucial subsequent payment provider operations without disrupting the main transaction flow. By utilizing these webhooks, merchants gain a clearer view of their transactional landscape, enhancing decision-making and customer interactions.
 
 ## Setup
 
-To ensure you receive notifications for subsequent payment gateway operations, it’s essential to configure the operation webhooks correctly. Here’s a brief guide on setting it up:
+To ensure you receive notifications for subsequent payment provider operations, it’s essential to configure the operation webhooks correctly. Here’s a brief guide on setting it up:
 
 1. **Webhook URL Configuration:** \
    There are two ways to configure `webhook_url` for operations&#x20;
@@ -26,7 +26,7 @@ To ensure you receive notifications for subsequent payment gateway operations, i
 4. **Webhook Setup Requirements:** \
    It’s worth noting that the requirements for setting up operation webhooks align with those detailed in the “webhooks overview” page. Ensure you’re familiar with these requirements to guarantee a smooth setup process. For details on these requirements, click [here](/developers/webhooks/#endpoint-requirements).
 
-By following these steps and ensuring your webhook is correctly configured, you’ll be well-equipped to receive timely updates on all your payment gateway operations.
+By following these steps and ensuring your webhook is correctly configured, you’ll be well-equipped to receive timely updates on all your payment provider operations.
 
 ## Params
 
@@ -38,7 +38,7 @@ Operation webhooks are activated under the following scenarios:
 
 1. **Ottu Dashboard Trigger:** When a payment operation (`refund`, `void`, or `capture`) is initiated directly from the Ottu dashboard, the system will automatically send a webhook notification to the subscriber’s registered endpoint.
 2. **REST API Trigger:** If a payment operation is executed via Ottu’s REST API, [external operations API](/developers/operations#external-operations), the webhook system will again ensure that a notification is dispatched to the subscriber’s endpoint. This ensures that even automated or system-driven operations are communicated in real-time.
-3. **Payment Gateway Dashboard Trigger:** Some [Payment Gateways](/developers/payments/payment-methods) (PG) have their own webhook systems in place. If a payment operation is performed on the Payment Gateway’s dashboard and that PG has enabled webhooks, it will notify Ottu. Ottu, in turn, will relay this information to the subscriber by triggering the operation webhook. This cascading notification ensures that even if operations are performed outside of Ottu’s immediate ecosystem, subscribers remain in the loop. To access further details regarding the available operations for each payment gateway, please click [here](/developers/operations).
+3. **Payment Provider Dashboard Trigger:** Some [payment providers](/developers/payments/payment-methods) have their own webhook systems in place. If a payment operation is performed on the payment provider’s dashboard and that payment provider has enabled webhooks, it will notify Ottu. Ottu, in turn, will relay this information to the subscriber by triggering the operation webhook. This cascading notification ensures that even if operations are performed outside of Ottu’s immediate ecosystem, subscribers remain in the loop. To access further details regarding the available operations for each connector, please click [here](/developers/operations).
 
 ## Payload example (refund)
 
@@ -87,9 +87,9 @@ Every operation is a subsequent action performed on a specific payment transacti
 1. **Types of Operations:**
 
 - **Real-time Operations:** Immediate actions where, for instance, a refund request results in an instant refund. [Child transactions](/developers/reference/payment-states) are created for successful real-time operations, while failures aren’t stored.
-- **Queued Operations:** The Payment Gateway (PG) might not approve the request instantly, placing it in a queue for later processing. Such operations initially bear a `<operation>_queued` state. Once processed, the state either transitions to the specific operation state (like `refunded`, `captured`, `voided`) or `<operation>_rejected`.
+- **Queued Operations:** The payment provider might not approve the request instantly, placing it in a queue for later processing. Such operations initially bear a `<operation>_queued` state. Once processed, the state either transitions to the specific operation state (like `refunded`, `captured`, `voided`) or `<operation>_rejected`.
 
-2. **Understanding Real-time and Queued Payment Gateways:**&#x54;o determine which Payment Gateways operate in real-time and which ones use the queued system, you can consult the list provided [here](/developers/operations).
+2. **Understanding Real-time and Queued Connectors:**&#x54;o determine which connectors operate in real-time and which ones use the queued system, you can consult the list provided [here](/developers/operations).
 3. **Additional Information:** Upon receiving a `<operation>_queued` status, such as `refund_queued`, it’s imperative to archive this response. Ottu will subsequently notify the operation webhook URL with the conclusive result.
 4. **Understanding the result Field:** `result` this field elucidates the operation’s outcome:
 
@@ -122,7 +122,7 @@ For general webhook setup and configuration, see the [Webhooks Overview](./).
 
 ## What's Next?
 
-- [**PG Params**](/developers/webhooks/pg-params/) — Normalized gateway response fields reference
+- [**Connector Params**](/developers/webhooks/pg-params/) — Normalized payment provider response fields reference
 - [**Payment Events**](/developers/webhooks/payment-events/) — Webhook notifications for payment transactions
 - [**Verify Signatures**](/developers/webhooks/verify-signatures/) — Validate webhook authenticity with HMAC-SHA256
 - [**Webhooks Overview**](./) — Setup, delivery guarantees, and configuration

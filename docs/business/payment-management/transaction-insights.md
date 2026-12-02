@@ -66,7 +66,7 @@ The amount transferred or credited to the merchant's bank account.
 - **For authorize transactions:** The total amount captured by staff.
 
 :::note
-Whether a transaction is a purchase or authorization is determined by the [payment gateway](/business/payments/gateways) configuration -- specifically the gateway settings (MID) operation configuration.
+Whether a transaction is a purchase or authorization is determined by the [connector](/business/payments/gateways) configuration -- specifically the connector settings (MID) operation configuration.
 :::
 
 #### Remaining Amount
@@ -80,7 +80,7 @@ The difference between the initial [Amount](#amount) and the [Settled Amount](#s
 An additional amount added on top of the initial [amount](#amount), which the customer pays.
 
 :::note
-Depending on [currency configuration](/business/payments/currencies) and the selected [payment gateway](/business/payments/gateways), fees may or may not apply to transactions in the default or foreign currency.
+Depending on [currency configuration](/business/payments/currencies) and the selected [connector](/business/payments/gateways), fees may or may not apply to transactions in the default or foreign currency.
 :::
 
 #### Refunded Amount

@@ -92,10 +92,10 @@ When 2FA is enabled, a one-time passcode (OTP) is sent to your email for every d
 
 | Field                | Description                                                                                                                                                         |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Reference prefix** | A unique prefix added to transaction track IDs to prevent duplicates when multiple Ottu installations share the same [payment gateway](/business/payments/gateways) |
+| **Reference prefix** | A unique prefix added to transaction track IDs to prevent duplicates when multiple Ottu installations share the same [connector](/business/payments/gateways) |
 
 :::note
-If you operate multiple Ottu installations connected to a single payment gateway, at least one installation should have a reference prefix. This ensures each installation generates unique track IDs, preventing conflicts in tracking and reporting.
+If you operate multiple Ottu installations connected to a single connector, at least one installation should have a reference prefix. This ensures each installation generates unique track IDs, preventing conflicts in tracking and reporting.
 :::
 
 ### User Experience
