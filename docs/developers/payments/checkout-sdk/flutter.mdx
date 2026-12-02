@@ -689,7 +689,7 @@ Detailed description of the `payload` for specific payment type you may find her
 
 If the STC Bank integration between Ottu and STC Bank has been completed, the Checkout SDK will automatically handle the necessary checks to display the STC Bank button seamlessly.
 
-When the Checkout SDK is initialized with the [session_id](../../checkout-api) and payment gateway codes ([pg_codes](../../checkout-api)), the SDK will verify the following conditions:
+When the Checkout SDK is initialized with the [session_id](../../checkout-api) and connector codes ([pg_codes](../../checkout-api)), the SDK will verify the following conditions:
 
 - The `session_id` and `pg_codes` provided during initialization must be associated with the STC Bank Payment Service. This ensures that the STC Bank option is available for the customer.
 - In the Android SDK, the STC Bank button is displayed regardless of whether the customer has entered a mobile number while creating the transaction.
@@ -804,7 +804,7 @@ The wallet only appears when its currency matches the order currency.
 <StepGuide steps={[
   {
     title: "Wallet appears as a method",
-    description: <>When the customer has positive balance in the session currency, <strong>Wallet (10.000 KWD)</strong> renders alongside cards and other gateways. No SDK config is needed beyond passing <code>customer_id</code> on the Checkout API session.</>,
+    description: <>When the customer has positive balance in the session currency, <strong>Wallet (10.000 KWD)</strong> renders alongside cards and other connectors. No SDK config is needed beyond passing <code>customer_id</code> on the Checkout API session.</>,
     image: "/img/developers/wallet/sdk-01-wallet-method-flutter.png",
     imageAlt: "Flutter Checkout SDK showing Wallet as a payment method",
   },

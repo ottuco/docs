@@ -7,11 +7,11 @@ import FAQ, { FAQItem } from '@site/src/components/FAQ';
 
 # Webhooks
 
-Ottu offers an optional end-to-end integration with the [Payment Gateway](/developers/payments/payment-methods) (PG) through webhooks. By default, these webhooks are **disabled**, ensuring merchants only receive notifications if they choose to. These webhooks act as a reactive mechanism, notifying merchants either in real-time or on-demand, depending on the event. Whether it’s a payment being processed or a subsequent payment gateway [operation](/developers/operations#external-operations) taking place, Ottu ensures that the merchant is promptly informed once the webhooks are enabled. Merchants can enable these webhooks in various ways, either directly from the Ottu dashboard or via the [Checkout API](/developers/payments/checkout-api).
+Ottu offers an optional end-to-end integration with the [connector](/developers/payments/payment-methods) through webhooks. By default, these webhooks are **disabled**, ensuring merchants only receive notifications if they choose to. These webhooks act as a reactive mechanism, notifying merchants either in real-time or on-demand, depending on the event. Whether it’s a payment being processed or a subsequent payment provider [operation](/developers/operations#external-operations) taking place, Ottu ensures that the merchant is promptly informed once the webhooks are enabled. Merchants can enable these webhooks in various ways, either directly from the Ottu dashboard or via the [Checkout API](/developers/payments/checkout-api).
 
-Ottu simplifies the integration process by providing a unified response across all payment gateways. Both webhook types include [`pg_params`](./pg-params) — normalized gateway response fields that stay consistent regardless of which gateway processed the transaction. Whether you’re working with MPGS, KNET, PayPal, or any other gateway, you only need to handle Ottu’s standardized response. This ensures a consistent experience, eliminating the need to interpret varied responses from different payment gateways.&#x20;
+Ottu simplifies the integration process by providing a unified response across all connectors. Both webhook types include [`pg_params`](./pg-params) — normalized payment provider response fields that stay consistent regardless of which connector processed the transaction. Whether you’re working with MPGS, KNET, PayPal, or any other connector, you only need to handle Ottu’s standardized response. This ensures a consistent experience, eliminating the need to interpret varied responses from different payment providers.&#x20;
 
-Moreover, for those who might need it, the original response from the payment gateway, always converted to `JSON` format, is included in Ottu’s webhooks. This means that while Ottu takes on the heavy lifting of interpreting and standardizing payment gateway responses, you still have access to the raw data if required. The beauty of this approach is its extensibility. As you expand and decide to incorporate more payment gateways into your system, there’s no need for additional integration work on your end. Ottu ensures that everything will work seamlessly out of the box, saving you time and effort in the long run.
+Moreover, for those who might need it, the original response from the payment provider, always converted to `JSON` format, is included in Ottu’s webhooks. This means that while Ottu takes on the heavy lifting of interpreting and standardizing payment provider responses, you still have access to the raw data if required. The beauty of this approach is its extensibility. As you expand and decide to incorporate more connectors into your system, there’s no need for additional integration work on your end. Ottu ensures that everything will work seamlessly out of the box, saving you time and effort in the long run.
 
 ## **Types of Webhooks**
 
@@ -22,7 +22,7 @@ Ottu supports two primary types of webhooks:
     This webhook is triggered when a transaction is processed. It’s a real-time notification mechanism that informs the merchant immediately after a payment event.
 2.  #### [Operations Webhook](./operation-events.md)
 
-    This webhook is asynchronous and is triggered for subsequent payment gateway operations on a transaction, such as refunds, captures, or voids.
+    This webhook is asynchronous and is triggered for subsequent payment provider operations on a transaction, such as refunds, captures, or voids.
 
 ## **Webhook Structure**
 
@@ -93,7 +93,7 @@ All the fields mentioned below come with default values to ensure a smooth integ
 
 <FAQ>
   <FAQItem question="What are webhooks, and why would I use them?">
-    Webhooks are automated messages sent from Ottu to a specified endpoint when a particular event occurs. They’re useful for real-time notifications, allowing you to automate reactions to events like payment completions or gateway operations without constantly polling our API.
+    Webhooks are automated messages sent from Ottu to a specified endpoint when a particular event occurs. They’re useful for real-time notifications, allowing you to automate reactions to events like payment completions or payment provider operations without constantly polling our API.
   </FAQItem>
   <FAQItem question="I’ve set up my webhook, but I’m not receiving any notifications. What could be the issue?">
     **There could be several reasons:**
