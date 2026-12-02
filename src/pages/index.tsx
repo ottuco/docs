@@ -14,7 +14,7 @@ const gateways = (gatewaysData as Gateway[]).filter(
 );
 
 const STATS = [
-  { value: "45+", label: "Connectors" },
+  { value: "50+", label: "Connectors" },
   { value: "15+", label: "Countries" },
   { value: "1", label: "Unified API" },
   { value: "L1", label: "PCI DSS Certified" },
@@ -125,7 +125,7 @@ function Hero() {
           <span className={styles.heroAccent}>Switch freely.</span>
         </Heading>
         <p className={styles.heroSub}>
-          Ottu connects your business to 45+ payment providers through one
+          Ottu connects your business to 50+ payment providers through one
           unified API. Configure routing, add providers, and change acquirers —
           without rebuilding your integration.
         </p>
@@ -316,7 +316,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title="Payment Processing Documentation"
-      description="Own your payment stack with Ottu. One API, 45+ connectors, smart routing, zero lock-in. PCI DSS Level 1 certified."
+      description="Own your payment stack with Ottu. One API, 50+ connectors, smart routing, zero lock-in. PCI DSS Level 1 certified."
     >
       <main>
         <Hero />

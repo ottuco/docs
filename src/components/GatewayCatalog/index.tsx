@@ -1071,7 +1071,7 @@ export default function GatewayCatalog(): React.JSX.Element {
       </div>
 
       <div className={styles.resultCount}>
-        {filtered.length} connector{filtered.length !== 1 ? "s" : ""}
+        {filtered.length} payment provider{filtered.length !== 1 ? "s" : ""}
       </div>
 
       {filtered.length > 0 ? (
@@ -1082,7 +1082,7 @@ export default function GatewayCatalog(): React.JSX.Element {
         </div>
       ) : (
         <div className={styles.empty}>
-          No connectors match your filters. Try adjusting your search or
+          No payment providers match your filters. Try adjusting your search or
           filters.
         </div>
       )}

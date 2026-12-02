@@ -1,7 +1,7 @@
 ---
 title: Connector Params
 sidebar_label: Connector Params
-description: The payment provider fields Ottu normalizes across 45+ connectors - one set of names in connector.params, whatever payment provider processed the payment.
+description: The payment provider fields Ottu normalizes across 50+ connectors - one set of names in connector.params, whatever payment provider processed the payment.
 displayed_sidebar: developerSidebar
 hide_table_of_contents: true
 ---
@@ -12,7 +12,7 @@ import Beside, { Visual } from "@site/src/components/Beside";
 
 # Connector Params
 
-Every payment provider answers in its own format: other field names, other nesting. Ottu sits in front of [45+ connectors](/business/payments/gateways/) and turns each answer into one set of fields, the **connector params**. `auth_code` is the authorization code whether KNET, MPGS or Cybersource processed the payment, so your code never parses a payment provider's own format.
+Every payment provider answers in its own format: other field names, other nesting. Ottu sits in front of [50+ connectors](/business/payments/gateways/) and turns each answer into one set of fields, the **connector params**. `auth_code` is the authorization code whether KNET, MPGS or Cybersource processed the payment, so your code never parses a payment provider's own format.
 
 ## Where they are {#where}
 

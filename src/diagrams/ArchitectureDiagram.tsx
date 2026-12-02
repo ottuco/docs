@@ -12,7 +12,7 @@ import Diagram from "@site/src/components/Diagram";
  */
 const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 460" role="img" aria-labelledby="arch-title-architecture arch-desc-architecture" preserveAspectRatio="xMidYMid meet" class="ottu-dgm--architecture">
   <title id="arch-title-architecture">Ottu Platform Architecture</title>
-  <desc id="arch-desc-architecture">The merchant backend calls Ottu's REST API. The customer enters card details in the Checkout SDK embedded in the merchant frontend. Ottu's orchestration engine routes to 45+ connectors. Webhooks deliver HMAC-signed outcome events back to the merchant backend.</desc>
+  <desc id="arch-desc-architecture">The merchant backend calls Ottu's REST API. The customer enters card details in the Checkout SDK embedded in the merchant frontend. Ottu's orchestration engine routes to 50+ connectors. Webhooks deliver HMAC-signed outcome events back to the merchant backend.</desc>
 
   <defs>
     <marker id="arrow-architecture" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -94,7 +94,7 @@ const SVG = String.raw`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100
   <text class="sub" x="990" y="211" text-anchor="middle">Cybersource</text>
   <text class="sub" x="990" y="229" text-anchor="middle">Tabby · Tamara</text>
   <text class="sub" x="990" y="247" text-anchor="middle">STC Bank · Benefit</text>
-  <text class="sub" x="990" y="287" text-anchor="middle" font-style="italic">+ 40 more connectors</text>
+  <text class="sub" x="990" y="287" text-anchor="middle" font-style="italic">+ 45 more connectors</text>
 
   <!-- Arrows -->
   <path class="arrow" d="M 210 60 C 280 60 310 120 340 140" marker-end="url(#arrow-architecture)" />
