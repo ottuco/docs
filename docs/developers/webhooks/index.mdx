@@ -569,6 +569,17 @@ Missed one, or not sure? [Catch up](#never-received) on the payment as it is now
 
 </Beside>
 
+export const brief = (e) => ({
+  id: e.id,
+  event: e.event,
+  created: e.created,
+  data: Object.fromEntries(
+    ["session_id", "order_no", "amount", "currency", "status", "operation", "result", "totals", "subscription_id"]
+      .filter((k) => e.data && k in e.data)
+      .map((k) => [k, e.data[k]]),
+  ),
+});
+
 export const paid = {
   id: "evt_01JABCDEFGHJKMNPQRSTVWXYZ0",
   event: "payment.paid",
@@ -922,24 +933,24 @@ Every webhook is one event: an envelope that says what happened, and the object 
 
 <EventObject />
 
-<EventList example={<JsonCard title="payment.paid" json={paidFull} />}>
+<EventList example={<JsonCard title="payment.paid" json={brief(paidFull)} full={paidFull} fullSummary="Show the full event" />}>
 
 ### Events {#catalogue}
 
 **Handle every event the same way:** the [Step-by-Step](#step-by-step) receiver, then act on `data.status`.
 
 <EventGroup title="Payment events">
-<EventRow id="payment-paid" name="payment.paid" example={<JsonCard title="payment.paid" json={paidFull} />} when="A purchase or a capture succeeded." action="Fulfil">
+<EventRow id="payment-paid" name="payment.paid" example={<JsonCard title="payment.paid" json={brief(paidFull)} full={paidFull} fullSummary="Show the full event" />} when="A purchase or a capture succeeded." action="Fulfil">
 
 Run the four checks in [Confirm a payment](#confirm-a-payment).
 
 </EventRow>
-<EventRow id="payment-authorized" name="payment.authorized" example={<JsonCard title="payment.authorized" json={authorizedFull} />} when="The money is held, not taken." action="Capture later" />
-<EventRow id="payment-attempted" name="payment.attempted" example={<JsonCard title="payment.attempted" json={attemptedFull} />} when="A try failed; the payer can try again." action="Nothing yet" />
-<EventRow id="payment-failed" name="payment.failed" example={<JsonCard title="payment.failed" json={failedFull} />} when="The payment allows no other try." action="Release stock" />
-<EventRow id="payment-expired" name="payment.expired" example={<JsonCard title="payment.expired" json={expiredFull} />} when="The payment expired." action="Release stock" />
-<EventRow id="payment-refunded" name="payment.refunded" example={<JsonCard title="payment.refunded" json={refundedFull} />} when="A refund succeeded, full or partial." action="Record refund" />
-<EventRow id="payment-refund-pending" name="payment.refund_pending" example={<JsonCard title="payment.refund_pending" json={refundPendingFull} />} when="The provider has not confirmed the refund yet." action="Wait" />
+<EventRow id="payment-authorized" name="payment.authorized" example={<JsonCard title="payment.authorized" json={brief(authorizedFull)} full={authorizedFull} fullSummary="Show the full event" />} when="The money is held, not taken." action="Capture later" />
+<EventRow id="payment-attempted" name="payment.attempted" example={<JsonCard title="payment.attempted" json={brief(attemptedFull)} full={attemptedFull} fullSummary="Show the full event" />} when="A try failed; the payer can try again." action="Nothing yet" />
+<EventRow id="payment-failed" name="payment.failed" example={<JsonCard title="payment.failed" json={brief(failedFull)} full={failedFull} fullSummary="Show the full event" />} when="The payment allows no other try." action="Release stock" />
+<EventRow id="payment-expired" name="payment.expired" example={<JsonCard title="payment.expired" json={brief(expiredFull)} full={expiredFull} fullSummary="Show the full event" />} when="The payment expired." action="Release stock" />
+<EventRow id="payment-refunded" name="payment.refunded" example={<JsonCard title="payment.refunded" json={brief(refundedFull)} full={refundedFull} fullSummary="Show the full event" />} when="A refund succeeded, full or partial." action="Record refund" />
+<EventRow id="payment-refund-pending" name="payment.refund_pending" example={<JsonCard title="payment.refund_pending" json={brief(refundPendingFull)} full={refundPendingFull} fullSummary="Show the full event" />} when="The provider has not confirmed the refund yet." action="Wait" />
 </EventGroup>
 
 The other payment events have the same form: [`payment.created`](/developers/webhooks/reference#payment-created), [`payment.pending`](/developers/webhooks/reference#payment-pending), [`payment.cod`](/developers/webhooks/reference#payment-cod), [`payment.canceled`](/developers/webhooks/reference#payment-canceled), [`payment.invalidated`](/developers/webhooks/reference#payment-invalidated), [`payment.refund_rejected`](/developers/webhooks/reference#payment-refund-rejected), [`payment.voided`](/developers/webhooks/reference#payment-voided), [`payment.deleted`](/developers/webhooks/reference#payment-deleted).

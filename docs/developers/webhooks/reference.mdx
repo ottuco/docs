@@ -30,6 +30,17 @@ import ex_refund_rejected from "@site/src/components/EventObject/examples/paymen
 import ex_voided from "@site/src/components/EventObject/examples/payment.voided.json";
 import ex_deleted from "@site/src/components/EventObject/examples/payment.deleted.json";
 
+export const brief = (e) => ({
+  id: e.id,
+  event: e.event,
+  created: e.created,
+  data: Object.fromEntries(
+    ["session_id", "order_no", "amount", "currency", "status", "operation", "result", "totals", "subscription_id"]
+      .filter((k) => e.data && k in e.data)
+      .map((k) => [k, e.data[k]]),
+  ),
+});
+
 export const subEvent = (event, status) => ({ ...renewal, event, data: { ...renewal.data, status } });
 
 export const renewal = {
@@ -285,7 +296,7 @@ Who owns an event:
 
 
 
-<EventList example={<JsonCard title="payment.paid" json={paidFull} />}>
+<EventList example={<JsonCard title="payment.paid" json={brief(paidFull)} full={paidFull} fullSummary="Show the full event" />}>
 
 ## Payment events {#catalogue}
 
@@ -296,7 +307,7 @@ A payment event is named after the **status** the transaction reached: `payment.
 Open a row for what to do and the `status`, `operation` and `result` the event carries.
 
 <EventGroup title="Payment">
-<EventRow id="payment-created" name="payment.created" example={<JsonCard title="payment.created" json={ex_created} />} when="A payment is created, through the Checkout API, the dashboard, a bulk upload or a plugin." action="Nothing yet">
+<EventRow id="payment-created" name="payment.created" example={<JsonCard title="payment.created" json={brief(ex_created)} full={ex_created} fullSummary="Show the full event" />} when="A payment is created, through the Checkout API, the dashboard, a bulk upload or a plugin." action="Nothing yet">
 
 Record that the payment exists. There is nothing to fulfil.
 
@@ -305,28 +316,28 @@ Record that the payment exists. There is nothing to fulfil.
 The event shows the payment as it was created: `totals` are zero and `remaining` equals `amount`. Ottu delivers it a few seconds after creation, so it can arrive after a fast `payment.paid`.
 
 </EventRow>
-<EventRow id="payment-pending" name="payment.pending" example={<JsonCard title="payment.pending" json={ex_pending} />} when="The payment first becomes pending: the payer opened it. Sent once, however many times the payer opens the page." action="Nothing yet">
+<EventRow id="payment-pending" name="payment.pending" example={<JsonCard title="payment.pending" json={brief(ex_pending)} full={ex_pending} fullSummary="Show the full event" />} when="The payment first becomes pending: the payer opened it. Sent once, however many times the payer opens the page." action="Nothing yet">
 
 Nothing is required. Use it for analytics if you like.
 
 `status` `pending` · `operation` `purchase` or `authorize` · `result` `pending`
 
 </EventRow>
-<EventRow id="payment-attempted" name="payment.attempted" example={<JsonCard title="payment.attempted" json={ex_attempted} />} when="A payer's try failed, errored or was canceled, and the payment can still be paid. Sent for every failed try." action="Nothing yet">
+<EventRow id="payment-attempted" name="payment.attempted" example={<JsonCard title="payment.attempted" json={brief(ex_attempted)} full={ex_attempted} fullSummary="Show the full event" />} when="A payer's try failed, errored or was canceled, and the payment can still be paid. Sent for every failed try." action="Nothing yet">
 
 Do not cancel the order: the payer can still pay.
 
 `status` `attempted` · `operation` `purchase` or `authorize` · `result` `failed`, `canceled` or `error`
 
 </EventRow>
-<EventRow id="payment-authorized" name="payment.authorized" example={<JsonCard title="payment.authorized" json={ex_authorized} />} when="An authorize succeeded, or the merchant acknowledged it manually." action="Capture later">
+<EventRow id="payment-authorized" name="payment.authorized" example={<JsonCard title="payment.authorized" json={brief(ex_authorized)} full={ex_authorized} fullSummary="Show the full event" />} when="An authorize succeeded, or the merchant acknowledged it manually." action="Capture later">
 
 The money is held, not taken. Reserve stock, and [capture](/developers/operations#capture) later.
 
 `status` `authorized` · `operation` `authorize` · `result` `success`
 
 </EventRow>
-<EventRow id="payment-paid" name="payment.paid" example={<JsonCard title="payment.paid" json={paidFull} />} when="A purchase succeeded or was acknowledged manually, or a capture succeeded." action="Fulfil">
+<EventRow id="payment-paid" name="payment.paid" example={<JsonCard title="payment.paid" json={brief(paidFull)} full={paidFull} fullSummary="Show the full event" />} when="A purchase succeeded or was acknowledged manually, or a capture succeeded." action="Fulfil">
 
 For `operation` `purchase`, mark the order paid and fulfil it ([Confirm a payment](/developers/webhooks#confirm-a-payment)). For `operation` `capture`, record the captured amount from `totals.paid`.
 
@@ -335,14 +346,14 @@ For `operation` `purchase`, mark the order paid and fulfil it ([Confirm a paymen
 A capture is not a separate event: it is `payment.paid` with `data.operation` equal to `capture`.
 
 </EventRow>
-<EventRow id="payment-failed" name="payment.failed" example={<JsonCard title="payment.failed" json={ex_failed} />} when="A payer's try failed or errored, and the payment allows no other try." action="Release stock">
+<EventRow id="payment-failed" name="payment.failed" example={<JsonCard title="payment.failed" json={brief(ex_failed)} full={ex_failed} fullSummary="Show the full event" />} when="A payer's try failed or errored, and the payment allows no other try." action="Release stock">
 
 This is final. Release reserved stock and tell the customer.
 
 `status` `failed` · `operation` `purchase` or `authorize` · `result` `failed` or `error`
 
 </EventRow>
-<EventRow id="payment-cod" name="payment.cod" example={<JsonCard title="payment.cod" json={ex_cod} />} when="The merchant acknowledged cash on delivery through the cash payment acknowledgement." action="Mark cash on delivery">
+<EventRow id="payment-cod" name="payment.cod" example={<JsonCard title="payment.cod" json={brief(ex_cod)} full={ex_cod} fullSummary="Show the full event" />} when="The merchant acknowledged cash on delivery through the cash payment acknowledgement." action="Mark cash on delivery">
 
 Mark the order as cash on delivery.
 
@@ -351,7 +362,7 @@ Mark the order as cash on delivery.
 No payment provider is called, so `channel`, `form_of_payment`, `card` and `connector` are empty.
 
 </EventRow>
-<EventRow id="payment-canceled" name="payment.canceled" example={<JsonCard title="payment.canceled" json={ex_canceled} />} when="The cancel operation ran, or the payer canceled on the payment provider's page of a payment that allows one try." action="Release stock">
+<EventRow id="payment-canceled" name="payment.canceled" example={<JsonCard title="payment.canceled" json={brief(ex_canceled)} full={ex_canceled} fullSummary="Show the full event" />} when="The cancel operation ran, or the payer canceled on the payment provider's page of a payment that allows one try." action="Release stock">
 
 The payment will not complete. Close or release the order.
 
@@ -360,7 +371,7 @@ The payment will not complete. Close or release the order.
 When the payment allows more tries, a payer's cancel sends [`payment.attempted`](#payment-attempted) instead.
 
 </EventRow>
-<EventRow id="payment-expired" name="payment.expired" example={<JsonCard title="payment.expired" json={ex_expired} />} when="The payment expired: its expiry time passed, the expire operation ran, or the payment provider session timed out." action="Release stock">
+<EventRow id="payment-expired" name="payment.expired" example={<JsonCard title="payment.expired" json={brief(ex_expired)} full={ex_expired} fullSummary="Show the full event" />} when="The payment expired: its expiry time passed, the expire operation ran, or the payment provider session timed out." action="Release stock">
 
 The payment will not complete. Close or release the order.
 
@@ -369,14 +380,14 @@ The payment will not complete. Close or release the order.
 Expiry closes an open attempt as `failed`, never `canceled`. A payment that expires with no open attempt has empty connector keys.
 
 </EventRow>
-<EventRow id="payment-invalidated" name="payment.invalidated" example={<JsonCard title="payment.invalidated" json={ex_invalidated} />} when="Ottu can no longer start a payment for it: the connector or currency setup changed, or the payment provider's page failed to open." action="Release stock">
+<EventRow id="payment-invalidated" name="payment.invalidated" example={<JsonCard title="payment.invalidated" json={brief(ex_invalidated)} full={ex_invalidated} fullSummary="Show the full event" />} when="Ottu can no longer start a payment for it: the connector or currency setup changed, or the payment provider's page failed to open." action="Release stock">
 
 The payment will not complete. Close or release the order.
 
 `status` `invalidated` · `operation` `purchase` or `authorize` · `result` `error`
 
 </EventRow>
-<EventRow id="payment-refund-pending" name="payment.refund_pending" example={<JsonCard title="payment.refund_pending" json={ex_refund_pending} />} when="The payment provider accepted a refund but has not confirmed it yet (for example QPay)." action="Wait">
+<EventRow id="payment-refund-pending" name="payment.refund_pending" example={<JsonCard title="payment.refund_pending" json={brief(ex_refund_pending)} full={ex_refund_pending} fullSummary="Show the full event" />} when="The payment provider accepted a refund but has not confirmed it yet (for example QPay)." action="Wait">
 
 Show "refund in progress". Do not mark the order refunded yet.
 
@@ -385,7 +396,7 @@ Show "refund in progress". Do not mark the order refunded yet.
 When the payment provider decides, Ottu sends [`payment.refunded`](#payment-refunded) or [`payment.refund_rejected`](#payment-refund-rejected).
 
 </EventRow>
-<EventRow id="payment-refunded" name="payment.refunded" example={<JsonCard title="payment.refunded" json={ex_refunded} />} when="A refund succeeded, full or partial, wallet legs included." action="Record refund">
+<EventRow id="payment-refunded" name="payment.refunded" example={<JsonCard title="payment.refunded" json={brief(ex_refunded)} full={ex_refunded} fullSummary="Show the full event" />} when="A refund succeeded, full or partial, wallet legs included." action="Record refund">
 
 The money went back. Record `totals.refunded`.
 
@@ -394,21 +405,21 @@ The money went back. Record `totals.refunded`.
 Each partial refund is its own event, and `totals.refunded` is the running total. `connector.reference_number` is the refund's own reference.
 
 </EventRow>
-<EventRow id="payment-refund-rejected" name="payment.refund_rejected" example={<JsonCard title="payment.refund_rejected" json={ex_refund_rejected} />} when="The payment provider rejected a refund." action="Alert a person">
+<EventRow id="payment-refund-rejected" name="payment.refund_rejected" example={<JsonCard title="payment.refund_rejected" json={brief(ex_refund_rejected)} full={ex_refund_rejected} fullSummary="Show the full event" />} when="The payment provider rejected a refund." action="Alert a person">
 
 The money did not go back. Alert a person.
 
 `status` `refund_rejected` · `operation` `refund` · `result` `failed`
 
 </EventRow>
-<EventRow id="payment-voided" name="payment.voided" example={<JsonCard title="payment.voided" json={ex_voided} />} when="A void succeeded." action="Nothing to charge">
+<EventRow id="payment-voided" name="payment.voided" example={<JsonCard title="payment.voided" json={brief(ex_voided)} full={ex_voided} fullSummary="Show the full event" />} when="A void succeeded." action="Nothing to charge">
 
 The authorization was released. Nothing will be charged.
 
 `status` `voided` · `operation` `void` · `result` `success`
 
 </EventRow>
-<EventRow id="payment-deleted" name="payment.deleted" example={<JsonCard title="payment.deleted" json={ex_deleted} />} when="The delete operation archived the payment." action="Keep your records">
+<EventRow id="payment-deleted" name="payment.deleted" example={<JsonCard title="payment.deleted" json={brief(ex_deleted)} full={ex_deleted} fullSummary="Show the full event" />} when="The delete operation archived the payment." action="Keep your records">
 
 It is archived on Ottu's side. Keep your own records.
 
@@ -433,7 +444,7 @@ These three are about the operation, not the payment. `status` and `result` are 
 </Beside>
 
 
-<EventList example={<JsonCard title="subscription.renewed" json={renewal} />}>
+<EventList example={<JsonCard title="subscription.renewed" json={brief(renewal)} full={renewal} fullSummary="Show the full event" />}>
 
 ## Subscription events {#subscription-events}
 
@@ -446,57 +457,57 @@ Every subscription event has the same body as the [example below](#subscription-
 Open a row for the `data.status` it carries. What each event means for a subscription is on the [AutoPay page](/developers/payments/autopay#webhook-events).
 
 <EventGroup title="Subscription">
-<EventRow id="subscription-created" name="subscription.created" example={<JsonCard title="subscription.created" json={subEvent("subscription.created", "pending_setup")} />} when="The subscription was created." action="Nothing yet">
+<EventRow id="subscription-created" name="subscription.created" example={<JsonCard title="subscription.created" json={brief(subEvent("subscription.created", "pending_setup"))} full={subEvent("subscription.created", "pending_setup")} fullSummary="Show the full event" />} when="The subscription was created." action="Nothing yet">
 
 `data.status` `pending_setup`
 
 </EventRow>
-<EventRow id="subscription-activated" name="subscription.activated" example={<JsonCard title="subscription.activated" json={subEvent("subscription.activated", "active")} />} when="The subscription became active." action="Grant access">
+<EventRow id="subscription-activated" name="subscription.activated" example={<JsonCard title="subscription.activated" json={brief(subEvent("subscription.activated", "active"))} full={subEvent("subscription.activated", "active")} fullSummary="Show the full event" />} when="The subscription became active." action="Grant access">
 
 `data.status` `active`, or `trialing` after a `0.000` first charge
 
 </EventRow>
-<EventRow id="subscription-setup-failed" name="subscription.setup_failed" example={<JsonCard title="subscription.setup_failed" json={subEvent("subscription.setup_failed", "setup_failed")} />} when="Setting the subscription up failed." action="End access">
+<EventRow id="subscription-setup-failed" name="subscription.setup_failed" example={<JsonCard title="subscription.setup_failed" json={brief(subEvent("subscription.setup_failed", "setup_failed"))} full={subEvent("subscription.setup_failed", "setup_failed")} fullSummary="Show the full event" />} when="Setting the subscription up failed." action="End access">
 
 `data.status` `setup_failed`
 
 </EventRow>
-<EventRow id="subscription-renewed" name="subscription.renewed" example={<JsonCard title="subscription.renewed" json={subEvent("subscription.renewed", "active")} />} when="A billing cycle was renewed." action="Grant access">
+<EventRow id="subscription-renewed" name="subscription.renewed" example={<JsonCard title="subscription.renewed" json={brief(subEvent("subscription.renewed", "active"))} full={subEvent("subscription.renewed", "active")} fullSummary="Show the full event" />} when="A billing cycle was renewed." action="Grant access">
 
 `data.status` `active`
 
 </EventRow>
-<EventRow id="subscription-payment-failed" name="subscription.payment_failed" example={<JsonCard title="subscription.payment_failed" json={subEvent("subscription.payment_failed", "active")} />} when="A billing cycle payment failed." action="Your policy">
+<EventRow id="subscription-payment-failed" name="subscription.payment_failed" example={<JsonCard title="subscription.payment_failed" json={brief(subEvent("subscription.payment_failed", "active"))} full={subEvent("subscription.payment_failed", "active")} fullSummary="Show the full event" />} when="A billing cycle payment failed." action="Your policy">
 
 `data.status` `active` while Ottu retries, `past_due` after the last retry
 
 </EventRow>
-<EventRow id="subscription-past-due" name="subscription.past_due" example={<JsonCard title="subscription.past_due" json={subEvent("subscription.past_due", "past_due")} />} when="The last retry failed: the subscription is past due." action="Your policy">
+<EventRow id="subscription-past-due" name="subscription.past_due" example={<JsonCard title="subscription.past_due" json={brief(subEvent("subscription.past_due", "past_due"))} full={subEvent("subscription.past_due", "past_due")} fullSummary="Show the full event" />} when="The last retry failed: the subscription is past due." action="Your policy">
 
 `data.status` `past_due`
 
 </EventRow>
-<EventRow id="subscription-card-updated" name="subscription.card_updated" example={<JsonCard title="subscription.card_updated" json={subEvent("subscription.card_updated", "active")} />} when="The card on the subscription was updated." action="Nothing yet">
+<EventRow id="subscription-card-updated" name="subscription.card_updated" example={<JsonCard title="subscription.card_updated" json={brief(subEvent("subscription.card_updated", "active"))} full={subEvent("subscription.card_updated", "active")} fullSummary="Show the full event" />} when="The card on the subscription was updated." action="Nothing yet">
 
 `data.status` unchanged
 
 </EventRow>
-<EventRow id="subscription-cancel-scheduled" name="subscription.cancel_scheduled" example={<JsonCard title="subscription.cancel_scheduled" json={subEvent("subscription.cancel_scheduled", "active")} />} when="Cancellation was scheduled." action="Nothing yet">
+<EventRow id="subscription-cancel-scheduled" name="subscription.cancel_scheduled" example={<JsonCard title="subscription.cancel_scheduled" json={brief(subEvent("subscription.cancel_scheduled", "active"))} full={subEvent("subscription.cancel_scheduled", "active")} fullSummary="Show the full event" />} when="Cancellation was scheduled." action="Nothing yet">
 
 `data.status` unchanged
 
 </EventRow>
-<EventRow id="subscription-cancel-reverted" name="subscription.cancel_reverted" example={<JsonCard title="subscription.cancel_reverted" json={subEvent("subscription.cancel_reverted", "active")} />} when="A scheduled cancellation was withdrawn." action="Nothing yet">
+<EventRow id="subscription-cancel-reverted" name="subscription.cancel_reverted" example={<JsonCard title="subscription.cancel_reverted" json={brief(subEvent("subscription.cancel_reverted", "active"))} full={subEvent("subscription.cancel_reverted", "active")} fullSummary="Show the full event" />} when="A scheduled cancellation was withdrawn." action="Nothing yet">
 
 `data.status` unchanged
 
 </EventRow>
-<EventRow id="subscription-canceled" name="subscription.canceled" example={<JsonCard title="subscription.canceled" json={subEvent("subscription.canceled", "canceled")} />} when="The subscription was canceled." action="End access">
+<EventRow id="subscription-canceled" name="subscription.canceled" example={<JsonCard title="subscription.canceled" json={brief(subEvent("subscription.canceled", "canceled"))} full={subEvent("subscription.canceled", "canceled")} fullSummary="Show the full event" />} when="The subscription was canceled." action="End access">
 
 `data.status` `canceled`
 
 </EventRow>
-<EventRow id="subscription-expired" name="subscription.expired" example={<JsonCard title="subscription.expired" json={subEvent("subscription.expired", "expired")} />} when="The subscription expired." action="End access">
+<EventRow id="subscription-expired" name="subscription.expired" example={<JsonCard title="subscription.expired" json={brief(subEvent("subscription.expired", "expired"))} full={subEvent("subscription.expired", "expired")} fullSummary="Show the full event" />} when="The subscription expired." action="End access">
 
 `data.status` `expired`
 

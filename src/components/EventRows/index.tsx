@@ -19,10 +19,7 @@
 // right column at the page's split (--beside-columns); without one the list
 // takes the full width.
 //
-// `action`: a short tag. Green means do it (Fulfil, Grant access), orange
-// means decide or hold (Your policy, Capture later), red means stop or
-// release (End access, Release stock), grey means wait (Nothing yet). Any
-// other text gets a neutral tag.
+// `action`: a short tag, one calm style for all (what to do, not a status).
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Icon from "@mdi/react";
 import { mdiChevronRight } from "@mdi/js";
@@ -31,28 +28,9 @@ import { useHashNavigation } from "@site/src/components/ApiReference/useHash";
 import SplitColumns from "@site/src/components/SplitColumns";
 import styles from "./styles.module.css";
 
-// Green: do it. Orange: decide, or hold. Red: stop or release. Grey: wait.
-const TONES: Record<string, string> = {
-  "grant access": styles.good,
-  fulfil: styles.good,
-  "record refund": styles.good,
-  "end access": styles.bad,
-  "release stock": styles.bad,
-  "alert a person": styles.bad,
-  "your policy": styles.warn,
-  "hold stock": styles.warn,
-  "capture later": styles.warn,
-  "nothing yet": styles.nothing,
-  wait: styles.nothing,
-  "nothing to charge": styles.nothing,
-  "keep your records": styles.nothing,
-  "mark cash on delivery": styles.good,
-};
-
-/** A small tag for what to do with an event. */
+/** A small tag for what to do with an event: one calm style for every tag. */
 export function ActionTag({ children }: { children: string }): React.JSX.Element {
-  const tone = TONES[children.trim().toLowerCase()] ?? styles.neutral;
-  return <span className={`${styles.tag} ${tone}`}>{children}</span>;
+  return <span className={styles.tag}>{children}</span>;
 }
 
 /** True when there is something to show: blank lines from MDX do not count. */
@@ -135,7 +113,7 @@ export function EventRow({
           // No details, but an example: a click shows it in the right column.
           <button
             type="button"
-            className={styles.toggle}
+            className={`${styles.toggle} ${styles.pick}`}
             aria-pressed={open}
             onClick={() => {
               setOpen(true);
