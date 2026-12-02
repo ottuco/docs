@@ -117,19 +117,19 @@ Looking for the old docs? [Click here](/developers/webhooks/legacy). Still on th
 Everything lives on one page of the Administration panel: **Webhook Config**. Do it on your sandbox account first, then on your live account.
 
 <StepShow>
-  <Step image="/img/developers/webhooks/admin-setup/1-open-webhook-config.png" spot="37.0,26.6,45.0,11.4" alt="Webhook Config in the Administration panel, under Webhook">
+  <Step image="/img/developers/webhooks/admin-setup/1-open-webhook-config.png" spot="37.0,32.5,45.0,8.6" alt="Webhook Config in the Administration panel, under Webhook">
     Open **Webhook Config.** Three-dot menu, Administration panel, Webhook, Webhook Config.
   </Step>
-  <Step image="/img/developers/webhooks/admin-setup/2-hmac-key.png" spot="2.5,34.8,87.5,30.7" alt="The HMAC Key field at the top of the General tab">
+  <Step image="/img/developers/webhooks/admin-setup/2-hmac-key.png" spot="2.5,38.6,87.5,23.0" alt="The HMAC Key field at the top of the General tab">
     Copy the **HMAC Key** into your secret store. Your receiver needs it to [verify every signature](/developers/webhooks/verify-signatures#verify-v2).
   </Step>
-  <Step image="/img/developers/webhooks/admin-setup/3-version.png" spot="2.5,44.5,72.2,24.3" alt="The Version field set to 3">
+  <Step image="/img/developers/webhooks/admin-setup/3-version.png" spot="2.5,45.9,72.2,18.3" alt="The Version field set to 3">
     Set **Version** to 3. On a live account that already receives webhooks, read [Migrate to v3](/developers/webhooks/migrate-to-v3) first.
   </Step>
-  <Step image="/img/developers/webhooks/admin-setup/4-operations-url.png" spot="2.5,9.8,87.5,61.8" alt="Enable webhook notifications ticked, and the Operations webhook_url field">
+  <Step image="/img/developers/webhooks/admin-setup/4-operations-url.png" spot="2.5,19.8,87.5,46.4" alt="Enable webhook notifications ticked, and the Operations webhook_url field">
     Turn **Enable webhook notifications** on and put your URL in **Operations webhook_url**.
   </Step>
-  <Step image="/img/developers/webhooks/admin-setup/5-notify-on-error.png" spot="2.5,41.6,87.5,43.5" alt="Notify on error ticked, and the Email list field">
+  <Step image="/img/developers/webhooks/admin-setup/5-notify-on-error.png" spot="2.5,43.7,87.5,32.7" alt="Notify on error ticked, and the Email list field">
     Add an address to **Email list**, then press **Save**. Nothing changes for your receiver until you save.
   </Step>
 </StepShow>

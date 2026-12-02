@@ -30,7 +30,7 @@ import React, { useEffect, useState } from "react";
 import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import { useHashNavigation } from "@site/src/components/ApiReference/useHash";
 import SplitColumns from "@site/src/components/SplitColumns";
-import panelStyles from "@site/src/components/ApiPanel/styles.module.css";
+import ApiPanel from "@site/src/components/ApiPanel";
 import styles from "./styles.module.css";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -145,6 +145,19 @@ const matches = (keys: string[][], path: string[]) =>
     (key) => key.length > 0 && key.length <= path.length && key.every((seg, i) => seg === "*" || seg === path[i]),
   );
 
+/** Per printed line of `JSON.stringify(value, null, 2)`: does a key in `keys` cover it? */
+export function markedLines(value: unknown, keys: string[]): boolean[] {
+  const lines: Line[] = [];
+  printLines(value as Json, [], 0, undefined, true, lines);
+  const parsed = keys.map(parseKey);
+  return lines.map((line) => matches(parsed, line.path));
+}
+
+/**
+ * The JSON in the docs' one code panel (ApiPanel, as the API reference
+ * shows its examples), with the lines of `keys` marked and optional plain
+ * lines (a request line, headers) above it.
+ */
 export function EventPanel({
   label,
   event,
@@ -157,47 +170,19 @@ export function EventPanel({
   /** Plain lines printed above the JSON (a request line, headers). */
   preamble?: string[];
 }) {
-  const text = JSON.stringify(event, null, 2) ?? "";
-  const lines: Line[] = [];
-  printLines(event as Json, [], 0, undefined, true, lines);
-  const parsed = keys.map(parseKey);
+  const json = JSON.stringify(event, null, 2) ?? "";
+  const head = preamble && preamble.length > 0 ? [...preamble, ""] : [];
+  const text = [...head, json].join("\n");
+  const marks = [...head.map(() => false), ...markedLines(event, keys)];
+  // No inner scrollbar: the example shows in full, like the event object's.
   return (
-    <div className={`${panelStyles.apiPanel} ${styles.panel}`}>
-      <div className={panelStyles.apiPanelHeader}>
-        <span>{label}</span>
-        <button
-          type="button"
-          className={panelStyles.apiPanelCopy}
-          onClick={() => navigator.clipboard?.writeText(text)}
-        >
-          Copy
-        </button>
-      </div>
-      <div className={`${panelStyles.apiPanelBody} ${styles.body}`}>
-        <pre className={styles.code}>
-          {preamble?.map((line, i) => (
-            <span key={`pre-${i}`}>
-              {line}
-              {"\n"}
-            </span>
-          ))}
-          {preamble && preamble.length > 0 && "\n"}
-          {lines.map((line, i) => (
-            <span key={i} className={matches(parsed, line.path) ? styles.hit : undefined}>
-              {"  ".repeat(line.depth)}
-              {line.key !== undefined && (
-                <>
-                  <span className={styles.key}>{JSON.stringify(line.key)}</span>
-                  {": "}
-                </>
-              )}
-              {line.body}
-              {"\n"}
-            </span>
-          ))}
-        </pre>
-      </div>
-    </div>
+    <ApiPanel
+      label={label}
+      data={text}
+      marked={keys.length > 0 ? marks : undefined}
+      maxHeight="none"
+      className={styles.panel}
+    />
   );
 }
 
