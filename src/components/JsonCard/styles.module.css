@@ -59,3 +59,13 @@
     transition: none;
   }
 }
+
+/* The panel starts level with the section heading beside it. */
+.card > :first-child {
+  margin-top: 0;
+}
+
+/* Two cards stacked in one column keep the same gap. */
+.card + .card {
+  margin-top: 16px;
+}

@@ -12,6 +12,17 @@ import JsonCard from "@site/src/components/JsonCard";
 import paidFull from "@site/src/components/EventObject/examples/payment.paid.json";
 import refundPending from "@site/src/components/EventObject/examples/payment.refund_pending.json";
 
+export const brief = (e) => ({
+  id: e.id,
+  event: e.event,
+  created: e.created,
+  data: Object.fromEntries(
+    ["session_id", "order_no", "amount", "currency", "status", "operation", "result"]
+      .filter((k) => e.data && k in e.data)
+      .map((k) => [k, e.data[k]]),
+  ),
+});
+
 export const formatTwoBody = {
   session_id: "9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4",
   order_no: "INV-10234",
@@ -26,11 +37,11 @@ export const formatTwoBody = {
 
 # Migrate to Webhooks v3
 
-<Beside>
-
 This page is for an integration built on the old webhooks (format 2). It tells you what to change in your receiver, how to switch without risk, and where every field you read today is in v3.
 
 Ottu never switches an account on its own. You keep receiving the old webhooks until **Version** is set to 3 in [Webhook Config](/developers/webhooks#admin-setup).
+
+<Beside>
 
 ## Renamed values {#renamed-values}
 
@@ -49,7 +60,7 @@ Three more points to get right: a capture is `payment.paid` with `data.operation
 
 <JsonCard title="Format 2 · state refund_queued" json={formatTwoBody} keys={["state"]} />
 
-<JsonCard title="v3 · payment.refund_pending" json={refundPending} keys={["event", "data.status"]} />
+<JsonCard title="v3 · payment.refund_pending" json={brief(refundPending)} full={refundPending} fullSummary="Show the full event" keys={["event", "data.status"]} />
 
 </Visual>
 
