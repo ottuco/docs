@@ -16,8 +16,8 @@ M-Wallet (merchant wallet) is a stored balance you can grant to a customer in an
 ## Why use M-Wallet {#why-use-wallet}
 
 - **Refund without returning funds to the original card.** Useful when cards expire, or when you want to issue store credit instead of cash back.
-- **Issue goodwill credit or promotional balances** without payment-gateway fees.
-- **Reduce PG fees on future orders.** Customers spend wallet credit first; card only covers the remainder.
+- **Issue goodwill credit or promotional balances** without payment provider fees.
+- **Reduce payment provider fees on future orders.** Customers spend wallet credit first; card only covers the remainder.
 
 ## How it works
 
@@ -28,12 +28,12 @@ M-Wallet (merchant wallet) is a stored balance you can grant to a customer in an
 
 ## Refund to M-Wallet {#refund-to-wallet}
 
-Refunding to wallet credits the customer's wallet balance instead of returning funds through the payment gateway. The customer can spend the credit on their next order.
+Refunding to wallet credits the customer's wallet balance instead of returning funds through the payment provider. The customer can spend the credit on their next order.
 
 **When to use this:**
 
-- The customer's card has expired and a gateway refund would fail.
-- You want to issue store credit, loyalty, or goodwill credit without payment-gateway fees.
+- The customer's card has expired and a refund through the payment provider would fail.
+- You want to issue store credit, loyalty, or goodwill credit without payment provider fees.
 - You are processing a goodwill compensation that wasn't tied to a specific payment.
 
 <StepGuide steps={[
@@ -78,7 +78,7 @@ This section explains what your customer sees when they have a wallet balance an
 <StepGuide steps={businessWalletScenariosSteps} />
 
 :::note Reservation auto-release
-If a customer abandons, cancels, or fails a payment, the reserved wallet amount is restored to their balance about **four hours** later. The wait is intentional — it gives slow gateway confirmations time to land. There is no human in the loop.
+If a customer abandons, cancels, or fails a payment, the reserved wallet amount is restored to their balance about **four hours** later. The wait is intentional — it gives slow payment provider confirmations time to land. There is no human in the loop.
 :::
 
 **Rules customers cannot change:**
@@ -91,8 +91,8 @@ If a customer abandons, cancels, or fails a payment, the reserved wallet amount 
 The wallet only appears when its currency matches the order currency.
 :::
 
-:::note Offering multiple payment gateways on one checkout
-If a checkout offers several payment gateways, make sure at most **one wallet per wallet provider** can be used for the order currency. If two gateways each carry a wallet from the same provider for that currency, the checkout cannot be created. See [Only one wallet per provider per checkout](/developers/payments/wallet/#2-create-a-checkout-session-with-the-wallet-capable-pgs) in the developer docs.
+:::note Offering multiple connectors on one checkout
+If a checkout offers several connectors, make sure at most **one wallet per wallet provider** can be used for the order currency. If two connectors each carry a wallet from the same provider for that currency, the checkout cannot be created. See [Only one wallet per provider per checkout](/developers/payments/wallet/#2-create-a-checkout-session-with-the-wallet-capable-pgs) in the developer docs.
 :::
 
 **What you can do:**
@@ -103,28 +103,28 @@ If a checkout offers several payment gateways, make sure at most **one wallet pe
 
 ## How fees are charged
 
-When an order carries a processing fee, the wallet and the payment gateway (PG) do not share that fee. Ottu applies one simple rule:
+When an order carries a processing fee, the wallet and the connector do not share that fee. Ottu applies one simple rule:
 
-> **The wallet leg is fee-free. The processing fee always lands on the PG remainder — the part of the order paid through the gateway.**
+> **The wallet leg is fee-free. The processing fee always lands on the connector remainder — the part of the order paid through the connector.**
 
-The wallet only ever covers **principal** (the order amount itself). It never carries a fee. So whether a fee is charged at all depends on whether any part of the order still has to go through the PG.
+The wallet only ever covers **principal** (the order amount itself). It never carries a fee. So whether a fee is charged at all depends on whether any part of the order still has to go through the connector.
 
 This produces three cases at checkout. The examples below all use the same order: **amount 50.000, fee 10.000, total 60.000**.
 
-| Case | Wallet balance | Wallet covers | PG covers | Fee charged | Customer pays |
+| Case | Wallet balance | Wallet covers | Connector covers | Fee charged | Customer pays |
 |---|---|---|---|---|---|
 | **No wallet** | 0 (or no wallet) | nothing | 50.000 principal + 10.000 fee | **10.000** | 60.000 |
 | **Partial wallet** | below the order amount — e.g. 30.000 | 30.000 principal | 20.000 principal + 10.000 fee | **10.000** | 30.000 |
-| **Full wallet** | at or above the order amount — e.g. 50.000 or 100.000 | 50.000 principal (full) | nothing — no PG hop | **0.000** | 0.000 |
+| **Full wallet** | at or above the order amount — e.g. 50.000 or 100.000 | 50.000 principal (full) | nothing — no connector hop | **0.000** | 0.000 |
 
 :::tip Full wallet coverage means no fee
-When the customer's wallet balance is **equal to or greater than the order amount**, the wallet covers the entire principal and the payment never reaches a gateway. With no PG remainder, there is no fee to charge — the customer pays exactly the order amount, and the **Pay** button shows `0.000`.
+When the customer's wallet balance is **equal to or greater than the order amount**, the wallet covers the entire principal and the payment never reaches a connector. With no connector remainder, there is no fee to charge — the customer pays exactly the order amount, and the **Pay** button shows `0.000`.
 :::
 
-**Why the fee never moves to the wallet.** The processing fee exists to cover the cost of the gateway transaction. A fully wallet-covered payment is an internal balance transfer with no gateway transaction, so there is no cost to pass on. Partial-wallet payments still hit the gateway for the remainder, so the full fee rides along on that PG leg — it is not split in proportion to how much the wallet covered.
+**Why the fee never moves to the wallet.** The processing fee exists to cover the cost of the payment provider transaction. A fully wallet-covered payment is an internal balance transfer with no payment provider transaction, so there is no cost to pass on. Partial-wallet payments still go to the payment provider for the remainder, so the full fee rides along on that connector leg — it is not split in proportion to how much the wallet covered.
 
 :::note Effect on a partial-wallet payment
-In the partial-wallet case above, the customer pays 30.000 at checkout, but only 20.000 of that is principal — the other 10.000 is the fee. The wallet still contributed its full 30.000 toward principal. The fee did not reduce the wallet's contribution; it was added on top of the PG leg.
+In the partial-wallet case above, the customer pays 30.000 at checkout, but only 20.000 of that is principal — the other 10.000 is the fee. The wallet still contributed its full 30.000 toward principal. The fee did not reduce the wallet's contribution; it was added on top of the connector leg.
 :::
 
 ## M-Wallet Reporting {#wallet-reporting}
@@ -196,9 +196,9 @@ Lists individual wallet operations (a single credit, debit, or reservation cycle
 
 ## Reconciliation
 
-Wallet-enabled payments settle across two separate rails — the **wallet rail** (funds moved internally between wallet balances, no card scheme involved) and the **PG rail** (funds charged through a payment gateway and settled by the acquirer). A single customer order may use one rail or both, so your month-end reconciliation needs to account for both sources of funds.
+Wallet-enabled payments settle across two separate rails — the **wallet rail** (funds moved internally between wallet balances, no card scheme involved) and the **connector rail** (funds charged through a payment provider and settled by the acquirer). A single customer order may use one rail or both, so your month-end reconciliation needs to account for both sources of funds.
 
-This section explains how Ottu represents a wallet-touched payment in your transaction records, and gives a step-by-step procedure for matching it against your wallet ledger and PG settlement files.
+This section explains how Ottu represents a wallet-touched payment in your transaction records, and gives a step-by-step procedure for matching it against your wallet ledger and payment provider settlement files.
 
 ### How a wallet payment appears in your records
 
@@ -208,11 +208,11 @@ There are two flows you will see:
 
 | Flow | Wallet covers | What you see in records |
 |---|---|---|
-| **A — Full wallet (checkout)** | 100% of the order | Parent at the full amount + **one child** at the same amount. No PG attempt. |
-| **B — Partial wallet + PG (checkout)** | Less than 100% | Parent at the full amount, with **one PG attempt** for the remainder + **one child** for the wallet portion. |
+| **A — Full wallet (checkout)** | 100% of the order | Parent at the full amount + **one child** at the same amount. No connector attempt. |
+| **B — Partial wallet + connector (checkout)** | Less than 100% | Parent at the full amount, with **one connector attempt** for the remainder + **one child** for the wallet portion. |
 
 :::note Why the parent shows a "blank" wallet attempt
-After the wallet leg settles, the parent transaction records a zero-amount attempt with the form of payment set to `wallet`. This is bookkeeping — it tells you the parent was finalized through the wallet rail. In partial-wallet flows (B), this blank attempt sits alongside the PG attempt; in full-wallet flows (A), it is the only parent attempt. You should treat it as a finalization marker, not as a separate charge.
+After the wallet leg settles, the parent transaction records a zero-amount attempt with the form of payment set to `wallet`. This is bookkeeping — it tells you the parent was finalized through the wallet rail. In partial-wallet flows (B), this blank attempt sits alongside the connector attempt; in full-wallet flows (A), it is the only parent attempt. You should treat it as a finalization marker, not as a separate charge.
 :::
 
 #### Amount fields on a wallet-touched payment
@@ -221,7 +221,7 @@ On the parent transaction page, three amount fields together tell you how the or
 
 - **`amount`** — the total transaction amount (the full order value).
 - **`settled_amount`** — the paid or authorized amount in the original currency, excluding fees. When the order is fully settled across both rails, this equals `amount`.
-- **`paid_amount`** — the total paid amount in the original currency, including fees, possibly after currency exchange. **This is the PG-rail total** — the portion the customer was actually charged through the gateway. Use it to check the PG-side number.
+- **`paid_amount`** — the total paid amount in the original currency, including fees, possibly after currency exchange. **This is the connector-rail total** — the portion the customer was actually charged through the connector. Use it to check the connector-side number.
 
 On the child transaction page, you'll see just `amount` — the wallet portion.
 
@@ -234,8 +234,8 @@ A customer pays a 20.00 USD order with 10.00 USD from their wallet and 10.00 USD
 | Field | Value | Notes |
 |---|---|---|
 | `amount` | 20.00 USD | Total order value. |
-| `settled_amount` | 20.00 USD | Total settled across both rails (PG + wallet). |
-| `paid_amount` | 10.00 USD | PG-rail charge actually paid by the customer. |
+| `settled_amount` | 20.00 USD | Total settled across both rails (connector + wallet). |
+| `paid_amount` | 10.00 USD | Connector-rail charge actually paid by the customer. |
 | `state` | `PAID` | The order is fully paid. |
 
 **Child transaction** (linked to the parent — same `session_id`, new `order_no`)
@@ -251,7 +251,7 @@ A customer pays a 20.00 USD order with 10.00 USD from their wallet and 10.00 USD
 parent.amount == parent.paid_amount + sum(child.amount for each wallet child)
 ```
 
-In plain English: **order total = PG-rail total + wallet-rail total.**
+In plain English: **order total = connector-rail total + wallet-rail total.**
 
 #### Where to find these fields in the dashboard
 
@@ -293,7 +293,7 @@ The key is **not present at all** on payments that never touched a wallet. Your 
 
 ### Month-end reconciliation procedure
 
-Run this once per settlement period (typically monthly). The goal is to prove that every unit of order revenue lands in exactly one of two places: your PG settlement file or your wallet ledger.
+Run this once per settlement period (typically monthly). The goal is to prove that every unit of order revenue lands in exactly one of two places: your payment provider settlement file or your wallet ledger.
 
 <StepGuide steps={[
   {
@@ -304,19 +304,19 @@ Run this once per settlement period (typically monthly). The goal is to prove th
   },
   {
     title: "Classify each payment by flow",
-    description: <>For each parent, check whether it has child transactions and wallet entries: <strong>no wallet entries</strong> → pure PG payment (no wallet to reconcile); <strong>wallet entries + child transactions</strong> → full or partial wallet payment.</>,
+    description: <>For each parent, check whether it has child transactions and wallet entries: <strong>no wallet entries</strong> → pure connector payment (no wallet to reconcile); <strong>wallet entries + child transactions</strong> → full or partial wallet payment.</>,
     image: "/img/business/wallet/recon-procedure-02-classify.png",
     imageAlt: "Parent transaction's CHILD TRANSACTIONS tab showing a linked wallet-leg row — the marker that classifies the parent as wallet-touched",
   },
   {
-    title: "Split each payment into wallet and PG portions",
+    title: "Split each payment into wallet and connector portions",
     description: <>For each wallet-touched parent: <code>pg_total = parent.paid_amount</code> and <code>wallet_total = sum of child transaction amounts</code>. The two should add up to <code>parent.amount</code> exactly. If they don't, flag the transaction for investigation.</>,
     image: "/img/business/wallet/recon-procedure-03-amount-split.png",
-    imageAlt: "Parent transaction's AMOUNT tab with Amount, Settled amount, and Paid amount fields — the values used to compute the wallet vs PG split",
+    imageAlt: "Parent transaction's AMOUNT tab with Amount, Settled amount, and Paid amount fields — the values used to compute the wallet vs connector split",
   },
   {
-    title: "Match the PG portion against your gateway settlement",
-    description: <>For each parent with <code>parent.paid_amount &gt; 0</code>, find the matching line in your payment gateway's settlement file using the parent's <code>order_no</code> or the PG reference number. The gateway-side amount should equal <code>parent.paid_amount</code>.</>,
+    title: "Match the connector portion against your payment provider settlement",
+    description: <>For each parent with <code>parent.paid_amount &gt; 0</code>, find the matching line in the payment provider's settlement file using the parent's <code>order_no</code> or the payment provider reference number. The payment provider-side amount should equal <code>parent.paid_amount</code>.</>,
   },
   {
     title: "Match the wallet portion against your wallet ledger",
@@ -333,7 +333,7 @@ Run this once per settlement period (typically monthly). The goal is to prove th
 ]} />
 
 :::tip Use the Operations screen as your wallet-side source of truth
-Every wallet leg — debit, credit, reserve, release — has a single canonical row on the <strong>Operations</strong> screen, keyed by <code>operation_id</code>. When a number disagrees between the PG file and the parent transaction, the Operations row tells you what actually moved on the wallet rail.
+Every wallet leg — debit, credit, reserve, release — has a single canonical row on the <strong>Operations</strong> screen, keyed by <code>operation_id</code>. When a number disagrees between the payment provider file and the parent transaction, the Operations row tells you what actually moved on the wallet rail.
 :::
 
 ### Edge cases to watch for
@@ -356,7 +356,7 @@ Export Accounts or Ledger data as **CSV** or **XLSX** for offline analysis and a
   },
   {
     title: "Choose filters and format",
-    description: <>Narrow the rows by Order Number, Session ID, Direction, Entry Type, Status, Provider, PG Code, or Date range, pick <strong>CSV</strong> or <strong>XLSX</strong>, then click <strong>Export</strong>.</>,
+    description: <>Narrow the rows by Order Number, Session ID, Direction, Entry Type, Status, Provider, PG Code (the connector's code), or Date range, pick <strong>CSV</strong> or <strong>XLSX</strong>, then click <strong>Export</strong>.</>,
     image: "/img/business/wallet/reporting-06-export.png",
     imageAlt: "Export Entries dialog with filter fields and CSV / XLSX file-format options",
   },
@@ -420,4 +420,4 @@ Export Accounts or Ledger data as **CSV** or **XLSX** for offline analysis and a
 
 - [M-Wallet for developers](/developers/payments/wallet/) — API and SDK integration.
 - [Payment Management](/business/payment-management/) — viewing and managing all transactions.
-- [Refund to M-Wallet (developer reference)](/developers/operations#refund-to-wallet) — the API behind the dashboard refund flow.
+- [Refund to M-Wallet (developer reference)](/developers/operations#field-destination) — the API behind the dashboard refund flow.

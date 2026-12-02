@@ -33,9 +33,9 @@ Ottu offers SDKs and tools to speed up your integration. See [Getting Started](.
 
 ## When to Use
 
-- Refunding without returning funds to the original card or gateway — loyalty, goodwill, or voucher use cases.
+- Refunding without returning funds to the original card or connector — loyalty, goodwill, or voucher use cases.
 - Letting customers carry over balance between sessions.
-- Reducing payment-gateway fees by spending wallet credit before charging a card.
+- Reducing payment provider fees by spending wallet credit before charging a card.
 - Multi-currency merchants — each currency maintains its own wallet account.
 
 ## Guide
@@ -44,27 +44,27 @@ Ottu offers SDKs and tools to speed up your integration. See [Getting Started](.
 
 <WalletFlowDiagram />
 
-Wallet credit is created when a merchant refunds with `destination: "wallet"` — see [Refund to Wallet](../../operations#refund-to-wallet). Once a customer has positive balance in the session currency, the developer journey to spend it is:
+Wallet credit is created when a merchant refunds with `destination: "wallet"` — see [Refund to Wallet](/developers/operations#field-destination). Once a customer has positive balance in the session currency, the developer journey to spend it is:
 
 1. **Filter the payment methods** — call the [Payment Methods API](../payment-methods) with `payment_services: ["wallet"]` to get the wallet-capable `pg_codes`.
 2. **Create a Checkout session** — call the [Checkout API](../checkout-api) with those `pg_codes` and the `customer_id`. The `customer_id` is what binds the session to that customer's wallet account.
 3. **Initialize the Checkout SDK** — the SDK fetches the wallet balance from Ottu Connect and renders "Wallet (X.XXX CCC)" alongside the other payment methods.
-4. **Customer applies wallet on submit** — Ottu Connect reserves the required amount (or the full balance, whichever is lower). Any shortfall is charged through the selected gateway.
+4. **Customer applies wallet on submit** — Ottu Connect reserves the required amount (or the full balance, whichever is lower). Any shortfall is charged through the selected connector.
 5. **Commit or release** — on success the reservation commits to a debit entry; on abandon, cancel, or failure it auto-releases after about four hours.
 
 ### Live Demo
 
-Try the wallet flow below. The demo discovers a wallet-capable gateway, seeds a fresh customer's wallet through the docs backend, creates a Checkout session, and mounts the SDK so you can pay with wallet. Screenshots of the merchant-side flow are on the [business wallet pages](/business/wallet/).
+Try the wallet flow below. The demo discovers a wallet-capable connector, seeds a fresh customer's wallet through the docs backend, creates a Checkout session, and mounts the SDK so you can pay with wallet. Screenshots of the merchant-side flow are on the [business wallet pages](/business/wallet/).
 
 <WalletDemo />
 
 ### Step-by-Step
 
-#### 1. List the wallet-capable payment gateways
+#### 1. List the wallet-capable connectors {#1-list-the-wallet-capable-payment-gateways}
 
-Call the [Payment Methods API](../payment-methods) (`POST /b/pbl/v2/payment-methods/`) with `payment_services: ["wallet"]` to filter the gateway list to those that support wallet payments. Use these `pg_codes` when creating the Checkout session.
+Call the [Payment Methods API](../payment-methods) (`POST /b/pbl/v2/payment-methods/`) with `payment_services: ["wallet"]` to filter the connector list to those that support wallet payments. Use these `pg_codes` when creating the Checkout session.
 
-<CodeBlock language="bash" title="Filter payment methods to wallet-capable PGs">{`curl --location '${OTTU_CONNECT_BASE_URL}/b/pbl/v2/payment-methods/' \\
+<CodeBlock language="bash" title="Filter payment methods to wallet-capable connectors">{`curl --location '${OTTU_CONNECT_BASE_URL}/b/pbl/v2/payment-methods/' \\
   --header 'Authorization: Api-Key <YOUR_API_KEY>' \\
   --header 'Content-Type: application/json' \\
   --data '{
@@ -75,7 +75,7 @@ Call the [Payment Methods API](../payment-methods) (`POST /b/pbl/v2/payment-meth
     "tags": ["demo"]
   }'`}</CodeBlock>
 
-```json title="Example response (wallet-enabled PG)"
+```json title="Example response (wallet-enabled connector)"
 {
   "customer_payment_methods": [],
   "payment_methods": [
@@ -101,12 +101,12 @@ Call the [Payment Methods API](../payment-methods) (`POST /b/pbl/v2/payment-meth
 ```
 
 :::note `customer_id` filter
-You don't need `customer_id` to discover wallet-capable gateways generically. If you do pass `customer_id` and that customer has a wallet enabled in the session currency, the wallet entry will be returned alongside the standard payment methods. To narrow the gateway list to wallet-capable PGs for later refunds, use `payment_services: ["wallet"]` as shown above.
+You don't need `customer_id` to discover wallet-capable connectors generically. If you do pass `customer_id` and that customer has a wallet enabled in the session currency, the wallet entry will be returned alongside the standard payment methods. To narrow the connector list to wallet-capable connectors for later refunds, use `payment_services: ["wallet"]` as shown above.
 :::
 
-For the full request/response reference, headers, error codes, and supported filters — including the [`connector`](../payment-methods#api-reference) object that identifies each method's gateway and processor — see the [Payment Methods API page](../payment-methods).
+For the full request/response reference, headers, error codes, and supported filters — including the [`connector`](../payment-methods#api-reference) object that identifies each method's connector and processor — see the [Payment Methods API page](../payment-methods).
 
-#### 2. Create a Checkout session with the wallet-capable PGs
+#### 2. Create a Checkout session with the wallet-capable connectors {#2-create-a-checkout-session-with-the-wallet-capable-pgs}
 
 Call the [Checkout API](../checkout-api) with the `pg_codes` returned in step 1, plus the `customer_id` to enable the customer's wallet on this session. The response includes a `session_id` that you pass to the SDK in the next step.
 
@@ -133,10 +133,10 @@ Call the [Checkout API](../checkout-api) with the `pg_codes` returned in step 1,
 The `session_id` returned here is what step 3 passes into `Checkout.init`. The `customer_id` is what links the session to that customer's wallet account — wallet appears in the SDK only when (a) the session has a `customer_id` and (b) the wallet account for `(merchant, customer_id, currency)` has positive balance.
 
 :::warning Only one wallet per provider may be available per checkout
-When you list several payment gateways in `pg_codes`, Ottu checks the wallets behind them. If two or more of the selected gateways each carry a wallet from the **same wallet provider** that can be used for the transaction's currency, the checkout creation request is rejected with **HTTP 400** — the checkout page could not unambiguously show which wallet balance to apply. Choose your `pg_codes` so that at most one wallet per provider is available for the transaction.
+When you list several connectors in `pg_codes`, Ottu checks the wallets behind them. If two or more of the selected connectors each carry a wallet from the **same wallet provider** that can be used for the transaction's currency, the checkout creation request is rejected with **HTTP 400** — the checkout page could not unambiguously show which wallet balance to apply. Choose your `pg_codes` so that at most one wallet per provider is available for the transaction.
 :::
 
-For example, the request below lists two gateways — `gateway-a` and `gateway-b` — that each have a wallet from the same provider available in `KWD`:
+For example, the request below lists two connectors — `gateway-a` and `gateway-b` — that each have a wallet from the same provider available in `KWD`:
 
 <CodeBlock language="bash" title="Request that triggers the error — POST /checkout/v1/pymt-txn">{`curl --location '${OTTU_CONNECT_BASE_URL}/b/checkout/v1/pymt-txn/' \\
   --header 'Authorization: Api-Key <YOUR_API_KEY>' \\
@@ -148,7 +148,7 @@ For example, the request below lists two gateways — `gateway-a` and `gateway-b
     "pg_codes": ["gateway-a", "gateway-b"]
   }'`}</CodeBlock>
 
-Because both gateways expose a same-provider wallet for `KWD`, the request fails:
+Because both connectors expose a same-provider wallet for `KWD`, the request fails:
 
 ```json title="Response — 400 Bad Request"
 {
@@ -212,7 +212,7 @@ When the session is configured for authorization-only (no immediate capture), wa
 
 #### Refunding to wallet
 
-See [Refund to Wallet](../../operations#refund-to-wallet) on the Operations page for the full API and behavior. The refund endpoint accepts `destination: "wallet"` to credit the wallet instead of reversing through the gateway.
+See [Refund to Wallet](/developers/operations#field-destination) on the Operations page for the full API and behavior. The refund endpoint accepts `destination: "wallet"` to credit the wallet instead of reversing through the payment provider.
 
 :::warning Wallet-paid transactions cannot be refunded
 A transaction settled with wallet credit cannot be refunded back to the wallet — or to any other destination. Once a customer spends their balance at checkout, that leg of the payment is final.
@@ -224,7 +224,7 @@ A KWD wallet cannot be used to pay a SAR order, and vice versa. Each currency ma
 
 #### Wallet Transactions
 
-When a payment is settled with wallet credit, the payment details — returned by the [Checkout API retrieve](../checkout-api) call, the [PSQ inquiry](../psq), and [payment webhooks](../../webhooks/payment-events#response-payment-webhook-customer_wallet_transactions) — include a `customer_wallet_transactions` array. Each element is one wallet leg that contributed to the payment, so you can attribute every leg without a separate call to the wallet read APIs.
+When a payment is settled with wallet credit, the payment details — returned by the [Checkout API retrieve](../checkout-api) call, the [Payment Status Query (PSQ)](../psq), and [payment webhooks](../../webhooks/payment-events#response-payment-webhook-customer_wallet_transactions) — include a `customer_wallet_transactions` array. Each element is one wallet leg that contributed to the payment, so you can attribute every leg without a separate call to the wallet read APIs.
 
 The key is omitted entirely when no wallet was involved. A single-wallet payment emits a one-element list; multi-wallet stacking (M-Wallet credit plus a loyalty wallet, for example) emits one element per provider.
 
@@ -259,7 +259,7 @@ The key is omitted entirely when no wallet was involved. A single-wallet payment
 
 Use these fields to keep your own system in sync:
 
-- **Reconciliation** — sum `amount` across the array to know how much of the payment wallet credit covered. The remainder (`paid_amount` minus the wallet total) is what the payment gateway settled, so you can split a single payment across the two funding sources in your books.
+- **Reconciliation** — sum `amount` across the array to know how much of the payment wallet credit covered. The remainder (`paid_amount` minus the wallet total) is what the payment provider settled, so you can split a single payment across the two funding sources in your books.
 - **Audit trail** — store `operation_id` against your order. Pass it to [Get Operation by ID](#api-reference) to pull every ledger entry the operation produced for a full audit record.
 - **System updates** — use `provider_code` to attribute the credit to the correct wallet program, and `created_at` / `modified_at` to timestamp the movement in your own ledger.
 
@@ -328,7 +328,7 @@ Three read APIs let you query wallet state from your backend. All three accept t
 
 ## What's Next?
 
-- [Refund to M-Wallet (Operations)](../../operations#refund-to-wallet) — the refund API change that creates wallet credits.
+- [Refund to M-Wallet (Operations)](/developers/operations#field-destination) — the refund API change that creates wallet credits.
 - [Checkout SDK — M-Wallet section](../checkout-sdk/web#ottu-wallet) — how wallet appears in the SDK.
 - [Payment Methods API](../payment-methods) — discovering available payment methods.
 - [M-Wallet for merchants](/business/wallet/) — business-side documentation.

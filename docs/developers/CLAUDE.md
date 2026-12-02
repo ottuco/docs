@@ -26,7 +26,8 @@ docs/developers/
 ├── index.md                        # Developer hub landing page (Key Concepts + Integration Paths)
 ├── invoices.mdx                    # Invoice creation and management
 ├── notifications.mdx               # SMS/email notification API
-├── operations.md                   # Refund, capture, void, cancel, expire, delete
+├── operations.mdx                  # Operations (current, v3): refund, capture, void, cancel, expire, delete
+├── operations/v2.md                # Operations v2 (obsolete): unlisted, not in the menu, excluded from the docs MCP
 ├── reports.mdx                     # Transaction report listing and download
 │
 ├── getting-started/
@@ -45,6 +46,8 @@ docs/developers/
 │   │   └── flutter.md              # Flutter SDK
 │   ├── payment-methods.md          # Discovering available payment methods via pg_codes
 │   ├── native-payments.md          # Apple Pay, Google Pay direct payments
+│   ├── psq.mdx                     # Payment Status Query (current, v3)
+│   ├── psq/v2.mdx                  # Payment Status Query v2 (obsolete): unlisted, not in the menu, excluded from the docs MCP
 │   └── sandbox.mdx                 # Sandbox environment, test cards per gateway
 │
 ├── cards-and-tokens/
@@ -200,7 +203,7 @@ These links are mandatory whenever the topic is mentioned:
 | Payment states (created, paid, etc.) | `reference/payment-states.mdx` |
 | Domain terms (MID, PG, PCI DSS, tokenization) | Glossary (first use per page) |
 | Checkout API / session_id | `payments/checkout-api.mdx` |
-| Operations (refund, capture, void) | `operations.md` |
+| Operations (refund, capture, void) | `/developers/operations` |
 
 Use relative links within the developers section (e.g., `../webhooks/payment-events.mdx`). Use absolute paths when linking outside (e.g., `/glossary/`).
 

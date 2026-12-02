@@ -36,7 +36,7 @@ const lanes: StoryLane[] = [
     chip: "Ottu's part",
     about: {
       does: "Saves the card, activates the subscription, charges every billing date, retries failed charges, and sends the emails and texts.",
-      relies: "The first payment, and a gateway with auto-debit.",
+      relies: "The first payment, and a connector with auto-debit.",
     },
   },
   {

@@ -46,7 +46,7 @@ Sell by subscription and let Ottu do the billing work. Your developer makes one 
 
 <UseCases>
   <UseCase icon={mdiAccountGroupOutline} title="Your part" href="#setting-up-autopay" cta="See the checklist">Ottu support switches AutoPay on. Your developer adds one checkout call, confirms each new subscription, and runs a daily check for failed renewals.</UseCase>
-  <UseCase icon={mdiCreditCardCheckOutline} title="You need a gateway with auto-debit" href="/business/payments/gateways/?features=autodebit" cta="See the gateways">It lets Ottu charge a saved card without your customer present.</UseCase>
+  <UseCase icon={mdiCreditCardCheckOutline} title="You need a connector with auto-debit" href="/business/payments/gateways/?features=autodebit" cta="See the connectors">It lets Ottu charge a saved card without your customer present.</UseCase>
   <UseCase icon={mdiChartTimelineVariant} title="It fits monthly or yearly plans" href="#limits" cta="See the limits">Your developer manages subscriptions through the API: there is no dashboard screen.</UseCase>
 </UseCases>
 
@@ -75,9 +75,9 @@ It appears on the customer's page and in the footer of every email Ottu sends.
 It is linked from the footer of every email Ottu sends.
 
 </Expander>
-<Expander title="A payment gateway with auto-debit">
+<Expander title="A connector with auto-debit">
 
-In the currency you bill in. See the [gateways with auto-debit](/business/payments/gateways/?features=autodebit).
+In the currency you bill in. See the [connectors with auto-debit](/business/payments/gateways/?features=autodebit).
 
 </Expander>
 <Expander title="The email and text templates registered">
@@ -333,7 +333,7 @@ This is the full list. Each limit comes with what to do instead.
 **Where you work**
 
 - **API-only.** There is no AutoPay screen in the dashboard. *Instead:* ask your developer to integrate it, and try the [live demo](/developers/payments/autopay/#live-demo).
-- **Renewals need a gateway with auto-debit.** *Instead:* pick a gateway from the [filtered catalog](/business/payments/gateways/?features=autodebit).
+- **Renewals need a connector with auto-debit.** *Instead:* pick a connector from the [filtered catalog](/business/payments/gateways/?features=autodebit).
 - **No dashboard list of subscriptions.** *Instead:* your developer [lists them through the API](/developers/payments/autopay/#api-reference), filtered by status, for example Past Due.
 
 **What you set once**
@@ -362,8 +362,8 @@ This is the full list. Each limit comes with what to do instead.
   <FAQItem question="Can I pause a subscription?">
     No. Cancel at the end of the paid period, then create a new subscription when your customer returns. This works while the subscription is Active or Trialing and no payment is due or in progress.
   </FAQItem>
-  <FAQItem question="Which payment gateways and currencies does AutoPay support?">
-    Only gateways with auto-debit, because Ottu charges each renewal without your customer present. The [catalog](/business/payments/gateways/?features=autodebit) lists the gateways and their currencies.
+  <FAQItem question="Which connectors and currencies does AutoPay support?">
+    Only connectors with auto-debit, because Ottu charges each renewal without your customer present. The [catalog](/business/payments/gateways/?features=autodebit) lists the connectors and their currencies.
   </FAQItem>
   <FAQItem question="Can the first payment differ from the monthly price?">
     Yes. The first payment and the recurring price are separate amounts. A first payment of zero starts a free trial. Any other amount, for example a joining fee plus the first month, starts the subscription as Active.

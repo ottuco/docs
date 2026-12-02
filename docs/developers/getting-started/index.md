@@ -32,9 +32,9 @@ Ottu uses plugins to define payment types. Enable the one that matches your use 
 - **Payment Request** — for invoices, payment links, and manual payment collection
 - **E-Commerce** — for online store checkout flows
 
-### Activate Payment Gateway Codes
+### Activate Connector Codes {#activate-payment-gateway-codes}
 
-Activate the payment gateways (`pg_codes`) you intend to use. Ensure all desired `pg_codes` are set to **active** status in your configuration. These codes are passed to the [Checkout API](../payments/checkout-api.mdx) to determine which payment methods the customer can choose from.
+Activate the connectors (`pg_codes`) you intend to use. Ensure all desired `pg_codes` are set to **active** status in your configuration. These codes are passed to the [Checkout API](../payments/checkout-api.mdx) to determine which payment methods the customer can choose from.
 
 ### Sandbox vs Production
 
@@ -64,10 +64,10 @@ curl -X POST https://<your-merchant>.ottu.dev/b/checkout/v1/pymt-txn/ \
 
 The response includes a `session_id` and `payment_url`. Open the `payment_url` to see Ottu's checkout page.
 
-:::tip[Test without a real gateway]
-Once you have credentials you can run the whole flow end to end against the [Ottu Sandbox](../payments/ottu-sandbox.mdx) — a built-in simulated gateway where you pick the outcome (success, decline, error, refund, recurring charge) in advance, with no live gateway and no real money. Provision one with a single API call, then pass its `pg_code` like any other gateway.
+:::tip[Test without a real payment provider]
+Once you have credentials you can run the whole flow end to end against the [Ottu Sandbox](../payments/ottu-sandbox.mdx) — a built-in simulated payment provider where you pick the outcome (success, decline, error, refund, recurring charge) in advance, with no live payment provider and no real money. Provision one with a single API call, then pass its `pg_code` like any other connector.
 
-For test card numbers to use against *real* gateways' own sandboxes (KNET, MPGS, and others), see [Sandbox & Test Cards](../payments/sandbox.mdx).
+For test card numbers to use against *real* payment providers' own sandboxes (KNET, MPGS, and others), see [Sandbox & Test Cards](../payments/sandbox.mdx).
 :::
 
 ## 5. Boost Your Integration {#boost-your-integration}

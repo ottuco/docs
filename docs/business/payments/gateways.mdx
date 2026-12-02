@@ -1,25 +1,25 @@
 ---
-title: Payment Gateways
-sidebar_label: Payment Gateways
+title: Connectors
+sidebar_label: Connectors
 ---
 
 import GatewayCatalog from '@site/src/components/GatewayCatalog';
 
-# Payment Gateways
+# Connectors
 
-Payment gateways are the technologies that process debit and credit card transactions — whether through physical card readers in retail stores or online payment portals on e-commerce platforms.
+A connector is what links your business to a payment provider: the bank or processor that handles card and wallet payments. Ottu sets up each connector for you.
 
-Ottu connects your business to 45+ payment gateways through a single integration. Configure, monitor, and switch between gateways without changing your code.
+Ottu connects your business to 50+ connectors through a single integration. Configure, monitor, and switch between connectors without changing your code.
 
-## Gateway Catalog
+## Connector Catalog {#gateway-catalog}
 
-Browse all supported payment gateways. Filter by provider type, region, country, and the features you need, such as [auto-debit](/business/payments/gateways/?features=autodebit), or search by name. The filters stay in the page address, so you can share a filtered list.
+Browse all supported connectors. Filter by provider type, region, country, and the features you need, such as [auto-debit](/business/payments/gateways/?features=autodebit), or search by name. The filters stay in the page address, so you can share a filtered list.
 
 <GatewayCatalog />
 
 ## Operations
 
-Ottu supports three core payment operations across gateways. Not all gateways support every operation — check the gateway catalog above for details.
+Ottu supports three core payment operations across connectors. Not all connectors support every operation — check the connector catalog above for details.
 
 :::warning
 Operations only work when the payment currency matches the MID currency. If a customer pays in a different currency via [currency exchange](/business/payments/currencies), operations won't function. See [Operations](/developers/operations/) for technical details.
@@ -54,7 +54,7 @@ Canceling or rolling back an authorized payment transaction.
 
 ## What's Next?
 
-- **[Payment Routing](/business/payments/routing)** — Route payments to the best gateway automatically
+- **[Payment Routing](/business/payments/routing)** — Route payments to the best connector automatically
 - **[Currencies](/business/payments/currencies)** — Multi-currency support and exchange configuration
 - **[Operations & Controls](/business/operations/)** — Refund and void access control, two-step authorization
-- **For developers:** [Payment Status Inquiry](/developers/payments/psq) — auto-inquiry and transaction reliability
+- **For developers:** [Payment Status Query (PSQ)](/developers/payments/psq) — automatic PSQ and transaction reliability

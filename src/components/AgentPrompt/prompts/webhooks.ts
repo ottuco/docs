@@ -81,7 +81,7 @@ Branch on "event" and data.operation, never on the human text in data.message.
 - payment.cod: cash on delivery was acknowledged by the merchant; mark accordingly.
 - payment.failed: final failure; release reserved stock and tell the customer.
 - payment.canceled / payment.expired / payment.invalidated: the payment will not complete; close or release the order.
-- payment.refund_pending: the gateway accepted a refund but has not confirmed it; show "refund in progress", do not mark refunded yet.
+- payment.refund_pending: the payment provider accepted a refund but has not confirmed it; show "refund in progress", do not mark refunded yet.
 - payment.refunded: money went back; data.totals.refunded is the running total (partial refunds add up).
 - payment.refund_rejected: the refund failed; the money did not go back. Alert a human.
 - payment.voided: the authorization was released; nothing will be charged.
@@ -92,7 +92,7 @@ Capture, refund and void events describe the child transaction: data.status, dat
 - Find our order by data.order_no (our reference) or data.session_id (Ottu's).
 - Check that data.amount and data.currency match the order (our advice: refuse to fulfil on a mismatch and alert).
 - Keep a record of applied data.connector.reference_number values: act only when the event id is new AND that reference has not been applied yet.
-- Events can arrive out of order (a retried payment.paid can arrive after a payment.refunded). Order the events of one payment by "created". Never move an order backwards (for example from paid back to pending because a late payment.pending arrived). When two events have the same "created" second, or the final state matters, ask Ottu with the Payment Status Query v3 API: https://docs.ottu.com/developers/payments/psq-v3
+- Events can arrive out of order (a retried payment.paid can arrive after a payment.refunded). Order the events of one payment by "created". Never move an order backwards (for example from paid back to pending because a late payment.pending arrived). When two events have the same "created" second, or the final state matters, ask Ottu with the Payment Status Query v3 API: https://docs.ottu.com/developers/payments/psq
 - "data" is a snapshot of the payment when the event happened, not its current state.
 - "is_sandbox": true is a test payment: never ship goods for it in production.
 

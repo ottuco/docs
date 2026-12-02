@@ -6,7 +6,7 @@ import { FlowDiagram, type FlowArrow, type FlowCard } from "@site/src/components
 
 const cards: FlowCard[] = [
   { id: "pt", x: 0, y: 0, width: 240, title: "Payment Transaction", sub: "Parent, intent, lifecycle", icon: mdiFileDocumentOutline, tone: "accent" },
-  { id: "pa", x: 360, y: 0, width: 240, title: "Payment Attempt", sub: "One gateway try, own states", icon: mdiCreditCardOutline, tone: "accent" },
+  { id: "pa", x: 360, y: 0, width: 240, title: "Payment Attempt", sub: "One try at the provider, own states", icon: mdiCreditCardOutline, tone: "accent" },
 ];
 const arrows: FlowArrow[] = [{ from: "pt", to: "pa", label: "1..N children", kind: "plain" }];
 

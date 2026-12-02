@@ -6,7 +6,7 @@ description: "How to refund an order a customer paid fully or partly with redeem
 
 # Refunding Orders Paid with Qitaf Points
 
-When a customer pays with **STC Qitaf points** at checkout — on their own, or together with a card — a refund has to give back two different things: the money that went through the payment gateway, and the points that were deducted from the customer's Qitaf account. Ottu handles both in a fixed order, so the customer is made whole and no points are returned twice: you refund the card portion as usual, and **the points come back in the same refund** the moment nothing is left to refund through the gateway.
+When a customer pays with **STC Qitaf points** at checkout — on their own, or together with a card — a refund has to give back two different things: the money that went through the payment provider, and the points that were deducted from the customer's Qitaf account. Ottu handles both in a fixed order, so the customer is made whole and no points are returned twice: you refund the card portion as usual, and **the points come back in the same refund** the moment nothing is left to refund through the payment provider.
 
 This page is for dashboard users who process refunds. If you are building against the API, the technical side (webhooks, records, rules) is in [Loyalty → Refunding a points-funded order](/developers/payments/loyalty#refund-points).
 
@@ -22,7 +22,7 @@ A payment funded with points is one **parent** transaction with a child row per 
 | --- | --- | --- | --- |
 | Parent | The order the customer placed | 100.00 SAR | Paid |
 | Child — points row | The Qitaf points the customer redeemed | 30 SAR | Paid |
-| Child — card row (split payments only) | The card payment through the gateway | 70 SAR, inside the parent | Paid |
+| Child — card row (split payments only) | The card payment through the connector | 70 SAR, inside the parent | Paid |
 
 After a full refund the parent gains two more child rows: the card refund (70.00, *Refunded*) and the points return (30.00, *Refunded*). The parent's refunded amount then reads 100.00 — the whole order.
 
@@ -30,7 +30,7 @@ The child rows are for reading only: they have no actions menu. Every refund, in
 
 ### The Gateway Name column
 
-A wallet such as Qitaf is a payment service, not a payment gateway, so an order paid **entirely with points** has no gateway of its own. For those orders the **Gateway Name** column shows the wallet's name instead — for example **Qitaf** — in the dashboard's language (the Arabic dashboard shows the wallet's Arabic name). The name stays the same after the points are returned. A split order shows the card gateway, as any card payment does.
+A wallet such as Qitaf is a payment service, not a connector, so an order paid **entirely with points** has no connector of its own. For those orders the **Gateway Name** column (which normally shows the connector) shows the wallet's name instead — for example **Qitaf** — in the dashboard's language (the Arabic dashboard shows the wallet's Arabic name). The name stays the same after the points are returned. A split order shows the card connector, as any card payment does.
 
 :::tip Reading the amounts
 On a split order the parent's **paid** figure is the card money only (70.00 in the example); the points sit on their own child row. Its **refunded** figure counts both — so a fully refunded 100.00 order shows paid 70.00 and refunded 100.00. That is expected, not a discrepancy.
@@ -49,7 +49,7 @@ An order paid with **points only** has no card portion, so the points can be ret
 ### Split payment (points + card)
 
 1. Open **Payment Management** and find the order. Expand the parent to show its child rows.
-2. On the **parent** row, use **Refund** and refund the card portion. The maximum is the amount the gateway settled — the points are never included in it. A partial card refund is allowed; the points stay with the customer until the card portion is refunded in full.
+2. On the **parent** row, use **Refund** and refund the card portion. The maximum is the amount the payment provider settled — the points are never included in it. A partial card refund is allowed; the points stay with the customer until the card portion is refunded in full.
 3. The refund that clears the card portion also returns the redeemed points **automatically, before it confirms**. When the list refreshes after the confirmation, the parent already has both new child rows — the card refund and the points return (30.00, *Refunded*) — and its refunded amount covers the whole order. Nothing else to click.
 4. If no points row appeared, Qitaf could not confirm the return at that moment; the card refund is not affected. Ottu retries the points on its own every few minutes. You can also return them by hand: **Refund** on the parent now offers exactly the points value. Whichever runs first wins; the other answers *already returned*.
 
@@ -71,7 +71,7 @@ If [Two-Step Refund & Void Authorization](./two-step-authorization.mdx) is enabl
 
 | You see | It means | What to do |
 | --- | --- | --- |
-| *Refund the remaining 70.00 SAR paid through the payment gateway before returning the Qitaf points.* | The card portion is not fully refunded yet. A card refund waiting for approval still counts as outstanding. | Finish the card refund; the points then come back with it. |
+| *Refund the remaining 70.00 SAR paid through the payment provider before returning the Qitaf points.* | The card portion is not fully refunded yet. A card refund waiting for approval still counts as outstanding. | Finish the card refund; the points then come back with it. |
 | *Qitaf points are always returned in full (30.00 SAR); a partial amount cannot be entered.* | The amount was changed. | Leave the amount as offered. |
 | *Qitaf points are returned through Refund on the transaction, not from the points row.* | Someone tried to return the points from the points row (for example an old bookmark or an integration calling the points row directly). | Use **Refund** on the parent transaction. |
 | *The Qitaf points for this transaction have already been returned to the customer.* | Someone already returned them — possibly a colleague, or an earlier attempt that completed after a slow response. | Nothing; the customer has the points. Check the child rows. |

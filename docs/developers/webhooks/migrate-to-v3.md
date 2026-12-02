@@ -64,7 +64,7 @@ Before, only `200` and `201` were. On the payment's own `webhook_url`, `201` use
 
 #### A moment with no event sends nothing {#no-type}
 
-After the switch you never receive an old body. If a payment moment has no event in the [list](/developers/webhooks#catalogue), nothing is sent for it, and when the payer is waiting on that moment, their page moves to its failure state. Build on the listed events, and check anything else with the [Payment Status Query v3](/developers/payments/psq-v3).
+After the switch you never receive an old body. If a payment moment has no event in the [list](/developers/webhooks#catalogue), nothing is sent for it, and when the payer is waiting on that moment, their page moves to its failure state. Build on the listed events, and check anything else with the [Payment Status Query](/developers/payments/psq).
 
 ## Field map {#field-map}
 
@@ -104,7 +104,7 @@ Every old field, and where it is now. In v3, refunds, captures and voids use the
 
 #### `amount_details`, `fee` {#map-amount-details}
 
-**Now:** `data.connector`: `currency`, `amount`, `exchange_rate`, `fee`, `total`, in the gateway's currency.
+**Now:** `data.connector`: `currency`, `amount`, `exchange_rate`, `fee`, `total`, in the payment provider's currency.
 
 #### `paid_amount`, `settled_amount`, `refunded_amount`, `voided_amount`, `remaining_amount` {#map-totals}
 
@@ -124,7 +124,7 @@ Every old field, and where it is now. In v3, refunds, captures and voids use the
 
 #### `gateway_account`, `gateway_name`, `gateway_response`, `pg_params`, `reference_number` {#map-connector}
 
-**Now:** `data.connector`: `code`, `identifier` and `processor`, `responses`, `params`, `reference_number`. `params` keep their bilingual labels: see [PG Params](/developers/webhooks/pg-params).
+**Now:** `data.connector`: `code`, `identifier` and `processor`, `responses`, `params`, `reference_number`. `params` keep their bilingual labels: see [Connector Params](/developers/webhooks/pg-params).
 
 #### `token` {#map-token}
 

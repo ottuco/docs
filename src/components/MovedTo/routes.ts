@@ -69,11 +69,11 @@ export const MOVED: Record<string, Moved> = {
     label: "Webhooks: Step-by-Step",
   },
   "/developers/operations/legacy/": {
-    to: "/developers/operations/",
+    to: "/developers/operations/v2/",
     label: "Operations (v2)",
   },
   "/developers/payments/psq/legacy/": {
-    to: "/developers/payments/psq/",
+    to: "/developers/payments/psq/v2/",
     label: "Payment Status Query (v2)",
   },
 };

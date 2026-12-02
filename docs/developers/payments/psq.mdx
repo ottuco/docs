@@ -1,213 +1,373 @@
 ---
 title: Payment Status Query
 sidebar_label: Payment Status Query
+description: Ask Ottu for a payment and every attempt made on it - the payment object with its status, its totals and its attempts, oldest first.
 hide_table_of_contents: true
-displayed_sidebar: developerSidebar
 ---
 
-import ApiDocEmbed from "@site/src/components/ApiDocEmbed";
-import GatewayTimingChart from "@site/src/components/GatewayTimingChart";
-import FAQ, { FAQItem } from '@site/src/components/FAQ';
-import StepGuide from "@site/src/components/StepGuide";
+import FAQ, { FAQItem } from "@site/src/components/FAQ";
+import Beside, { Visual } from "@site/src/components/Beside";
 import { OTTU_CONNECT_BASE_URL } from "@site/src/constants/api";
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+import CodeBlock from "@theme/CodeBlock";
+import PsqWorkflowSequence from "@site/src/diagrams/flow/PsqWorkflowSequence";
 
 # Payment Status Query
 
-:::warning This version is obsolete
-This page describes the Payment Status Query v2. Use the [Payment Status Query v3](/developers/payments/psq-v3): it answers with the payment object and every attempt made on it. In v3, `refund_queued` is named `refund_pending` and `invalided` is `invalidated`. To move, follow [Migrate to v3](#migrate-to-v3).
-:::
+The Payment Status Query (PSQ) answers one question: **what is the state of this payment, and what happened on every try?** You send a `session_id` or an `order_no`, and Ottu answers with the **payment object**: the payment's own `status`, its money `totals`, and **every attempt** made on it, oldest first, refunds and captures included.
 
-The Payment Status Query API lets you manually check the status of a payment transaction. It acts as a confirmation mechanism when your system hasn't received a [webhook notification](/developers/webhooks/payment-events) about a status change — due to network issues, temporary downtime, or third-party service failures.
+Your [webhook](/developers/webhooks) tells you when something happens. Use the status query when a webhook is missing, when you reconcile, and after a [`502` or `504` from Operations v3](/developers/operations#after-504).
 
-The response mirrors the structure of a [payment webhook payload](/developers/webhooks/payment-events). For payment transactions in `pending`, `attempted`, `failed`, or `expired` states, Ottu queries the payment gateway for the latest status. For `paid` or `authorized` states, the current status is returned immediately without re-confirming with the gateway.
+Every call on this page targets <code>{OTTU_CONNECT_BASE_URL}</code>: swap in your own merchant domain when you integrate. Authentication is the same as for every Ottu API: see [Authentication](/developers/getting-started/authentication).
 
-When multiple payment methods were attempted using different gateways, all gateways supporting status checks are queried — ensuring you receive the most up-to-date status.
-
-:::tip[Boost Your Integration]
-Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/developers/getting-started/#boost-your-integration) for all available options.
+:::note
+Looking for the old docs? [Click here](/developers/payments/psq/v2). Still on v2? [Migrate to v3](/developers/payments/psq/v2#migrate-to-v3).
 :::
 
 ## When to Use
 
-- **Webhook not received** — network issues, temporary downtime, or third-party failures prevented delivery.
-- **Manual verification** — a customer reports the payment was completed but your system shows `pending` or `failed`.
-- **Reconciliation** — periodic checks to ensure your records match the gateway's state.
-- **Fallback for automatic inquiry** — when Ottu's built-in [automatic inquiry](#automatic-inquiry) hasn't resolved the status yet.
-
-:::warning
-If you've configured [webhook notifications](/developers/webhooks/payment-events), rely on those as the primary mechanism. Use the Payment Status Query API only when webhooks haven't arrived or you need manual confirmation.
-:::
+- A webhook did not arrive, and you need the payment's current state.
+- An operation answered `504 gateway_timeout` or `502 gateway_error`, and you must know whether it happened before you retry with a new key.
+- You reconcile your records with Ottu: `totals` and `attempts` rebuild the whole history of a payment. See [Reconciliation](/developers/webhooks#missed-webhooks).
 
 ## Setup
 
-- **Payment gateway** — at least one gateway that supports status checks must be configured. See [Payment Methods](/developers/payments/payment-methods) for available gateways and their capabilities.
-- **Webhook familiarity** — the Payment Status Query API response matches the [payment webhook payload](/developers/webhooks/payment-events). Understand the response format before integrating.
-
-#### Gateway Inquiry Timing
-
-Each payment gateway has a different session expiration time. Schedule your PSQ calls **after** the gateway's inquiry window closes — calling too early means the gateway may not have finalized the status yet.
-
-<GatewayTimingChart />
+- **A payment.** Its `session_id` (always present) or its `order_no`, from the [Checkout API](/developers/payments/checkout-api) or the dashboard.
+- **An API key or user with the `payment.inquiry` permission.** See [Authentication](/developers/getting-started/authentication).
 
 ## Guide
 
-### Workflow
+### Workflow {#workflow}
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"background": "#F4F4F4", "primaryColor": "#FAFAFA", "primaryTextColor": "#302F37", "primaryBorderColor": "#BFBFBF", "lineColor": "#302F37", "secondaryColor": "#FAFAFA", "tertiaryColor": "#FAFAFA"}}}%%
-flowchart TD
-    A([Merchant]) -->|POST /inquiry/| B[Payment Status Query API]
-    B --> C{Payment transaction state?}
-    C -->|pending / attempted / failed / expired| D[Query Payment Gateway]
-    C -->|paid / authorized| E[Return status immediately]
-    D --> F{{Updated status}}
-    E --> F
+1. **You send `session_id` or `order_no`.** The identifier of a refund or a capture also works: Ottu answers with the payment it belongs to.
+2. **Ottu checks with the payment provider when the payment is still open.** For a payment that is `pending`, `attempted`, `failed` or `expired`, Ottu first asks the connectors that support a status check. For `paid` and `authorized`, it answers straight away.
+3. **Ottu answers with the payment object.**
 
-    classDef accent fill:#0B82BE,color:#FFFFFF,stroke:#302F37
-    class B accent
-```
+<PsqWorkflowSequence />
 
-1. **Merchant sends an inquiry request** with `session_id` or `order_no`.
-2. **Ottu checks the payment transaction state:**
-   - If `pending`, `attempted`, `failed`, or `expired` → Ottu queries the payment gateway for the latest status.
-   - If `paid` or `authorized` → Ottu returns the current status immediately (no gateway call needed).
-3. **Response** mirrors the [webhook payload](/developers/webhooks/payment-events) — same structure, same fields.
+### Step-by-Step {#step-by-step}
 
-### Automatic Inquiry
+<Beside>
 
-Ottu includes a built-in automatic inquiry feature that runs without any merchant action. It's enabled by default for every payment gateway.
+1. **Send the payment's identifier.** `session_id` is preferred. Use `order_no` when you do not have it.
+2. **Read `status`.** It is the payment's own [state](/developers/reference/payment-states).
+3. **Read `totals`.** `paid` minus `refunded` and `voided` is what you kept. `refund_pending` is money still on its way back.
+4. **Walk `attempts`** when you need the details: every try and every operation, oldest first.
 
-**How it works:**
+The answer is [the payment object](#payment-object).
 
-1. **Scheduled inquiry job** — for every gateway that supports inquiry, Ottu schedules an automatic check after the gateway's session expiration time. The timing varies per gateway.
-2. **Retries** — the job queries the gateway **3 times** to ensure accurate reconciliation. If a successful response is received during any call, the remaining retries are skipped.
-3. **Webhook delivery** — once the automatic inquiry resolves the status, Ottu sends a [webhook notification](/developers/webhooks/payment-events) to the merchant.
+<Visual>
 
-**PSP & PTSP handling (e.g., MyFatoorah):**
+<Tabs groupId="language">
+<TabItem value="curl" label="cURL">
 
-Some PSP and PTSP integrations may return a `pending` status even after the customer is redirected back. This happens when the underlying gateway hasn't provided a definitive response yet. In these cases:
-
-- Ottu does **not** send a webhook for the `pending` status.
-- Instead, Ottu schedules additional inquiry jobs to monitor the status.
-- Once a definitive state is reached (`paid` or `failed`), Ottu sends the webhook notification.
-
-This ensures merchants only receive webhooks with final, actionable payment statuses.
-
-### Step-by-Step
-
-<StepGuide steps={[
-  {
-    title: "Send an inquiry request",
-    description: <>Provide at least one identifier — <code>session_id</code> or <code>order_no</code>:<br /><br /><pre><code>{`curl -X POST "${OTTU_CONNECT_BASE_URL}/b/pbl/v2/inquiry/" \\
-  -H "Authorization: Api-Key your_private_api_key" \\
+<CodeBlock language="bash" title="Ask for a payment">{`curl -X POST \\
+  "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/inquiry/" \\
+  -H "Authorization: Api-Key {your_api_key}" \\
   -H "Content-Type: application/json" \\
-  -d '{"session_id": "your_session_id"}'`}</code></pre></>,
-  },
+  -d '{
+    "session_id": "4f6c1e0b9a2d"
+  }'`}</CodeBlock>
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+<CodeBlock language="python" title="Ask for a payment">{`import requests
+
+response = requests.post(
+    "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/inquiry/",
+    headers={
+        "Authorization": "Api-Key {your_api_key}"
+    },
+    json={"session_id": "4f6c1e0b9a2d"},
+    timeout=60,
+)
+body = response.json()
+
+if response.status_code == 200:
+    print(body["status"], body["totals"]["refunded"])
+    for attempt in body["attempts"]:
+        print(attempt["operation"], attempt["result"],
+              attempt["connector"]["amount"])
+else:
+    print(response.status_code,
+          body["errors"][0]["code"])`}</CodeBlock>
+
+</TabItem>
+<TabItem value="node" label="Node.js">
+
+<CodeBlock language="javascript" title="Ask for a payment">{`const response = await fetch(
+  "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/inquiry/",
   {
-    title: "Handle the response",
-    description: <>The response matches the <a href="/developers/webhooks/payment-events">webhook payload</a> structure. Check the <code>state</code> field for the current payment transaction status:<br /><br />• <code>paid</code> / <code>authorized</code> / <code>cod</code> → payment succeeded<br />• <code>pending</code> / <code>attempted</code> → payment still in progress<br />• <code>failed</code> / <code>expired</code> / <code>canceled</code> → payment did not complete</>,
-  },
-  {
-    title: "Optionally trigger a webhook",
-    description: <>Include <code>"notify_webhook_url": true</code> in the request to have Ottu send a webhook notification with the inquiry result to your configured <code>webhook_url</code>:<br /><br /><pre><code>{`{
-    "session_id": "your_session_id",
-    "notify_webhook_url": true
-}`}</code></pre>You can also specify an alternate <code>webhook_url</code> to receive the result at a different endpoint.</>,
-  },
-]} nextSectionId="throttling-rules" />
+    method: "POST",
+    headers: {
+      Authorization: "Api-Key {your_api_key}",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      session_id: "4f6c1e0b9a2d"
+    }),
+  }
+);
+const body = await response.json();
 
-### Throttling Rules
+if (response.ok) {
+  console.log(body.status, body.totals.refunded);
+  for (const attempt of body.attempts) {
+    console.log(attempt.operation, attempt.result,
+                attempt.connector.amount);
+  }
+} else {
+  console.log(response.status, body.errors[0].code);
+}`}</CodeBlock>
 
-The Payment Status Query API implements throttling to prevent system abuse. Rules are **per payment transaction**:
+</TabItem>
+<TabItem value="php" label="PHP">
 
-1. **Initial grace period (10 minutes)** — requests within 10 minutes of payment transaction creation are throttled.
-2. **First request** — after the grace period, the first request is allowed. Subsequent requests for the same payment transaction within the next 30 minutes are throttled.
-3. **Second request** — after the first 30-minute throttle period, a second request is allowed. Further requests within another 30 minutes are throttled.
-4. **Subsequent requests** — if requests for the same payment transaction exceed 3 in a single day, further requests are denied.
+<CodeBlock language="php" title="Ask for a payment">{`<?php
+$ch = curl_init(
+    "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/inquiry/"
+);
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+        "Authorization: Api-Key {your_api_key}",
+        "Content-Type: application/json",
+    ],
+    CURLOPT_POSTFIELDS => json_encode([
+        "session_id" => "4f6c1e0b9a2d"
+    ]),
+]);
+$body = json_decode(curl_exec($ch), true);
+$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 
-:::info
-Additionally, the endpoint allows a maximum of **30 requests per minute** across all payment transactions (global rate limit).
-:::
+if ($status === 200) {
+    echo $body["status"] . " "
+        . $body["totals"]["refunded"] . "\\n";
+    foreach ($body["attempts"] as $attempt) {
+        echo $attempt["operation"]
+            . " " . $attempt["result"]
+            . " " . $attempt["connector"]["amount"]
+            . "\\n";
+    }
+} else {
+    echo $status . " " . $body["errors"][0]["code"];
+}`}</CodeBlock>
+
+</TabItem>
+</Tabs>
+
+</Visual>
+
+</Beside>
+
+### Send the result to your webhook {#notify}
+
+Two optional fields make Ottu send the result to a webhook as well:
+
+- `notify_webhook_url`: `true` sends it to the payment's webhook URL.
+- `webhook_url`: sends that webhook to this address instead.
 
 ## API Reference
 
-<ApiDocEmbed path="inquiry.api.mdx" />
+`POST /b/pbl/v3/inquiry/` with a JSON body. The trailing slash is optional.
+
+**Returns** [the payment object](#payment-object).
+
+### Request fields {#request}
+
+#### `session_id` {#field-session_id}
+
+String, at most 128 characters. The payment. Send `session_id` or `order_no`.
+
+#### `order_no` {#field-order_no}
+
+String, at most 128 characters. The payment, when you have no `session_id`.
+
+#### `notify_webhook_url` {#field-notify_webhook_url}
+
+Boolean, `false` by default. Also send the result to the payment's webhook URL.
+
+#### `webhook_url` {#field-webhook_url}
+
+URL. Send that webhook here instead.
+
+### The payment object {#payment-object}
+
+<Beside>
+
+The payment itself, with the same keys as the [`data` of a payment event](/developers/webhooks#data-keys). One thing differs: the keys of a single attempt (`operation`, `processed_at`, `result`, `message`, `channel`, `form_of_payment`, `card`, `connector`) are not at the root. A payment can have many attempts, so they are in `attempts`.
+
+Every key is always present. An empty value is `null`, an empty list is `[]`, and an empty object keeps its keys with `null` values.
+
+#### `session_id`, `order_no` {#object-identifiers}
+
+Your identifiers for the payment.
+
+#### `payment_type`, `language`, `amount`, `currency` {#object-as-created}
+
+The payment as it was created.
+
+#### `status` {#object-status}
+
+The payment's own [state](/developers/reference/payment-states).
+
+#### `status_changed_at` {#object-status-changed-at}
+
+When the payment reached that status, or `null`.
+
+#### `totals` {#object-totals}
+
+`paid`, `settled`, `refunded`, `refund_pending`, `voided` and `remaining`, in the payment's currency.
+
+#### `customer`, `billing_address`, `shipping_address`, `agreement`, `wallets`, `extra`, `created_by` {#object-shared}
+
+The same as in a [payment event](/developers/webhooks#data-keys).
+
+#### `created_at`, `updated_at` {#object-dates}
+
+ISO 8601, UTC.
+
+The example is a payment that was declined once, paid, then refunded twice. It is shortened: a real answer carries every key listed here.
+
+<Visual>
+
+```json title="The payment object (shortened)"
+{
+  "session_id": "4f6c1e0b9a2d",
+  "order_no": "INV-1042",
+  "amount": "10.000",
+  "currency": "KWD",
+  "status": "paid",
+  "status_changed_at": "2026-11-04T10:12:40Z",
+  "totals": {
+    "paid": "10.000",
+    "settled": "10.000",
+    "refunded": "6.000",
+    "refund_pending": "0.000",
+    "voided": "0.000",
+    "remaining": "0.000"
+  },
+  "attempts": [
+    {
+      "operation": "purchase",
+      "processed_at": "2026-11-04T10:11:40Z",
+      "result": "failed",
+      "message": "Declined by issuer",
+      "channel": "hosted",
+      "form_of_payment": "redirect",
+      "connector": {
+        "code": "kpay-live",
+        "reference_number": "7HD2KQ",
+        "currency": "KWD",
+        "amount": "10.000"
+      }
+    },
+    {
+      "operation": "purchase",
+      "processed_at": "2026-11-04T10:12:40Z",
+      "result": "success",
+      "message": "Payment successful",
+      "channel": "web_sdk",
+      "form_of_payment": "card",
+      "connector": {
+        "code": "ottu-pg-live",
+        "reference_number": "8KQ2M7",
+        "currency": "KWD",
+        "amount": "10.000"
+      }
+    },
+    {
+      "operation": "refund",
+      "processed_at": "2026-11-04T15:00:01Z",
+      "result": "success",
+      "message": "Refund successful",
+      "connector": {
+        "code": "ottu-pg-live",
+        "reference_number": "Q2LM8A",
+        "currency": "KWD",
+        "amount": "3.000"
+      }
+    },
+    {
+      "operation": "refund",
+      "processed_at": "2026-11-05T08:00:02Z",
+      "result": "success",
+      "message": "Refund successful",
+      "connector": {
+        "code": "ottu-pg-live",
+        "reference_number": "R7TQ1X",
+        "currency": "KWD",
+        "amount": "3.000"
+      }
+    }
+  ]
+}
+```
+
+</Visual>
+
+</Beside>
+
+#### `attempts` {#attempts}
+
+Every attempt made on the payment, **oldest first**: the customer's tries, failed ones included, and the captures, voids and refunds run later. Each attempt has:
+
+- `operation`: `purchase` or `authorize` for a customer's try; `capture`, `refund` or `void` for an operation.
+- `processed_at`: when the attempt reached its result.
+- `result`: `pending`, `success`, `failed`, `canceled`, `error` or `cod`.
+- `message`: the result text.
+- `channel`, `form_of_payment`: how the customer paid. `null` on operations.
+- `card`: the card used.
+- `connector`: the connector's details: `code`, `identifier`, `processor`, `reference_number`, `currency`, `amount`, `exchange_rate`, `fee`, `total`, [`params`](/developers/webhooks/pg-params) and `responses`.
+
+What to know about the list:
+
+- **A pending refund** is an attempt with `operation` `refund` and `result` `pending`, and it counts in `totals.refund_pending`. If the payment provider rejects it, the same attempt becomes `result` `failed` and leaves the totals.
+- **Not listed:** attempts Ottu records for its own bookkeeping where no payment provider ran, such as a cash on delivery acknowledgement.
+- **Not listed:** the wallet part of a split payment. It is in `wallets`.
+- **A removed connector:** an attempt whose connector was later removed is still listed, with an empty `connector`.
+
+### Answers {#responses}
+
+`200` carries the payment object. Every other status carries an error in the [error format](/errors#format):
+
+- **`400`** No identifier, an invalid field, a payment in a state the status query does not apply to (for example `canceled`), or a payment with no attempts yet, unless it has expired (an expired payment with no attempts answers `200` with `status` `expired` and an empty `attempts` list). These errors have `attr` `null`.
+- **`401`** [`not_authenticated`](/errors#not_authenticated).
+- **`403`** [`permission_denied`](/errors#permission_denied): the `payment.inquiry` permission is missing, or the [IP allowlist](/developers/operations#rules-every-call-follows) refused the call.
+- **`404`** [`payment_not_found`](/errors#payment_not_found): an unknown identifier, or a payment of another unit when your API user is limited to units.
+- **`500`** [`server_error`](/errors#server_error).
 
 ## Best Practices
 
-#### Stay within request limits
-
-Respect the [throttling rules](#throttling-rules). Schedule inquiry calls based on gateway timing, not on arbitrary intervals.
-
-#### Understand the webhook response
-
-The Payment Status Query API response mirrors the [payment webhook payload](/developers/webhooks/payment-events). Familiarize yourself with the response structure before integrating.
-
-#### Use the correct identifier
-
-Provide `session_id` (preferred — always present) or `order_no`. At least one is required.
-
-#### Consider the payment transaction state
-
-`paid` and `authorized` payment transactions return status immediately. For other states, Ottu queries the gateway — factor in the gateway's session expiration time when scheduling your inquiry.
-
-## Migrate to v3 {#migrate-to-v3}
-
-The [Payment Status Query v3](/developers/payments/psq-v3) asks the same question with the same permission. This is what changes in your code.
-
-#### The endpoint {#migrate-endpoint}
-
-**v2:** `POST /b/pbl/v2/inquiry/`. **v3:** `POST /b/pbl/v3/inquiry/`.
-
-#### The answer lists every attempt {#migrate-answer}
-
-**v2:** the payment webhook body, with one current attempt. **v3:** the [payment object](/developers/payments/psq-v3#payment-object), with `totals` and every attempt, oldest first.
-
-#### An unknown payment is a `404` {#migrate-not-found}
-
-**v2:** `400`. **v3:** `404 payment_not_found`.
-
-#### One error format {#migrate-errors}
-
-**v2:** free text. **v3:** the [v3 error format](/errors#format).
-
-#### `refund_queued` is `refund_pending` {#migrate-refund-pending}
-
-A refund the gateway has not confirmed yet is `refund_pending` in v3. `invalided` is `invalidated`.
-
-#### The IP allowlist is checked {#migrate-ip-allowlist}
-
-**v2:** not checked. **v3:** checked, as on [Operations v3](/developers/operations-v3#rules-every-call-follows).
+- **Let webhooks tell you.** Ask the status query when a webhook is missing, or after a `502` or `504`.
+- **Reconcile on `totals`.** `paid` minus `refunded` and `voided` is what you kept.
+- **Match refunds on `connector.reference_number`**, the id Ottu sent to the payment provider. It is the line in the payment provider's settlement report.
+- **Ignore unknown keys, and unknown `operation` and `result` values.** New ones can be added.
 
 ## FAQ
 
 <FAQ>
-  <FAQItem question="What are the prerequisites?">
-    At least one payment gateway that supports status checks, and familiarity with the [payment webhook response](/developers/webhooks/payment-events) format.
+  <FAQItem question="How do I find out if my refund happened after a 504?">
+    Ask for the payment and look for an entry in `attempts` with `operation` `refund`, then check `totals.refunded` and `totals.refund_pending`. If the refund is there, do not send it again. If it is not, retry with a **new** `Idempotency-Key`. See [After a 502 or 504](/developers/operations#after-504).
   </FAQItem>
-  <FAQItem question="What authentication does the Payment Status Query API support?">
-    Both [API Key](/developers/getting-started/authentication#api-key-auth) and [Basic Authentication](/developers/getting-started/authentication#basic-auth). No special permissions required for Basic Auth beyond `payment.inquiry`.
+  <FAQItem question="Why is there no result at the root of the answer?">
+    A payment can have many attempts, so there is no single current one. Read the payment's `status`, and walk `attempts` for the details.
   </FAQItem>
-  <FAQItem question="Which payment transaction states can I inquire?">
-    You can trigger the inquiry for `pending`, `attempted`, `failed`, or `expired` states. For `paid` or `authorized`, the status is returned immediately without querying the gateway. See [Payment States](/developers/reference/payment-states).
+  <FAQItem question="Is the answer the same as a webhook event?">
+    The payment keys are the same. An event describes one moment, with one attempt's keys beside the payment's. This answer describes the whole payment and lists every attempt.
   </FAQItem>
-  <FAQItem question="How does Ottu handle payment transactions with outdated states?">
-    If a payment transaction is still in `pending`, `attempted`, `failed`, or `expired`, Ottu queries the payment gateway for the latest status and updates accordingly.
-  </FAQItem>
-  <FAQItem question="What if multiple gateways were attempted?">
-    All gateways that support status checks are queried, ensuring you receive the most up-to-date status regardless of which gateway the customer used.
-  </FAQItem>
-  <FAQItem question="Are there throttling limits?">
-    Yes. See [Throttling Rules](#throttling-rules) — per-transaction limits (grace period, 30-min intervals, max 3/day) plus a global rate limit of 30 requests/minute.
-  </FAQItem>
-  <FAQItem question="What identifiers do I need?">
-    At least one of `session_id` or `order_no`. Prefer `session_id` as it's always available in the [Checkout API](/developers/payments/checkout-api) response.
+  <FAQItem question="Does it ask the payment provider?">
+    Yes, for a payment that is `pending`, `attempted`, `failed` or `expired`, on the connectors that support a status check. A `paid` or `authorized` payment is answered straight away.
   </FAQItem>
 </FAQ>
 
 ## What's Next?
 
-- [**Payment Events**](/developers/webhooks/payment-events) — Webhook notifications triggered by payment state changes
-- [**Payment States**](/developers/reference/payment-states) — Complete state machine reference
-- [**Operations**](/developers/operations) — Refund, capture, void, cancel payment transactions
-- [**Checkout API**](/developers/payments/checkout-api) — Create payment transactions to inquire about
+- [**Operations**](/developers/operations): refund, capture, void, cancel, expire and delete.
+- [**Reconciliation**](/developers/webhooks#reconciliation): which fields to match for payments, refunds and settlements.
+- [**Error reference**](/errors): every error code and what to do.
+- [**Payment states**](/developers/reference/payment-states): what each `status` means.
+- [**Boost your integration**](/developers/getting-started/#boost-your-integration): the SDKs and tools that speed it up.

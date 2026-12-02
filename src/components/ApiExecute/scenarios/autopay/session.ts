@@ -69,7 +69,7 @@ async function lookUpGateway(): Promise<StepRun> {
   const methods = await callPaymentMethods(GATEWAY_QUERY);
   const pgCodes = extractPgCodes(methods);
   if (pgCodes.length === 0) {
-    throw new Error("No auto-debit gateway is enabled for the demo merchant.");
+    throw new Error("No auto-debit connector is enabled for the demo merchant.");
   }
   patchSession({ pgCodes });
   return { body: paymentMethodsBody(GATEWAY_QUERY), response: methods };

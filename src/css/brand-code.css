@@ -19,8 +19,8 @@ html:is(
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
     [class~="docs-doc-id-developers/webhooks/legacy"],
-    [class~="docs-doc-id-developers/operations-v3"],
-    [class~="docs-doc-id-developers/payments/psq-v3"],
+    [class~="docs-doc-id-developers/operations"],
+    [class~="docs-doc-id-developers/payments/psq"],
     [class~="docs-doc-id-developers/reference/v3-errors"]
   ) {
   --ottu-brand-dark: #302f37;
@@ -46,8 +46,8 @@ html[data-theme="dark"]:is(
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
     [class~="docs-doc-id-developers/webhooks/legacy"],
-    [class~="docs-doc-id-developers/operations-v3"],
-    [class~="docs-doc-id-developers/payments/psq-v3"],
+    [class~="docs-doc-id-developers/operations"],
+    [class~="docs-doc-id-developers/payments/psq"],
     [class~="docs-doc-id-developers/reference/v3-errors"]
   ) {
   --ottu-brand-dark: var(--ifm-code-color);
@@ -67,8 +67,8 @@ html:is(
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
     [class~="docs-doc-id-developers/webhooks/legacy"],
-    [class~="docs-doc-id-developers/operations-v3"],
-    [class~="docs-doc-id-developers/payments/psq-v3"],
+    [class~="docs-doc-id-developers/operations"],
+    [class~="docs-doc-id-developers/payments/psq"],
     [class~="docs-doc-id-developers/reference/v3-errors"]
   )
   :is(.theme-code-block pre, pre.theme-code-block)

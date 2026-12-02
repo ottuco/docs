@@ -52,7 +52,7 @@ Child transactions are created when a merchant performs an operation (capture, r
 | Child State         | Parent State      | Description                                                                                                              |
 | ------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **Paid**            | Authorized        | A portion or all of the authorized amount has been captured. A child transaction record is created to track the capture. |
-| **Refunded**        | Authorized / Paid | A partial or full refund has been returned to the customer (to the original gateway or to the customer's [wallet](/business/wallet#refund-to-wallet)). |
+| **Refunded**        | Authorized / Paid | A partial or full refund has been returned to the customer (to the original payment provider or to the customer's [wallet](/business/wallet#refund-to-wallet)). |
 | **Refund-queued**   | Authorized / Paid | The refund is awaiting bank approval.                                                                                    |
 | **Refund-rejected** | Authorized / Paid | The bank did not approve the refund.                                                                                     |
 | **Voided**          | Authorized        | The authorized amount has been reversed. The full amount (including any fee) is returned to the customer.                |
@@ -79,7 +79,7 @@ Each attempt has its own state, separate from the parent transaction state:
 | **Failed**    | Payment failed (insufficient funds, card declined, etc.). The number of allowed attempts depends on the payment configuration. |
 | **Canceled**  | The customer clicked the cancel button.                                                                                        |
 | **Success**   | The payment attempt was successful.                                                                                            |
-| **Error**     | A payment gateway error occurred (service unavailable, network issue, etc.).                                                   |
+| **Error**     | A payment provider error occurred (service unavailable, network issue, etc.).                                                   |
 | **COD**       | Cash on Delivery was selected.                                                                                                 |
 
 :::note
@@ -108,4 +108,4 @@ Understanding how parent transaction states and attempt states interact is key:
 - [Transaction Insights](/business/payment-management/transaction-insights) -- Review amounts, fees, and dashboard charts
 - [Operations](/business/operations) -- Perform captures, refunds, and voids
 - [Notifications & Timing](/business/payment-management/notifications-timing) -- Configure when notifications are sent for each state change
-- [Search & Filter Payments](/business/payment-management/search-and-filter) -- Find transactions by state, user, or gateway
+- [Search & Filter Payments](/business/payment-management/search-and-filter) -- Find transactions by state, user, or connector

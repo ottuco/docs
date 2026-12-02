@@ -34,7 +34,7 @@ Auto-debit puts you in charge of the schedule — your system decides when each 
 
 Before implementing auto-debit, ensure you have:
 
-- A [Payment Gateway](/developers/payments/payment-methods/) with auto-debit capability enabled
+- A [connector](/developers/payments/payment-methods/) with auto-debit capability enabled
 - The [Checkout API](/developers/payments/checkout-api/) for creating payment sessions
 - [Tokenization](/developers/cards-and-tokens/tokenization/) set up — cards must be tokenized before they can be auto-debited
 - A [webhook endpoint](/developers/webhooks/) configured to receive payment notifications
@@ -95,7 +95,7 @@ Experience the complete recurring payment lifecycle. Save a test card, watch the
 <StepGuide steps={[
   {
     title: "Discover Payment Methods",
-    description: <>Before creating a session, call the <a href="/developers/payments/payment-methods/">Payment Methods API</a> with <code>auto_debit: true</code> to discover which gateways support tokenization and auto-debit.<br /><br /><pre><code>{`POST /b/pbl/v2/payment-methods/
+    description: <>Before creating a session, call the <a href="/developers/payments/payment-methods/">Payment Methods API</a> with <code>auto_debit: true</code> to discover which connectors support tokenization and auto-debit.<br /><br /><pre><code>{`POST /b/pbl/v2/payment-methods/
 
 {
   "plugin": "payment_request",
@@ -135,7 +135,7 @@ Experience the complete recurring payment lifecycle. Save a test card, watch the
   },
   {
     title: "Collect Card Details",
-    description: <>Collect the customer's card using one of these options:<br /><br />• <strong><a href="../payments/checkout-sdk/">Checkout SDK</a></strong> (recommended) — initialize with the <code>session_id</code><br />• <strong>Redirect to <code>checkout_url</code></strong> — sends the customer to Ottu's hosted checkout page<br />• <strong>Redirect to <code>payment_methods.redirect_url</code></strong> — sends the customer directly to a specific gateway's card entry page</>,
+    description: <>Collect the customer's card using one of these options:<br /><br />• <strong><a href="../payments/checkout-sdk/">Checkout SDK</a></strong> (recommended) — initialize with the <code>session_id</code><br />• <strong>Redirect to <code>checkout_url</code></strong> — sends the customer to Ottu's hosted checkout page<br />• <strong>Redirect to <code>payment_methods.redirect_url</code></strong> — sends the customer directly to a specific payment provider's card entry page</>,
   },
   {
     title: "Receive Webhook with Token",
@@ -242,7 +242,7 @@ Common failure reasons:
 
 - **Insufficient funds** — retry after a delay
 - **Expired card** — request card update from customer
-- **Gateway decline** — check with payment gateway for details
+- **Payment provider decline** — check with the payment provider for details
 - **Token invalidated** — requires new CIT to re-establish
 
 #### Pre-Charge Notifications

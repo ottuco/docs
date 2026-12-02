@@ -59,6 +59,7 @@ Lead with what the feature does for their business. No code. Dashboard-focused w
 - **Demo `merchant_id`** — code samples that show the Checkout SDK `merchant_id` parameter MUST use `ksa.ottu.dev` (the demo merchant on Ottu's KSA dev environment). Existing usage in `docs/developers/payments/checkout-sdk/web.mdx` is the canonical reference.
 - **API base URLs in code samples** — never hardcode `https://ksa.ottu.dev` in fenced code blocks. Import `OTTU_CONNECT_BASE_URL` from `@site/src/constants/api` and render the sample with `<CodeBlock>` template literals. (`OTTU_DEV_BASE_URL` is a deprecated alias that now resolves to the same URL — prefer `OTTU_CONNECT_BASE_URL` in new code.) Canonical reference: `docs/developers/payments/wallet/index.mdx`.
 - **Multi-language code tabs** — use Docusaurus `<Tabs>` with `groupId="language"` in this order: cURL, Python, Node.js, PHP
+- **Words: connector and Payment Status Query** — prose says **connector** for what links a merchant to a payment provider, and **payment provider** for the bank or processor itself (never "payment gateway", "gateway" or "PG"). Say **Payment Status Query (PSQ)** at its first mention on a page and **PSQ** after (never "inquiry"). API field, endpoint, tool and permission names keep their real names (`pg_codes`, `/inquiry/`, `payment.inquiry`) until Connect renames them, and so do product names (Mastercard Payment Gateway Services, Ottu PG) and dashboard labels quoted as the screen shows them. Ticket #161248.
 - **Self-contained** — don't redirect the reader to another page for essential information; include the key context on the current page with a link for deeper reading
 
 ### Developer Documentation
@@ -339,9 +340,10 @@ Use the `/mermaid` skill (`~/.claude/commands/mermaid.md`, global) for the full 
 ### Actors
 
 - **Merchant** — the business integrating with Ottu. Calls server-side APIs (Checkout, User Cards, Auto-Debit, Operations). The primary audience of developer documentation. The merchant's backend creates payment sessions, receives webhook notifications, and initiates operations like refunds or auto-debit charges.
-- **Customer** — the end user making a payment. Interacts only with the checkout UI (Checkout SDK, redirect to hosted page, or payment gateway page). **Never calls Ottu's API directly.** The customer enters card details, authenticates (3DS), and sees payment results.
-- **Ottu** — the payment platform. Provides APIs, SDKs, hosted checkout pages, and webhook notifications. Sits between the merchant and the payment gateway.
-- **Payment Gateway (PG)** — the bank or processor behind the scenes (e.g., KNET, MPGS, Cybersource). Configured by Ottu staff; the merchant receives `pg_codes` to reference gateways in API calls.
+- **Customer** — the end user making a payment. Interacts only with the checkout UI (Checkout SDK, redirect to hosted page, or the payment provider's page). **Never calls Ottu's API directly.** The customer enters card details, authenticates (3DS), and sees payment results.
+- **Ottu** — the payment platform. Provides APIs, SDKs, hosted checkout pages, and webhook notifications. Sits between the merchant and the payment provider.
+- **Payment provider** — the bank or processor behind the scenes (e.g., KNET, MPGS, Cybersource).
+- **Connector** — what links a merchant to a payment provider. Configured by Ottu staff; the merchant receives connector codes, which API calls pass as `pg_codes`.
 - **Microservices (AutoPay, Wallet, …) are never actors.** Merchants and customers only see Ottu. Name a microservice only as the feature ("AutoPay subscriptions"); the system that charges, emails, or hosts is always Ottu. Diagrams never draw a microservice as its own lane or box.
 
 ### Key Flow Pattern
@@ -352,7 +354,7 @@ Every payment follows this pattern — always get this right in documentation:
 2. **Ottu → Merchant**: Returns `session_id`, `checkout_url`, and/or SDK initialization data
 3. **Merchant → Customer**: Presents the checkout UI (SDK embed, redirect, or link)
 4. **Customer → Ottu**: Customer interacts with checkout (enters card, authenticates)
-5. **Ottu → PG**: Ottu processes the payment through the gateway
+5. **Ottu → payment provider**: Ottu processes the payment through the merchant's connector
 6. **Ottu → Merchant**: Sends result via webhook to merchant's `webhook_url`
 7. **Ottu → Customer**: Redirects customer to merchant's `redirect_url`
 

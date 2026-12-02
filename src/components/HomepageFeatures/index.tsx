@@ -21,11 +21,11 @@ const FeatureList: FeatureItem[] = [
     ),
   },
   {
-    title: 'Multi-Gateway Support',
+    title: 'Multi-Connector Support',
     Svg: require('@site/static/img/ottu-gateway.svg').default,
     description: (
       <>
-        Connect to multiple payment gateways through a single integration. 
+        Connect to multiple payment providers through a single integration. 
         Smart routing, failover, and real-time monitoring ensure maximum success rates.
       </>
     ),

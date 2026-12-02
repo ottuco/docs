@@ -7,13 +7,17 @@ sidebar_label: Payment Request
 
 The Payment Request plugin lets you create individual payment links and share them with customers via email, SMS, or any messaging channel. Customers pay through a secure hosted checkout page — no code required on your side.
 
+:::tip
+Looking for the steps to create a payment link and send it by SMS, email or WhatsApp? See [Create a Payment Link and Send It to Your Customer](./create-payment-link.md).
+:::
+
 ## Key Characteristics
 
 - **Simple creation** — Fill out minimal details to generate a payment request directly from the dashboard.
-- **Multiple gateway options** — Choose from any [payment gateway](../payments/gateways.mdx) configured on your Ottu account.
+- **Multiple connector options** — Choose from any [connector](../payments/gateways.mdx) configured on your Ottu account.
 - **Shareable links** — Each request generates a unique, secure link you can send through any channel.
 - **Transaction tracking** — Monitor payment status in real time from the [Payment Management](../payment-management/index.md) section.
-- **Security built in** — All transactions are processed through PCI-compliant payment gateways.
+- **Security built in** — All transactions are processed through PCI-compliant payment providers.
 
 ## Plugin Configuration
 
@@ -123,6 +127,7 @@ Use custom fields to capture order-specific information (e.g., delivery address,
 
 ## What's Next?
 
+- [Create & Send a Payment Link](./create-payment-link.md) — Step-by-step: create a link and send it by SMS, email or WhatsApp
 - [E-Commerce](./e-commerce.mdx) — Integrate Ottu directly with your online store
 - [Bulk Payment Request](./bulk-payment-request.mdx) — Send payment requests to multiple customers at once
 - [Payment Management](../payment-management/index.md) — Track and manage all your transactions

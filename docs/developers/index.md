@@ -1,14 +1,14 @@
 # Introduction
 
-Ottu provides a unified payment API — integrate once, and we handle the complexity of multiple payment gateways, currencies, and payment methods behind a single interface.
+Ottu provides a unified payment API — integrate once, and we handle the complexity of multiple payment providers, currencies, and payment methods behind a single interface.
 
 ## Key Concepts
 
 Before diving into the technical details, familiarize yourself with a few concepts that recur throughout the documentation.
 
-#### Payment Gateway
+#### Connector {#payment-gateway}
 
-In Ottu, a payment gateway holds the MID (Merchant Identification Number) credentials provided by your bank. Our staff handle gateway configuration and provide you with the [pg_codes](payments/payment-methods.md#activating-payment-gateway-codes) needed for the API. You can also fetch these codes dynamically using the [Payment Methods API](payments/payment-methods.md).
+In Ottu, a connector holds the MID (Merchant Identification Number) credentials provided by your bank. Our staff handle connector configuration and provide you with the [pg_codes](payments/payment-methods.md#activating-payment-gateway-codes) needed for the API. You can also fetch these codes dynamically using the [Payment Methods API](payments/payment-methods.md).
 
 #### Currency Configuration
 
@@ -40,7 +40,7 @@ Based on your use case, start with the section that fits:
 
 - **Apple Pay, Google Pay, Digital Wallets** — These work through the [Checkout SDK](payments/checkout-sdk/index.md), which automatically enables supported services on your website or app.
 
-- **Refund, Capture, or Void** — After familiarizing yourself with the [Checkout API](payments/checkout-api.mdx), see the [Operations](operations.md) section. Set up [Operation Webhooks](webhooks/operation-events.md) to get notified about operation results.
+- **Refund, Capture, or Void** — After familiarizing yourself with the [Checkout API](payments/checkout-api.mdx), see the [Operations](/developers/operations) section. Set up [Operation Webhooks](webhooks/operation-events.md) to get notified about operation results.
 
 - **Subscriptions & Recurring Payments** — See [User Cards](cards-and-tokens/user-cards.mdx) for saving payment methods and [Recurring Payments](cards-and-tokens/recurring-payments.mdx) for auto-debit flows.
 

@@ -181,7 +181,7 @@ export default function AutoPayDemoInner() {
       });
       const pgCodes = extractPgCodes(methods);
       if (pgCodes.length === 0) {
-        throw new Error("No auto-debit gateway is enabled for the demo merchant.");
+        throw new Error("No auto-debit connector is enabled for the demo merchant.");
       }
       const createReq = buildAutoPayRequest(orderId, customerId, pgCodes);
       const { type, pg_codes, ...extra } = createReq;

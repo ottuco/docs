@@ -45,12 +45,12 @@ const lanes: StoryLane[] = [
     icon: mdiShieldCheckOutline,
     chip: "Ottu's part",
     about: {
-      does: "Hosts the checkout, picks the gateway, and sends you the result.",
-      relies: "Your API call, and the gateways set up for you.",
+      does: "Hosts the checkout, picks the connector, and sends you the result.",
+      relies: "Your API call, and the connectors set up for you.",
     },
   },
   {
-    title: "Bank / gateway",
+    title: "Bank / provider",
     icon: mdiBankTransfer,
     chip: "Bank's part",
     about: {
@@ -94,12 +94,12 @@ const steps: StoryStep[] = [
   },
   {
     lane: 2,
-    title: "Picks the best gateway",
+    title: "Picks the best connector",
     sub: "Smart routing",
     icon: mdiSourceBranch,
     tone: "accent",
     detail:
-      "Ottu sends the payment through the gateway set up for this payment.",
+      "Ottu sends the payment through the connector set up for this payment.",
   },
   {
     lane: 3,
@@ -147,7 +147,7 @@ const journeys: StoryJourney[] = [
       { step: 2, text: "You make one Checkout API call." },
       { step: 3, text: "Ottu shows the checkout, on your page or hosted." },
       { step: 4, text: "Your customer pays." },
-      { step: 5, text: "Ottu routes the payment to a gateway." },
+      { step: 5, text: "Ottu routes the payment to a connector." },
       { step: 6, text: "The bank approves." },
       { step: 7, text: "Ottu sends you the signed result." },
       { step: 8, text: "You ship the order." },

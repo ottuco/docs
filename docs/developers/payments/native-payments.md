@@ -20,9 +20,9 @@ Use Native Payments when you want full control of the client experience (web or 
 A payment payload can be:
 
 - Wallet payment data (e.g., Apple Pay paymentData, Google Pay paymentMethodData) — typically encrypted by the wallet.
-- Gateway token / network token (card-on-file or one-click use cases) — not necessarily encrypted.
+- Payment provider token / network token (card-on-file or one-click use cases) — not necessarily encrypted.
 
-Ottu processes the payload with the configured gateway and returns a normalized callback result.
+Ottu processes the payload with the configured connector and returns a normalized callback result.
 
 :::tip[Boost Your Integration]
 Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/developers/getting-started/#boost-your-integration) for all available options.
@@ -31,15 +31,15 @@ Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/
 ## When to Use
 
 - Apple Pay or Google Pay buttons are rendered and managed by you.
-- Existing tokenization has already been implemented and needs to be used to charge with a gateway token.
-- Granular, SDK-less control of the UX is required, while Ottu's orchestration and gateway integrations are still leveraged.
+- Existing tokenization has already been implemented and needs to be used to charge with a payment provider token.
+- Granular, SDK-less control of the UX is required, while Ottu's orchestration and connector integrations are still leveraged.
 
 ## Setup
 
 - A valid [session_id](/developers/payments/checkout-api/) obtained from the [Checkout API](/developers/payments/checkout-api/).
-- A Merchant Gateway ID (MID) with the payment service activated and properly configured in Ottu.
+- A Merchant ID (MID) with the payment service activated and properly configured in Ottu.
 
-If multiple gateways are configured, always include the [pg_code](/developers/payments/checkout-api/) corresponding to the MID that has the target payment service enabled.\
+If multiple connectors are configured, always include the [pg_code](/developers/payments/checkout-api/) corresponding to the MID that has the target payment service enabled.\
 **Example:**\
 If a transaction has `knet` and `mpgs` `pg_code` but only `knet` supports Apple Pay, you must send \
 `pg_code`: `knet` when calling the Apple Pay endpoint.
@@ -54,15 +54,15 @@ If a transaction has `knet` and `mpgs` `pg_code` but only `knet` supports Apple 
 
 ### Configuring your native wallet from the session response
 
-Before you can render an Apple Pay or Google Pay button, you have to build the wallet's payment request. Several of those values — the gateway identifier, the gateway merchant ID, your wallet merchant ID — **must come from Ottu, not from your own configuration**. Ottu already returns them per transaction in the session response, so you never have to hardcode them.
+Before you can render an Apple Pay or Google Pay button, you have to build the wallet's payment request. Several of those values — the connector identifier, the payment provider's merchant ID, your wallet merchant ID — **must come from Ottu, not from your own configuration**. Ottu already returns them per transaction in the session response, so you never have to hardcode them.
 
 :::warning[`gateway_merchant_id` is not your wallet `merchant_id`]
 These are two different values and they are **not interchangeable**:
 
-- **`gateway_merchant_id`** — the **payment gateway's** merchant identifier (for example, your MPGS merchant ID). This is what goes into the wallet's gateway tokenization setting (`gatewayMerchantId` for Google Pay).
+- **`gateway_merchant_id`** — the **payment provider's** merchant identifier (for example, your MPGS merchant ID). This is what goes into the wallet's payment provider tokenization setting (`gatewayMerchantId` for Google Pay).
 - **`merchant_id`** — your **wallet** (Google / Apple) merchant identifier (for example, a Google Pay `BCR2DN…` ID). It is used only for the wallet's own merchant info.
 
-Putting the wallet `merchant_id` where the gateway expects `gateway_merchant_id` is a common, hard-to-diagnose mistake: the wallet sheet renders and produces a token, but the gateway rejects that token at the payment step (MPGS, for example, returns *"not authorized to use this Google Pay payment token"*). Always read both values from the session response per transaction — never hardcode them.
+Putting the wallet `merchant_id` where the payment provider expects `gateway_merchant_id` is a common, hard-to-diagnose mistake: the wallet sheet renders and produces a token, but the payment provider rejects that token at the payment step (MPGS, for example, returns *"not authorized to use this Google Pay payment token"*). Always read both values from the session response per transaction — never hardcode them.
 :::
 
 #### Where the fields live
@@ -78,7 +78,7 @@ Map each `payment_services[]` field to its [Google Pay](https://developers.googl
 | `payment_services[]` field | Google Pay setting | Notes |
 |---|---|---|
 | `gateway` | tokenization `gateway` | e.g. `mpgs` |
-| `gateway_merchant_id` | tokenization `gatewayMerchantId` | the **gateway's** merchant ID — *not* your Google merchant ID |
+| `gateway_merchant_id` | tokenization `gatewayMerchantId` | the **payment provider's** merchant ID — *not* your Google merchant ID |
 | `merchant_id` | `merchantInfo.merchantId` | your Google Pay (`BCR2DN…`) merchant ID |
 | `merchant_name` | `merchantInfo.merchantName` | display name |
 | `environment` | Google Pay environment | `PRODUCTION` / `TEST` |
@@ -103,10 +103,10 @@ Apple Pay's `payment_services[]` entry has a **different field set** — verifie
 | `session_id` | Ottu session | used for the merchant-session validation step |
 | `validation_url` | Ottu validation endpoint | your client calls this to validate the Apple Pay merchant session before showing the sheet |
 
-:::note Apple Pay does not expose gateway tokenization fields
+:::note Apple Pay does not expose payment provider tokenization fields
 Unlike Google Pay, the Apple Pay entry does **not** contain `gateway` or `gateway_merchant_id`, and there is **no `environment` field**:
 
-- The gateway tokenization (the equivalent of Google Pay's `gatewayMerchantId`) is handled by Ottu server-side during the merchant-session validation (`validation_url`) and decryption — you do not set it in the client payment request.
+- The payment provider tokenization (the equivalent of Google Pay's `gatewayMerchantId`) is handled by Ottu server-side during the merchant-session validation (`validation_url`) and decryption — you do not set it in the client payment request.
 - The Apple Pay environment (sandbox vs. production) is determined by the Apple account and device, not by a value in the response.
 :::
 
@@ -248,7 +248,7 @@ This is distinct from the [`Tracking-Key`](/developers/operations#step-by-step) 
 The general [Setup](#setup) prerequisites and [checklist](#checklist) apply to all providers below.
 
 :::danger
-Never modify wallet payloads (Apple Pay, Google Pay) — any change invalidates token decryption. Always include [pg_code](/developers/payments/checkout-api/) if multiple gateways are configured.
+Never modify wallet payloads (Apple Pay, Google Pay) — any change invalidates token decryption. Always include [pg_code](/developers/payments/checkout-api/) if multiple connectors are configured.
 :::
 
 <Tabs groupId="native-payment-provider" queryString>
@@ -257,7 +257,7 @@ Never modify wallet payloads (Apple Pay, Google Pay) — any change invalidates 
 1. Configure Apple Pay on the client side (iOS / web).
 2. Collect the encrypted `paymentData` object from Apple Pay.
 3. Send the payload with the [session_id](/developers/payments/checkout-api/) to `POST /b/pbl/v2/payment/apple-pay/`.
-4. Ottu processes via the configured Apple Pay gateway and returns a unified result (`succeeded`, `failed`).
+4. Ottu processes via the configured Apple Pay connector and returns a unified result (`succeeded`, `failed`).
 
 </TabItem>
 <TabItem value="google-pay" label="Google Pay">
@@ -265,7 +265,7 @@ Never modify wallet payloads (Apple Pay, Google Pay) — any change invalidates 
 1. Configure Google Pay on the client side (Android / web).
 2. Collect the wallet payment payload (`paymentMethodData`, `email`, `addresses`, etc.).
 3. Send the payload with the [session_id](/developers/payments/checkout-api/) to `POST /b/pbl/v2/payment/google-pay/`.
-4. Ottu processes through the configured gateway and returns a normalized response.
+4. Ottu processes through the configured connector and returns a normalized response.
 
 :::warning
 If the response contains `type: "iframe"`, render it for 3D Secure authentication.
@@ -277,7 +277,7 @@ If the response contains `type: "iframe"`, render it for 3D Secure authenticatio
 1. Ensure the token is active and usable for the merchant.
 2. Use an existing [session_id](/developers/payments/checkout-api/) created via the [Checkout API](/developers/payments/checkout-api/).
 3. Send the token in the `token` field to `POST /b/pbl/v2/payment/auto-debit/`.
-4. Ottu processes the payment with the configured gateway and returns the callback result.
+4. Ottu processes the payment with the configured connector and returns the callback result.
 
 Supports CIT ([Cardholder Initiated](/developers/cards-and-tokens/recurring-payments/)) and MIT ([Merchant Initiated](/developers/cards-and-tokens/recurring-payments/)) transactions.
 
@@ -326,7 +326,7 @@ Select the payment provider to see its full interactive API schema:
     Use the [Payment Status Query API](/developers/payments/psq/).
   </FAQItem>
 
-  <FAQItem question="What if my transaction has multiple gateway codes?">
+  <FAQItem question="What if my transaction has multiple connector codes?">
     Include the `pg_code` for the MID that has the corresponding payment service enabled (e.g., Apple Pay, Google Pay).
   </FAQItem>
 

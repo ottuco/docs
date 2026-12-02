@@ -1,16 +1,16 @@
 ---
-title: PG Capabilities
-sidebar_label: PG Capabilities
-description: The get_pg_capabilities MCP tool — discover which payment gateways and banks are available per country, with each gateway's funding sources, integration types, capabilities, wallets, and SSL requirement.
+title: Connector Capabilities
+sidebar_label: Connector Capabilities
+description: The get_pg_capabilities MCP tool — discover which connectors and banks are available per country, with each connector's funding sources, integration types, capabilities, wallets, and SSL requirement.
 ---
 
 import FAQ, { FAQItem } from "@site/src/components/FAQ";
 
-# PG Capabilities
+# Connector Capabilities
 
-`get_pg_capabilities` is an [MCP tool](./) on the Ottu Core server that lists the payment gateways ([PGs](/glossary/)) available in each country, the banks and providers that offer them, and what each gateway can do — funding sources, integration types, capabilities, supported wallets, and whether a paid SSL certificate is required.
+`get_pg_capabilities` is an [MCP tool](./) on the Ottu Core server that lists the [connectors](/glossary/) available in each country, the banks and payment providers that offer them, and what each connector can do — funding sources, integration types, capabilities, supported wallets, and whether a paid SSL certificate is required.
 
-It is built for **Agentic merchant onboarding**. When an agent sets up a new merchant, it first needs to know what is possible in the merchant's country: which gateways exist, which banks back them, and which features (tokenization, refunds, Apple Pay, …) they support. This tool is that discovery step — a single, static, global catalogue the agent can read before it configures anything. It returns no per-merchant data and changes nothing.
+It is built for **Agentic merchant onboarding**. When an agent sets up a new merchant, it first needs to know what is possible in the merchant's country: which connectors exist, which banks back them, and which features (tokenization, refunds, Apple Pay, …) they support. This tool is that discovery step — a single, static, global catalogue the agent can read before it configures anything. It returns no per-merchant data and changes nothing.
 
 :::warning Permission required
 The caller must hold the **`gateway.view_pgmid`** permission. Without it, the tool returns a permission-denied result — see [Errors](#errors).
@@ -22,13 +22,13 @@ Ottu offers SDKs and tools to speed up your integration. See [Getting Started](/
 
 ## When to Use
 
-- **Agentic onboarding** — let an agent discover the gateways and banks available in a merchant's country before configuring them.
-- **Country availability checks** — confirm whether a specific gateway (e.g. KNET, STC Pay, Tabby) is offered in a given country.
-- **Capability planning** — check up front whether a gateway supports tokenization, refunds, captures/voids, or a wallet such as Apple Pay before designing the payment flow.
-- **Provider/bank discovery** — enumerate the acquiring banks behind a gateway (for example, the seven banks that offer MPGS card processing in Kuwait).
+- **Agentic onboarding** — let an agent discover the connectors and banks available in a merchant's country before configuring them.
+- **Country availability checks** — confirm whether a specific connector (e.g. KNET, STC Pay, Tabby) is offered in a given country.
+- **Capability planning** — check up front whether a connector supports tokenization, refunds, captures/voids, or a wallet such as Apple Pay before designing the payment flow.
+- **Payment provider and bank discovery** — enumerate the acquiring banks behind a connector (for example, the seven banks that offer MPGS card processing in Kuwait).
 
 :::note Catalogue vs. live availability
-This tool describes what is **possible** — a global, static catalogue of gateways, banks, and capabilities. To discover the gateways actually **active for a live checkout session** (filtered by currency, plugin, or customer), use the runtime [Payment Methods API](/developers/payments/payment-methods) instead.
+This tool describes what is **possible** — a global, static catalogue of connectors, banks, and capabilities. To discover the connectors actually **active for a live checkout session** (filtered by currency, plugin, or customer), use the runtime [Payment Methods API](/developers/payments/payment-methods) instead.
 :::
 
 ## Guide
@@ -39,15 +39,15 @@ This tool describes what is **possible** — a global, static catalogue of gatew
 %%{init: {"theme": "base", "themeVariables": {"background": "#F4F4F4", "primaryColor": "#FAFAFA", "primaryTextColor": "#302F37", "primaryBorderColor": "#BFBFBF", "lineColor": "#302F37", "secondaryColor": "#FAFAFA", "tertiaryColor": "#FAFAFA"}}}%%
 graph LR
     A([Onboarding agent]) --> B[get_pg_capabilities]
-    B --> C{{Gateways, banks<br/>& capabilities<br/>per country}}
+    B --> C{{Connectors, banks<br/>& capabilities<br/>per country}}
     C --> D([Configure merchant])
 
     classDef accent fill:#0B82BE,color:#FFFFFF,stroke:#302F37
     class B accent
 ```
 
-1. **The agent calls `get_pg_capabilities`** with an optional country and gateway.
-2. **Ottu returns the matching slice of the catalogue** — the list of countries, one country's gateways, or a single gateway profile.
+1. **The agent calls `get_pg_capabilities`** with an optional country and connector.
+2. **Ottu returns the matching slice of the catalogue** — the list of countries, one country's connectors, or a single connector profile.
 3. **The agent uses the result** to decide what to configure for the merchant.
 
 ### Calling the tool
@@ -55,7 +55,7 @@ graph LR
 In practice you describe the goal and your MCP client picks the tool. A prompt such as:
 
 ```text title="Agent prompt"
-Which payment gateways can I use in Kuwait, and which banks back MPGS there?
+Which connectors can I use in Kuwait, and which banks back MPGS there?
 ```
 
 leads the client to issue a JSON-RPC `tools/call` over the [MCP connection](/developers/mcp-tools/#connecting):
@@ -72,7 +72,7 @@ leads the client to issue a JSON-RPC `tools/call` over the [MCP connection](/dev
 }
 ```
 
-The tool returns the [gateway profile](#response-reference) shown in [Mode 3](#mode-3) below. Both arguments are optional and drive the three usage modes; see [Parameters](#parameters).
+The tool returns the [connector profile](#response-reference) shown in [Mode 3](#mode-3) below. Both arguments are optional and drive the three usage modes; see [Parameters](#parameters).
 
 ## Parameters
 
@@ -81,7 +81,7 @@ Both parameters are optional strings. Inputs are trimmed and lower-cased, so `" 
 | Parameter | Type | Required | Example values | Description |
 |-----------|------|----------|----------------|-------------|
 | `country` | string | No | `kw`, `ksa`, `uae`, `om`, `bh` | Country code. Omit to list every supported country. See the [Countries](#countries) table. |
-| `pg` | string | No | `mpgs`, `knet`, `cybersource`, `stc_pay`, `tabby`, … | Gateway code. Requires `country`. Omit to list all gateways in the country. See the [Gateway codes](#gateway-codes) table. |
+| `pg` | string | No | `mpgs`, `knet`, `cybersource`, `stc_pay`, `tabby`, … | Connector code. Requires `country`. Omit to list all connectors in the country. See the [Connector codes](#gateway-codes) table. |
 
 The combination of the two parameters selects one of three [usage modes](#usage-modes).
 
@@ -92,8 +92,8 @@ The tool follows a progressive-disclosure pattern: the more you pass, the narrow
 | You pass | You get |
 |----------|---------|
 | _nothing_ | The list of supported countries |
-| `country` | Every gateway in that country |
-| `country` + `pg` | A single gateway profile |
+| `country` | Every connector in that country |
+| `country` + `pg` | A single connector profile |
 
 ### Mode 1 — List supported countries {#mode-1}
 
@@ -115,15 +115,15 @@ Call with no arguments to discover which countries the catalogue covers.
 }
 ```
 
-### Mode 2 — List a country's gateways {#mode-2}
+### Mode 2 — List a country's connectors {#mode-2}
 
-Pass a `country` to get every gateway available there, each as a full [profile](#response-reference). The example below is Oman, which offers a card gateway (Cybersource) and the local OmanNet debit scheme.
+Pass a `country` to get every connector available there, each as a full [profile](#response-reference). The example below is Oman, which offers a card connector (Cybersource) and the local OmanNet debit scheme.
 
 ```json title="Arguments"
 { "country": "om" }
 ```
 
-```json title="Response — one country's gateways"
+```json title="Response — one country's connectors"
 {
   "country": { "code": "om", "name": "Oman" },
   "gateways": [
@@ -161,15 +161,15 @@ Pass a `country` to get every gateway available there, each as a full [profile](
 }
 ```
 
-### Mode 3 — Inspect one gateway {#mode-3}
+### Mode 3 — Inspect one connector {#mode-3}
 
-Pass both `country` and `pg` to get a single gateway profile. The example below is MPGS in Kuwait — offered by seven banks, supporting tokenization plus refund/void/capture/inquiry, both hosted and onsite integration, and both Apple Pay and Google Pay.
+Pass both `country` and `pg` to get a single connector profile. The example below is MPGS in Kuwait — offered by seven banks, supporting tokenization plus refund/void/capture/Payment Status Query (PSQ), both hosted and onsite integration, and both Apple Pay and Google Pay.
 
 ```json title="Arguments"
 { "country": "kw", "pg": "mpgs" }
 ```
 
-```json title="Response — one gateway"
+```json title="Response — one connector"
 {
   "country": { "code": "kw", "name": "Kuwait" },
   "gateway": {
@@ -197,15 +197,15 @@ Pass both `country` and `pg` to get a single gateway profile. The example below 
 ```
 
 <details>
-<summary>Example — a Buy Now, Pay Later gateway (Tabby in Saudi Arabia)</summary>
+<summary>Example — a Buy Now, Pay Later connector (Tabby in Saudi Arabia)</summary>
 
-BNPL gateways look a little different: their only funding source is `post_paid_bnpl`, they integrate onsite, expose no post-payment capabilities or wallets, and `require_paid_ssl` is `null` (not applicable).
+BNPL connectors look a little different: their only funding source is `post_paid_bnpl`, they integrate onsite, expose no post-payment capabilities or wallets, and `require_paid_ssl` is `null` (not applicable).
 
 ```json title="Arguments"
 { "country": "ksa", "pg": "tabby" }
 ```
 
-```json title="Response — a BNPL gateway"
+```json title="Response — a BNPL connector"
 {
   "country": { "code": "ksa", "name": "Saudi Arabia" },
   "gateway": {
@@ -227,24 +227,24 @@ BNPL gateways look a little different: their only funding source is `post_paid_b
 
 ## Response reference
 
-Modes 2 and 3 return one or more **gateway profile** objects. A profile describes a single gateway as offered in a single country.
+Modes 2 and 3 return one or more **connector profile** objects. A profile describes a single connector as offered in a single country.
 
-### Gateway profile
+### Connector profile {#gateway-profile}
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `code` | string | Gateway code — see [Gateway codes](#gateway-codes). |
+| `code` | string | Connector code — see [Connector codes](#gateway-codes). |
 | `name` | object | Branded, customer-facing payment-method name as `{ "en": "...", "ar": "..." }`. May differ from the code — MPGS, for instance, is presented as "Credit/Debit Card". |
-| `providers` | array&lt;[Provider](#provider)&gt; | The banks/providers that offer this gateway in the country. Always at least one. |
-| `funding_sources` | array&lt;string&gt; | Funding sources the gateway settles — see [Funding source](#funding-source). |
+| `providers` | array&lt;[Provider](#provider)&gt; | The banks and payment providers that offer this connector in the country. Always at least one. |
+| `funding_sources` | array&lt;string&gt; | Funding sources the connector settles — see [Funding source](#funding-source). |
 | `integration_types` | array&lt;string&gt; | Supported integration styles — see [Integration type](#integration-type). |
 | `capabilities` | array&lt;string&gt; | Post-payment and lifecycle capabilities — see [Capability](#capability). May be empty. |
-| `supported_wallets` | array&lt;[Wallet](#wallet-object)&gt; | Wallets available through this gateway. May be empty. |
-| `require_paid_ssl` | boolean \| null | Whether the merchant domain needs a paid (CA-issued) SSL certificate. `null` for BNPL gateways, where it does not apply. |
+| `supported_wallets` | array&lt;[Wallet](#wallet-object)&gt; | Wallets available through this connector. May be empty. |
+| `require_paid_ssl` | boolean \| null | Whether the merchant domain needs a paid (CA-issued) SSL certificate. `null` for BNPL connectors, where it does not apply. |
 
 ### Provider
 
-An entry in a profile's `providers` array — a bank or provider that offers the gateway.
+An entry in a profile's `providers` array — a bank or payment provider that offers the connector.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -275,11 +275,11 @@ The tables below map every code the tool returns to its human label. Use the **c
 | `om` | Oman |
 | `bh` | Bahrain |
 
-### Gateway codes
+### Connector codes {#gateway-codes}
 
-The `pg` parameter accepts a gateway code. The catalogue currently covers the following gateways; the exact set available depends on the country.
+The `pg` parameter accepts a connector code. The catalogue currently covers the following connectors; the exact set available depends on the country.
 
-| Code | Gateway |
+| Code | Connector |
 |------|---------|
 | `mpgs` | MPGS (Mastercard Payment Gateway Services) card processing |
 | `knet` | KNET |
@@ -324,7 +324,7 @@ The `pg` parameter accepts a gateway code. The catalogue currently covers the fo
 | `capture` | Capture |
 | `void` | Void |
 | `refund` | Refund |
-| `inquiry` | Inquiry |
+| `inquiry` | Payment Status Query (PSQ) |
 
 ### Wallet
 
@@ -344,31 +344,31 @@ On any error the tool returns a JSON object with a single `error` key (see the s
 | `country` is not a supported code | `{ "error": "Unknown country: 'xx'. Supported: kw, ksa, om, bh, uae." }` |
 | `pg` is not offered in the given `country` | `{ "error": "Gateway 'paypal' is not available in 'kw'. Available: mpgs, knet, cybersource, ngenius, tabby, tamara." }` |
 
-The `Available: …` list in the last message is built from the gateways actually offered in the requested country, so it always reflects the live catalogue.
+The `Available: …` list in the last message is built from the connectors actually offered in the requested country, so it always reflects the live catalogue.
 
 ## FAQ
 
 <FAQ>
   <FAQItem question="Is the data per-merchant or global?">
-    Global. `get_pg_capabilities` reads a static, platform-wide catalogue of gateways, banks, and capabilities. It returns no merchant-specific configuration and performs no writes.
+    Global. `get_pg_capabilities` reads a static, platform-wide catalogue of connectors, banks, and capabilities. It returns no merchant-specific configuration and performs no writes.
   </FAQItem>
   <FAQItem question="How is this different from the Payment Methods API?">
-    This tool describes what is *possible* in a country. The [Payment Methods API](/developers/payments/payment-methods) returns the gateways actually *active* for a specific checkout session, filtered by currency, plugin, and customer. Use this tool to plan an onboarding; use Payment Methods at checkout time.
+    This tool describes what is *possible* in a country. The [Payment Methods API](/developers/payments/payment-methods) returns the connectors actually *active* for a specific checkout session, filtered by currency, plugin, and customer. Use this tool to plan an onboarding; use Payment Methods at checkout time.
   </FAQItem>
-  <FAQItem question="Why does the gateway name not match its code?">
-    The `code` (e.g. `mpgs`) identifies the gateway, while `name` is the branded label a customer sees at checkout (e.g. "Credit/Debit Card"). Match on `code`; display `name`.
+  <FAQItem question="Why does the connector name not match its code?">
+    The `code` (e.g. `mpgs`) identifies the connector, while `name` is the branded label a customer sees at checkout (e.g. "Credit/Debit Card"). Match on `code`; display `name`.
   </FAQItem>
   <FAQItem question="What does `require_paid_ssl: null` mean?">
-    `null` marks the field as not applicable — it appears on Buy Now, Pay Later gateways, which do not carry an SSL-certificate requirement. Card gateways return `true` or `false`.
+    `null` marks the field as not applicable — it appears on Buy Now, Pay Later connectors, which do not carry an SSL-certificate requirement. Card connectors return `true` or `false`.
   </FAQItem>
-  <FAQItem question="Can this tool create or change a gateway configuration?">
-    No. It is read-only and gated on a view permission. Configuring a gateway is a separate, deliberately gated action.
+  <FAQItem question="Can this tool create or change a connector configuration?">
+    No. It is read-only and gated on a view permission. Configuring a connector is a separate, deliberately gated action.
   </FAQItem>
 </FAQ>
 
 ## What's Next?
 
 - [**MCP Tools overview**](./) — connect to the Ottu Core MCP server and authenticate
-- [**Payment Methods**](/developers/payments/payment-methods) — discover gateways active for a live checkout session
-- [**Checkout API**](/developers/payments/checkout-api) — create a payment session once the merchant's gateways are configured
-- [**Operations**](/developers/operations) — refund, capture, and void payments through a configured gateway
+- [**Payment Methods**](/developers/payments/payment-methods) — discover connectors active for a live checkout session
+- [**Checkout API**](/developers/payments/checkout-api) — create a payment session once the merchant's connectors are configured
+- [**Operations**](/developers/operations) — refund, capture, and void payments through a configured connector

@@ -29,7 +29,7 @@ This page covers what Loyalty does for your business. The request fields, webhoo
 4. **The reward is issued** to the customer's account at the loyalty provider shortly after the payment is confirmed. The customer sees the points in their provider account.
 5. **If you refund**, the reward is reduced by the same proportion as the money you refund.
 
-Ottu works out which loyalty program to use from the payment gateway the customer paid through, so you never choose a provider per payment.
+Ottu works out which loyalty program to use from the connector the customer paid through, so you never choose a provider per payment.
 
 ## Supported providers {#supported-providers}
 
@@ -46,7 +46,7 @@ STC Qitaf is the loyalty program of STC in Saudi Arabia.
 
 ## What the reward is calculated on {#what-the-reward-is-calculated-on}
 
-The reward is based on the **money actually paid** — the payment gateway portion plus any real-money wallet credit. Value funded by redeemed loyalty points is excluded, so points never earn more points.
+The reward is based on the **money actually paid** — the connector portion plus any real-money wallet credit. Value funded by redeemed loyalty points is excluded, so points never earn more points.
 
 Amounts are sent to the provider as whole currency units: a payment basis of `10.99 SAR` is sent as `10`, and the cents do not earn. STC then applies its own earning rate to that figure, so the number of points a customer receives depends on your Qitaf contract.
 
@@ -65,25 +65,25 @@ A payment can complete normally and still earn nothing. In every case below the 
 
 - **The payment was not marked as rewardable.** Your integration did not opt the payment in.
 - **The customer's mobile number was missing or invalid.** For Qitaf, only a valid Saudi mobile number can be rewarded.
-- **The gateway is not linked to a loyalty service.** The reward depends on the gateway that actually settled the payment.
+- **The connector is not linked to a loyalty service.** The reward depends on the connector that actually settled the payment.
 - **The currency does not match the loyalty service.** For Qitaf this means anything other than `SAR`.
 - **The payment was authorization-only.** Only immediate-capture purchases earn.
 - **The payment was funded entirely by redeemed points.** Points never earn points.
 - **The payment was already rewarded.** A payment is never rewarded twice.
 
-Because a skipped reward is silent, ask your developers to follow the checks in [Loyalty best practices](/developers/payments/loyalty#best-practices) and confirm each gateway with Ottu before going live.
+Because a skipped reward is silent, ask your developers to follow the checks in [Loyalty best practices](/developers/payments/loyalty#best-practices) and confirm each connector with Ottu before going live.
 
 ## Refunding an order paid with points {#refund-rules}
 
-When a customer **redeemed** points at checkout, the order is recorded as a parent transaction with one child row per funding source: one for the points and, on a split payment, one for the gateway payment. Refunding such an order has two halves that always run in a fixed order. These are the rules.
+When a customer **redeemed** points at checkout, the order is recorded as a parent transaction with one child row per funding source: one for the points and, on a split payment, one for the connector payment. Refunding such an order has two halves that always run in a fixed order. These are the rules.
 
-#### Gateway money first, points second {#rule-order}
+#### Money first, points second {#rule-order}
 
-Until the gateway portion is fully refunded, nothing returns the points: **Refund** on the parent only offers the gateway money still owed. A refund that is still waiting for approval counts as outstanding.
+Until the connector portion is fully refunded, nothing returns the points: **Refund** on the parent only offers the money still owed through the connector. A refund that is still waiting for approval counts as outstanding.
 
-#### The last gateway refund returns the points {#rule-trigger}
+#### The last connector refund returns the points {#rule-trigger}
 
-The refund that leaves nothing owed through the gateway also returns the points, in the same request. An order paid with points only has no gateway portion, so **Refund** on the parent returns the points directly.
+The refund that leaves nothing owed through the connector also returns the points, in the same request. An order paid with points only has no connector portion, so **Refund** on the parent returns the points directly.
 
 #### One door: the parent transaction {#rule-one-door}
 
@@ -99,7 +99,7 @@ A second return — by hand, by a retry, or by an automatic run landing after a 
 
 #### Recoverable if the provider is unavailable {#rule-recoverable}
 
-If Qitaf times out or answers with a temporary error, nothing is booked and the gateway refund is not affected. Ottu retries on its own every few minutes, and **Refund** on the parent offers the points value so an operator can return them by hand in the meantime. If Qitaf answers that the redemption can no longer be reversed — for example the reversal window has passed — **Refund** stops offering the points and the customer has to be refunded another way.
+If Qitaf times out or answers with a temporary error, nothing is booked and the connector refund is not affected. Ottu retries on its own every few minutes, and **Refund** on the parent offers the points value so an operator can return them by hand in the meantime. If Qitaf answers that the redemption can no longer be reversed — for example the reversal window has passed — **Refund** stops offering the points and the customer has to be refunded another way.
 
 #### Earned points are not touched {#rule-reward}
 
@@ -113,14 +113,14 @@ The exact dashboard steps, the messages your team may see, and the two-step appr
 
 ## How a points-only order is listed {#points-only-listing}
 
-A wallet is a payment service, not a payment gateway, so an order paid **entirely** with redeemed points has no gateway of its own. In the transaction list and details, its **Gateway Name** shows the wallet's name — for example `Qitaf` — in the dashboard user's language, instead of an internal placeholder. It keeps that name after the points are returned. A split order lists its card gateway.
+A wallet is a payment service, not a connector, so an order paid **entirely** with redeemed points has no connector of its own. In the transaction list and details, its **Gateway Name** (which normally shows the connector) shows the wallet's name — for example `Qitaf` — in the dashboard user's language, instead of an internal placeholder. It keeps that name after the points are returned. A split order lists its card connector.
 
 ## Setting up Loyalty {#setting-up-loyalty}
 
 Loyalty is set up by Ottu, not from the dashboard. Contact your Ottu account manager to confirm that:
 
 1. **A Qitaf service is active on your account**, with the credentials STC issued to you.
-2. **The service is linked to each payment gateway you want to reward through.** This is the step most often missed — a payment routed through an unlinked gateway earns nothing.
+2. **The service is linked to each connector you want to reward through.** This is the step most often missed — a payment routed through an unlinked connector earns nothing.
 3. **The service currency matches your payments.** Qitaf operates in `SAR` only.
 
 Then ask your developers to enable loyalty on your payments — see the [developer Loyalty docs](/developers/payments/loyalty).
@@ -137,13 +137,13 @@ Then ask your developers to enable loyalty on your payments — see the [develop
 No. Earning happens entirely behind the scenes. The customer sees a normal checkout, and their points appear in their loyalty account afterwards.
 
 **What happens to points when I refund?**
-Two things, depending on which points you mean. Points the customer **earned** on the order are reduced automatically, in proportion to the money you refund. Points the customer **redeemed** to pay come back to their account when the gateway portion is fully refunded — or directly through **Refund** on the parent for a points-only order.
+Two things, depending on which points you mean. Points the customer **earned** on the order are reduced automatically, in proportion to the money you refund. Points the customer **redeemed** to pay come back to their account when the connector portion is fully refunded — or directly through **Refund** on the parent for a points-only order.
 
 **Can I return only part of the redeemed points?**
-No. Redeemed points are always returned in full. If the customer should get back only part of the order's value, refund that part from the gateway portion and leave the points alone.
+No. Redeemed points are always returned in full. If the customer should get back only part of the order's value, refund that part from the connector portion and leave the points alone.
 
 **Why does Refund not offer the points on a refunded order?**
-Either the gateway portion is not fully refunded yet (a refund waiting for approval still counts), the points were already returned, or Qitaf answered that the redemption can no longer be reversed. The operator sees the exact reason when they try.
+Either the connector portion is not fully refunded yet (a refund waiting for approval still counts), the points were already returned, or Qitaf answered that the redemption can no longer be reversed. The operator sees the exact reason when they try.
 
 **Which currencies are supported?**
 A Qitaf service operates in exactly one currency, configured by Ottu — `SAR` in practice. Payments in any other currency do not earn points.
@@ -151,7 +151,7 @@ A Qitaf service operates in exactly one currency, configured by Ottu — `SAR` i
 ## What's Next?
 
 - [Refunding Orders Paid with Qitaf Points](/business/operations/qitaf-points-refund) — the dashboard workflow, step by step.
-- [Payment Gateways](/business/payments/gateways) — the gateways a loyalty service is linked to.
+- [Connectors](/business/payments/gateways) — the connectors a loyalty service is linked to.
 - [M-Wallet](/business/wallet) — store credit that can be combined with loyalty points.
 - [Two-Step Refund & Void Authorization](/business/operations/two-step-authorization) — approval for refunds and point returns.
 - **For developers:** [Loyalty integration](/developers/payments/loyalty) — request fields, webhooks and API behaviour.

@@ -9,7 +9,7 @@ A curated list of what's actually available to developers and merchants integrat
 - **[Interactive API Reference](/developers/apis/ottu-api/)** — browse every endpoint, view request and response schemas, and try calls directly in the browser.
 - **[Authentication](/developers/getting-started/authentication/)** — API keys, Basic Auth, and Public Key for the Checkout SDK.
 - **[API Fundamentals](/developers/getting-started/api-fundamentals/)** — pagination, rate limits, error handling, and amount formatting.
-- **[Sandbox & Test Cards](/developers/payments/sandbox/)** — the shared sandbox environment and test card numbers for each gateway.
+- **[Sandbox & Test Cards](/developers/payments/sandbox/)** — the shared sandbox environment and test card numbers for each payment provider.
 
 ### SDKs
 
@@ -35,18 +35,19 @@ Ottu does not publish server-side SDKs for other languages. Integrate directly v
 
 ### E-commerce & Platform Integrations
 
-Pre-built Ottu integrations for common e-commerce and ERP platforms, documented in [Integrations](/business/integrations/):
+Ottu plugins for e-commerce platforms, with what each supports and how to install it, in [E-commerce platform plugins](/business/integrations#e-commerce-platform-plugins):
 
 - Shopify (with automated billing)
 - WooCommerce
-- Magento
+- Magento 2 and Magento 1
 - OpenCart
-- CS-Cart
-- PrestaShop
-- Microsoft Dynamics NAV
-- SAP Hybris
 - Odoo
+- Lightspeed
+- CS-Cart
 - nopCommerce
+- Laravel
+- WHMCS
+- QuickBooks
 
 ### Industry Solutions
 

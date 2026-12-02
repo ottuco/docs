@@ -27,8 +27,8 @@ const cards: FlowCard[] = [
   { id: "final", x: 0, y: 120, title: "failed, expired, canceled", sub: "Terminal", icon: mdiCancel },
   { id: "attempted", x: 260, y: 120, title: "attempted", sub: "Open for a retry", icon: mdiAlertCircleOutline },
   { id: "authorized", x: 520, y: 120, title: "authorized", sub: "Funds reserved", icon: mdiLockOutline, tone: "accent" },
-  { id: "queued", x: 780, y: 120, title: "refund_queued", sub: "Awaiting the gateway", icon: mdiTimerSandEmpty },
-  { id: "rejected", x: 1040, y: 120, title: "refund_rejected", sub: "Gateway declined", icon: mdiAlertCircleOutline },
+  { id: "queued", x: 780, y: 120, title: "refund_queued", sub: "Awaiting the provider", icon: mdiTimerSandEmpty },
+  { id: "rejected", x: 1040, y: 120, title: "refund_rejected", sub: "Provider declined", icon: mdiAlertCircleOutline },
   { id: "voided", x: 780, y: 240, title: "voided", sub: "Authorization reversed", icon: mdiUndoVariant },
 ];
 
