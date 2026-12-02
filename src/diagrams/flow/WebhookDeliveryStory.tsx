@@ -12,7 +12,6 @@ import {
   mdiAlertCircleOutline,
   mdiCheckDecagramOutline,
   mdiContentCopy,
-  mdiDatabaseOutline,
   mdiDatabasePlusOutline,
   mdiPackageVariantClosed,
   mdiReplay,
@@ -31,35 +30,27 @@ import type {
 } from "@site/src/components/FlowDiagram";
 import { StoryControls, StoryFrame } from "./storyParts";
 
+// Two sides, so the part buttons read as on every story: "Your part", then
+// "Ottu's part". The lane title says who "you" is, inside the diagram.
 const lanes: StoryLane[] = [
   {
     title: "Ottu",
     icon: mdiShieldCheckOutline,
     chip: "Ottu's part",
-    chipOrder: 2,
+    chipOrder: 1,
     about: {
       does: "Records each event once, signs every attempt, and retries until your receiver answers 2xx or 8 attempts have failed.",
       relies: "A public HTTPS webhook URL that answers quickly.",
     },
   },
   {
-    title: "Your receiver",
+    title: "You (the merchant): your server",
     icon: mdiServer,
-    chip: "Your receiver",
+    chip: "Your part",
     chipOrder: 0,
     about: {
-      does: "Verifies the signature, processes the event once, and answers 2xx.",
+      does: "Your receiver verifies the signature, stores each event id once under a unique key, processes it, and answers 2xx.",
       relies: "Ottu-Signature and Idempotency-Key on every attempt.",
-    },
-  },
-  {
-    title: "Your database",
-    icon: mdiDatabaseOutline,
-    chip: "Your database",
-    chipOrder: 1,
-    about: {
-      does: "Keeps the ids of processed events under a unique key.",
-      relies: "Your receiver writing the id and the business change in one transaction.",
     },
   },
 ];
@@ -91,7 +82,7 @@ const steps: StoryStep[] = [
       "Compute the v2 HMAC over the timestamp and the raw body bytes before parsing the JSON. Reject the request if it does not match.",
   },
   {
-    lane: 2,
+    lane: 1,
     title: "Stores evt_X",
     sub: "First time",
     icon: mdiDatabasePlusOutline,
@@ -125,7 +116,7 @@ const steps: StoryStep[] = [
       "Retries follow 1m, 5m, 30m, 2h, 5h, 10h and 24h, each ± 10%: 8 attempts over about 42 hours. Each one sends the same bytes and the same key with a fresh signature.",
   },
   {
-    lane: 2,
+    lane: 1,
     title: "Finds evt_X already",
     sub: "Duplicate key",
     icon: mdiContentCopy,
@@ -212,7 +203,7 @@ const KEY = "webhook-delivery";
 /** Natural size without the buttons, figure margin included (measured in
  * the browser at zoom 1), for the placeholder. */
 const WIDTH = 627;
-const HEIGHT = 1069;
+const HEIGHT = 1094;
 
 export function WebhookDeliveryControls(): React.JSX.Element {
   return <StoryControls storyKey={KEY} props={props} hint="Read top to bottom · click a step" />;
