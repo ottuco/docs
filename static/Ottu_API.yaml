@@ -10932,6 +10932,7 @@ components:
           description: Enable this flag to allow mid to perform auto debit operation.
         form_fields:
           type: object
+          description: 'Which fields the card form shows and requires, as `{"<field>": {"display": true, "required": true}}`. The key `use_as_jazz_sdk` is a JSON boolean instead: `true` makes the Checkout SDK show a Jazz-style card form on the merchant page rather than redirecting to the sandbox pay page.'
           additionalProperties: {}
       required:
       - currency_code
