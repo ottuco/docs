@@ -39,10 +39,25 @@ export default function readingTime() {
     if (file.data.frontMatter?.reading_time !== true) return;
     const children = tree.children ?? [];
     const minutes = Math.max(1, Math.round(words(tree) / WORDS_PER_MINUTE));
+    // `business_guide: /business/...` in the front matter adds a small link
+    // to the business page next to the reading time (the "Related guide" of
+    // a developer page is for another audience, so it is not a block).
+    const guide = file.data.frontMatter?.business_guide;
+    const guideLabel = file.data.frontMatter?.business_guide_label;
+    const guideAttribute =
+      typeof guide === "string" && guide.startsWith("/")
+        ? [
+            { type: "mdxJsxAttribute", name: "guideHref", value: guide },
+            ...(typeof guideLabel === "string"
+              ? [{ type: "mdxJsxAttribute", name: "guideLabel", value: guideLabel }]
+              : []),
+          ]
+        : [];
     const element: Node = {
       type: "mdxJsxFlowElement",
       name: IMPORT_AS,
       attributes: [
+        ...guideAttribute,
         {
           type: "mdxJsxAttribute",
           name: "minutes",

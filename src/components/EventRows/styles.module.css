@@ -1,0 +1,163 @@
+/* EventRows: Expander's look (hairlines between rows, chevron left of the
+   title, no box), with the name in mono like ApiReference's field names. */
+
+.list {
+  margin-bottom: var(--ifm-leading);
+}
+
+.group + .group {
+  margin-top: 24px;
+}
+
+/* ApiReference's section title (Request body, Response…). `.group` in
+   front: beats the docs' `.markdown h4`. */
+.group .groupTitle {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ifm-heading-color);
+}
+
+.group .rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Beats the docs' `.markdown li + li` spacing. */
+.rows > .row {
+  margin: 0;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 16px);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* The hash link sits on the name's line, after the row's text. */
+.head > :global(.hash-link) {
+  padding: 12px 4px 0 8px;
+  line-height: 1.5;
+}
+
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+/* A row without details: no chevron, the text lines up with the others
+   (19px chevron + 10px gap). */
+.still {
+  padding-left: 33px;
+  cursor: default;
+}
+
+/* A row with no details but an example: lines up with the rows that have a chevron. */
+.pick {
+  padding-left: 33px;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.chevron {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ifm-color-emphasis-600);
+  transition:
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 150ms ease;
+}
+
+button.toggle:hover .chevron,
+.open .chevron {
+  color: var(--ifm-color-primary);
+}
+
+.open .chevron {
+  transform: rotate(90deg);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+/* `.toggle` in front: the docs' inline-code pill would win otherwise. */
+.toggle .name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ifm-heading-color);
+  overflow-wrap: anywhere;
+}
+
+button.toggle:hover .name {
+  color: var(--ifm-color-primary);
+}
+
+.when {
+  font-size: 14px;
+  color: var(--ifm-color-emphasis-800);
+}
+
+/* Lines up under the name. */
+.details {
+  padding: 0 4px 14px 33px;
+  font-size: 14px;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.details > :last-child {
+  margin-bottom: 0;
+}
+
+/* Action tags: small pills in the Ottu palette. */
+.tag {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.7;
+  white-space: nowrap;
+  border-color: var(--ifm-color-emphasis-300);
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-800);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

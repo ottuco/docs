@@ -4,3 +4,17 @@ p.readingTime {
   font-size: 13px;
   color: var(--ifm-color-emphasis-700);
 }
+
+p.readingTime .dot {
+  margin: 0 8px;
+}
+
+p.readingTime .guide {
+  color: var(--ifm-color-emphasis-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+p.readingTime .guide:hover {
+  color: var(--ifm-color-primary);
+}

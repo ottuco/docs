@@ -242,3 +242,33 @@ export function StoryControls({
     </div>
   );
 }
+
+/**
+ * A step in the text that lights up its card in the diagram: a click (or
+ * Enter) pins that step, as a click on the card itself does. FlowDiagram
+ * picks a card from the keyboard through Enter on the card, so we send that
+ * Enter to the hidden diagram's card.
+ *
+ *   <StoryStep storyKey="webhook-delivery" step={3}>You verify, store and answer 2xx.</StoryStep>
+ */
+export function StoryStep({
+  storyKey,
+  step,
+  children,
+}: {
+  storyKey: string;
+  /** The diagram's step, 1-based. */
+  step: number;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  const light = () => {
+    const card = rootOf(storyKey)?.querySelector<HTMLElement>(`.react-flow__node[data-id="s-${step}"]`);
+    if (!card) return;
+    card.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  };
+  return (
+    <button type="button" className={styles.storyStep} onClick={light}>
+      {children}
+    </button>
+  );
+}

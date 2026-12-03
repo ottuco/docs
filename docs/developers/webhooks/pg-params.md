@@ -104,6 +104,6 @@ Need a payment provider field that is not listed? Write to **csd@ottu.com** with
 
 ## What's Next?
 
-- [**Events**](/developers/webhooks#data-keys): where `connector` sits in the event object.
-- [**Reconciliation**](/developers/webhooks#reconciliation): match a payment to a bank settlement line with its params.
+- [**The Payment Object**](/developers/payments/payment-object): where `connector` sits in the event object.
+- [**Reconciliation**](/developers/webhooks#confirm-a-payment): match a payment to a bank settlement line with its params.
 - [**Webhooks**](/developers/webhooks): set up and build the receiver.

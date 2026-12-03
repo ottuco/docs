@@ -1,0 +1,539 @@
+---
+title: Webhooks Reference
+sidebar_label: Webhooks Reference
+description: Everything behind the Webhooks page - where events go, the request and the Idempotency-Key, the event object key by key, every payment and subscription event, and ordering.
+displayed_sidebar: developerSidebar
+hide_table_of_contents: true
+---
+
+import Beside, { Visual } from "@site/src/components/Beside";
+import StepShow, { Step } from "@site/src/components/StepShow";
+import WebhookDeliveryStory from "@site/src/diagrams/flow/WebhookDeliveryStory";
+import PaymentEventOrder from "@site/src/diagrams/flow/PaymentEventOrder";
+import AttributeList, { Attribute } from "@site/src/components/AttributeList";
+import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
+import JsonCard from "@site/src/components/JsonCard";
+import paidFull from "@site/src/components/EventObject/examples/payment.paid.json";
+import ex_created from "@site/src/components/EventObject/examples/payment.created.json";
+import ex_pending from "@site/src/components/EventObject/examples/payment.pending.json";
+import ex_attempted from "@site/src/components/EventObject/examples/payment.attempted.json";
+import ex_authorized from "@site/src/components/EventObject/examples/payment.authorized.json";
+import ex_failed from "@site/src/components/EventObject/examples/payment.failed.json";
+import ex_cod from "@site/src/components/EventObject/examples/payment.cod.json";
+import ex_canceled from "@site/src/components/EventObject/examples/payment.canceled.json";
+import ex_expired from "@site/src/components/EventObject/examples/payment.expired.json";
+import ex_invalidated from "@site/src/components/EventObject/examples/payment.invalidated.json";
+import ex_refund_pending from "@site/src/components/EventObject/examples/payment.refund_pending.json";
+import ex_refunded from "@site/src/components/EventObject/examples/payment.refunded.json";
+import ex_refund_rejected from "@site/src/components/EventObject/examples/payment.refund_rejected.json";
+import ex_voided from "@site/src/components/EventObject/examples/payment.voided.json";
+import ex_deleted from "@site/src/components/EventObject/examples/payment.deleted.json";
+
+export const brief = (e) => ({
+  id: e.id,
+  event: e.event,
+  created: e.created,
+  data: Object.fromEntries(
+    ["session_id", "order_no", "amount", "currency", "status", "operation", "result", "totals", "subscription_id"]
+      .filter((k) => e.data && k in e.data)
+      .map((k) => [k, e.data[k]]),
+  ),
+});
+
+export const subEvent = (event, status) => ({ ...renewal, event, data: { ...renewal.data, status } });
+
+export const renewal = {
+  id: "evt_01JB3Q7Z5W8K2N4R6T9V0XCYDE",
+  event: "subscription.renewed",
+  created: "2026-10-22T10:00:05Z",
+  version: 3,
+  is_sandbox: false,
+  merchant_id: "merchant.ottu.net",
+  initiator: { kind: "system", id: null, first_name: null, last_name: null, email: null },
+  data: { subscription_id: "sub_1eQ", status: "active" },
+};
+
+# Webhooks Reference
+
+
+<Beside>
+
+## Where events go {#where-events-go}
+
+Ottu can send events to four kinds of URL. Use one receiver for all of them: every URL gets the same [event object](#envelope) and the same signature.
+
+
+
+<AttributeList>
+<Attribute name="The payment's webhook_url" id="webhook-url">Set in the [Checkout API](/developers/payments/checkout-api) call that creates the payment; gets the events of that payment.</Attribute>
+<Attribute name="The operations URL" id="operations-url">Set as **Operations webhook_url** in Webhook Config; gets the events of the [operations](/developers/operations) run on a payment (refund, capture, void and the others).</Attribute>
+<Attribute name="A plugin URL" id="plugin-urls">Set as a row on **Payment Webhook Plugin Configs**; gets the payments of one plugin, optionally only in the states you pick.</Attribute>
+<Attribute name="A webhook endpoint" id="webhook-endpoints">Set in **Webhook endpoints** in the Administration panel; gets the events it subscribes to, by name or with a wildcard. [Subscription events](#subscription-events) reach endpoints only.</Attribute>
+</AttributeList>
+
+About a webhook endpoint:
+
+- **Who sets it up:** a user with access to the webhook settings, or Ottu support on request.
+- **The URL** must be a public `https` address. Plain `http` is accepted only when the sandbox switch is on. Ottu checks that the host resolves to a public address before every attempt.
+- **Is active:** unticking it stops the endpoint's deliveries, including retries still pending.
+
+When one event goes to more than one URL, each URL gets its own delivery with the same event `id`. A URL that is set in two places for the same payment event, for example as a webhook endpoint and as the operations URL, receives that event once.
+
+
+<Visual>
+
+<JsonCard
+  title="A payment's own webhook_url · Checkout API"
+  lines={["POST /b/checkout/v1/pymt-txn/"]}
+  json={{
+    type: "e_commerce",
+    pg_codes: ["{pg_code}"],
+    amount: "100.000",
+    currency_code: "KWD",
+    webhook_url: "https://example.com/webhooks/ottu",
+  }}
+  keys={["webhook_url"]}
+/>
+
+</Visual>
+
+</Beside>
+
+## Send one plugin's payments to its own URL {#plugin-setup}
+
+Optional. On the **Payment Webhook Plugin Configs** tab of Webhook Config, add a row for a plugin and pick the states it sends.
+
+<StepShow>
+  <Step image="/img/developers/webhooks/admin-setup/7-plugin-row.png" spot="1.2,56.3,89.7,30.6" alt="A row on the Payment Webhook Plugin Configs tab: a plugin, its webhook URL and the notification status">
+    Optional: on the **Payment Webhook Plugin Configs** tab, add a row to send the payments of one plugin, for example **Payment request**, to their own URL.
+  </Step>
+  <Step image="/img/developers/webhooks/admin-setup/8-notification-status.png" spot="59.9,36.9,35.2,33.8" alt="The Notification status filter of a plugin row">
+    **Notification status** limits that row to payments that reach one of the states you pick: **Authorized**, **Paid**, **Failed** or **Canceled**.
+  </Step>
+</StepShow>
+
+## Workflow {#workflow}
+
+<WebhookDeliveryStory />
+
+In the diagram and on this page, "you" is the merchant: your server receives the events.
+
+
+<Beside>
+
+## The request Ottu sends {#request}
+
+A `POST` with a JSON body and three headers:
+
+<AttributeList>
+<Attribute name="Content-Type">Always `application/json`.</Attribute>
+<Attribute name="Ottu-Signature">`t={unix_seconds},v2={hex}`. Ottu signs each attempt again, so `t` is new on every attempt. See [Verify signatures](/developers/webhooks/verify-signatures#ottu-signature-header).</Attribute>
+<Attribute name="Idempotency-Key">The event id, `{event_id}`. It is the same on every attempt.</Attribute>
+</AttributeList>
+
+
+
+
+### Idempotency-Key {#idempotency-key}
+
+Every delivery carries `Idempotency-Key: {event_id}`, for example `Idempotency-Key: evt_01JABCDEFGHJKMNPQRSTVWXYZ0`. The header equals the `id` in the body. The body is signed, so trust the `id` inside it; the header lets you spot a repeat before you parse.
+
+<AttributeList>
+<Attribute name="The key repeats" id="key-repeats">On every attempt and retry of a delivery, on a re-disclose of a payment whose state did not change (the **Disclose** action in the dashboard), and when one event goes to several URLs.</Attribute>
+<Attribute name="The key is new" id="key-new">For a new state, a new attempt or a second partial refund: each is a new event with a new id.</Attribute>
+</AttributeList>
+
+### Drop duplicates {#drop-duplicates}
+
+A receiver that is safe against repeats does four things, in this order:
+
+1. **Verify the signature.**
+2. **Store the event once**, keyed on its `id`. A unique key in your database makes two retries arriving together safe.
+3. **Answer `2xx`.** When the `id` is already stored, answer `2xx` and do nothing else.
+4. **Process in the background.** Record "processed" and the business effect in one database transaction, so a crash cannot mark an event processed that was never applied.
+
+Answer `503` only when you cannot store the event: that asks Ottu to send it again. Once an event is stored, a failure in your own logic is retried by your worker, not by Ottu.
+
+In the receivers in [Step-by-Step](/developers/webhooks#step-by-step), `verify_ottu_signature` is the helper from [Verify signatures](/developers/webhooks/verify-signatures#verify-v2), and `store_once` (`storeOnce` in Node.js, PHP, Go and Java, `StoreOnce` in C#) is step 2: one `INSERT` into a table whose primary key is the event `id`, which tells you whether the row was new. Have your worker also pick up stored events that are not processed yet, so an event is not lost when the hand-off fails.
+
+:::warning The key stops repeated deliveries, not repeated business actions
+Two different events can describe the same outcome: a payment can be re-disclosed, retried or confirmed by a Payment Status Query (PSQ). Before you **fulfil an order or refund money**, also check your own record of `data.connector.reference_number`. It is the attempt's own reference, so a refund or a capture has its own. Act only when the event `id` is new **and** the reference has not been applied.
+:::
+
+To test it, send the same signed event twice ([Testing](/developers/webhooks#testing)): both calls must answer `200`, and the second one must not store the event again.
+
+
+<Visual>
+
+<JsonCard
+  title="The request"
+  lines={["POST /webhooks/ottu", "Content-Type: application/json", "Ottu-Signature: t={unix_seconds},v2={hex}", "Idempotency-Key: evt_01JABCDEFGHJKMNPQRSTVWXYZ0"]}
+  json={{ id: "evt_01JABCDEFGHJKMNPQRSTVWXYZ0", event: "payment.paid", version: 3, data: { session_id: "9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4", status: "paid" } }}
+  keys={["id"]}
+/>
+
+</Visual>
+
+</Beside>
+
+<Beside>
+
+## The event object {#envelope}
+
+Every key of the envelope, with an example for each event: [The event object](/developers/webhooks#envelope) on the Webhooks page.
+
+Three rules hold for every event:
+
+- **Every key is always present.** What is empty is `null`, an empty object (`{}`) or an empty list (`[]`). A key is never dropped and never `""`.
+- **The body is a snapshot.** Ottu renders it once, when the event happens, and every retry sends the same bytes. `data` shows the payment as it was then, not as it is now. For the current state, ask the [Payment Status Query](/developers/payments/psq).
+- **Card numbers are cut.** In `responses`, `extra` and `params`, a card number shows only its first six and last four digits. Sandbox test numbers are cut too. Payment provider transaction, payment and receipt ids are never touched.
+
+`is_sandbox` and `merchant_id` are in the envelope only. `data` does not repeat them.
+
+### The `data` object {#data-keys}
+
+For a `payment.*` event, `data` is the payment: see [The Payment Object](/developers/payments/payment-object), the same object the [Payment Status Query](/developers/payments/psq) and [Operations](/developers/operations) return. For a `subscription.*` event, `data` is the [subscription](#subscription-data).
+
+<Visual>
+
+<JsonCard title="payment.created · empty is null, {} or []" json={ex_created} keys={["data.result", "data.card", "data.connector", "data.wallets"]} />
+
+</Visual>
+
+</Beside>
+
+
+<Beside>
+
+### Actor {#actor}
+
+Wherever a "who" appears (`initiator`, and `data.created_by`), it has one shape: `{kind, id, first_name, last_name, email}`. All five keys are always present, and a value that does not apply is `null`. `kind` is one of:
+
+#### `user` {#actor-user}
+
+A dashboard or Basic-auth user. `id` is the user id (a number), and `first_name`, `last_name` and `email` are filled in.
+
+#### `api_key` {#actor-api-key}
+
+A call made with your API key. `id` is `null`.
+
+#### `customer` {#actor-customer}
+
+The payer. `id` is the `customer.id` of the payment (text).
+
+#### `system` {#actor-system}
+
+Ottu itself, for example the expiry job or a reconcile. `id` is `null`.
+
+#### `connector` {#actor-connector}
+
+The payment provider reported it, for example a refund approved or rejected on the payment provider's side. `id` is `null`.
+
+Who owns an event:
+
+- A user or API key that runs the **expire** operation owns the resulting `payment.expired`, even when the operation closed a payer's open attempt.
+- The **cash-on-delivery** acknowledgement names the user or API key that made it on `payment.cod`.
+- A **payer's own try** that failed or was canceled stays the `customer`, also when a user's PSQ found it.
+- An event nobody caused, such as an expiry because the expiry time passed, names `system`.
+
+### `is_sandbox` {#is-sandbox}
+
+`true` when the payment ran, or will run, on a sandbox connector. It is known before any attempt: Ottu reads it from the connector of the attempt the event is about, and otherwise from the connectors the payment was created with, when all of them are sandbox. A payment that offers both sandbox and live connectors shows `false` until a try picks one, so a live payment is never taken for a test.
+
+<Visual>
+
+<JsonCard
+  title="initiator · a dashboard user"
+  json={{ initiator: { kind: "user", id: 1, first_name: "Noura", last_name: "Al-Kuwaiti", email: "user@example.com" } }}
+/>
+
+<JsonCard
+  title="initiator · Ottu itself"
+  json={{ initiator: { kind: "system", id: null, first_name: null, last_name: null, email: null } }}
+/>
+
+</Visual>
+
+</Beside>
+
+
+
+<EventList example={<JsonCard title="payment.paid" json={brief(paidFull)} full={paidFull} fullSummary="Show the full event" />}>
+
+## Payment events {#catalogue}
+
+A payment event is named after the **status** the transaction reached: `payment.<status>`. The event name and `data.status` always match, with one exception: [`payment.deleted`](#payment-deleted) carries the status the payment had.
+
+`status` and `operation` always have a value. `result` is `null` only on `payment.created` and `payment.deleted`, where no attempt exists or nothing ran. Otherwise it is one of the [attempt states](/developers/reference/payment-states#payment-attempt-states): `pending`, `success`, `failed`, `canceled`, `error`, `cod`.
+
+Open a row for what to do and the `status`, `operation` and `result` the event carries.
+
+<EventGroup title="Payment">
+<EventRow id="payment-created" name="payment.created" example={<JsonCard title="payment.created" json={brief(ex_created)} full={ex_created} fullSummary="Show the full event" />} when="A payment is created, through the Checkout API, the dashboard, a bulk upload or a plugin." action="Nothing yet">
+
+Record that the payment exists. There is nothing to fulfil.
+
+`status` `created` · `operation` `purchase` or `authorize` · `result` `null`
+
+The event shows the payment as it was created: `totals` are zero and `remaining` equals `amount`. Ottu delivers it a few seconds after creation, so it can arrive after a fast `payment.paid`.
+
+</EventRow>
+<EventRow id="payment-pending" name="payment.pending" example={<JsonCard title="payment.pending" json={brief(ex_pending)} full={ex_pending} fullSummary="Show the full event" />} when="The payment first becomes pending: the payer opened it. Sent once, however many times the payer opens the page." action="Nothing yet">
+
+Nothing is required. Use it for analytics if you like.
+
+`status` `pending` · `operation` `purchase` or `authorize` · `result` `pending`
+
+</EventRow>
+<EventRow id="payment-attempted" name="payment.attempted" example={<JsonCard title="payment.attempted" json={brief(ex_attempted)} full={ex_attempted} fullSummary="Show the full event" />} when="A payer's try failed, errored or was canceled, and the payment can still be paid. Sent for every failed try." action="Nothing yet">
+
+Do not cancel the order: the payer can still pay.
+
+`status` `attempted` · `operation` `purchase` or `authorize` · `result` `failed`, `canceled` or `error`
+
+</EventRow>
+<EventRow id="payment-authorized" name="payment.authorized" example={<JsonCard title="payment.authorized" json={brief(ex_authorized)} full={ex_authorized} fullSummary="Show the full event" />} when="An authorize succeeded, or the merchant acknowledged it manually." action="Capture later">
+
+The money is held, not taken. Reserve stock, and [capture](/developers/operations#capture) later.
+
+`status` `authorized` · `operation` `authorize` · `result` `success`
+
+</EventRow>
+<EventRow id="payment-paid" name="payment.paid" example={<JsonCard title="payment.paid" json={brief(paidFull)} full={paidFull} fullSummary="Show the full event" />} when="A purchase succeeded or was acknowledged manually, or a capture succeeded." action="Fulfil">
+
+For `operation` `purchase`, mark the order paid and fulfil it ([Confirm a payment](/developers/webhooks#confirm-a-payment)). For `operation` `capture`, record the captured amount from `totals.paid`.
+
+`status` `paid` · `operation` `purchase` or `capture` · `result` `success`
+
+A capture is not a separate event: it is `payment.paid` with `data.operation` equal to `capture`.
+
+</EventRow>
+<EventRow id="payment-failed" name="payment.failed" example={<JsonCard title="payment.failed" json={brief(ex_failed)} full={ex_failed} fullSummary="Show the full event" />} when="A payer's try failed or errored, and the payment allows no other try." action="Release stock">
+
+This is final. Release reserved stock and tell the customer.
+
+`status` `failed` · `operation` `purchase` or `authorize` · `result` `failed` or `error`
+
+</EventRow>
+<EventRow id="payment-cod" name="payment.cod" example={<JsonCard title="payment.cod" json={brief(ex_cod)} full={ex_cod} fullSummary="Show the full event" />} when="The merchant acknowledged cash on delivery through the cash payment acknowledgement." action="Mark cash on delivery">
+
+Mark the order as cash on delivery.
+
+`status` `cod` · `operation` `purchase` or `authorize` · `result` `cod`
+
+No payment provider is called, so `channel`, `form_of_payment`, `card` and `connector` are empty.
+
+</EventRow>
+<EventRow id="payment-canceled" name="payment.canceled" example={<JsonCard title="payment.canceled" json={brief(ex_canceled)} full={ex_canceled} fullSummary="Show the full event" />} when="The cancel operation ran, or the payer canceled on the payment provider's page of a payment that allows one try." action="Release stock">
+
+The payment will not complete. Close or release the order.
+
+`status` `canceled` · `operation` `purchase` or `authorize` · `result` `canceled`
+
+When the payment allows more tries, a payer's cancel sends [`payment.attempted`](#payment-attempted) instead.
+
+</EventRow>
+<EventRow id="payment-expired" name="payment.expired" example={<JsonCard title="payment.expired" json={brief(ex_expired)} full={ex_expired} fullSummary="Show the full event" />} when="The payment expired: its expiry time passed, the expire operation ran, or the payment provider session timed out." action="Release stock">
+
+The payment will not complete. Close or release the order.
+
+`status` `expired` · `operation` `purchase` or `authorize` · `result` `failed`
+
+Expiry closes an open attempt as `failed`, never `canceled`. A payment that expires with no open attempt has empty connector keys.
+
+</EventRow>
+<EventRow id="payment-invalidated" name="payment.invalidated" example={<JsonCard title="payment.invalidated" json={brief(ex_invalidated)} full={ex_invalidated} fullSummary="Show the full event" />} when="Ottu can no longer start a payment for it: the connector or currency setup changed, or the payment provider's page failed to open." action="Release stock">
+
+The payment will not complete. Close or release the order.
+
+`status` `invalidated` · `operation` `purchase` or `authorize` · `result` `error`
+
+</EventRow>
+<EventRow id="payment-refund-pending" name="payment.refund_pending" example={<JsonCard title="payment.refund_pending" json={brief(ex_refund_pending)} full={ex_refund_pending} fullSummary="Show the full event" />} when="The payment provider accepted a refund but has not confirmed it yet (for example QPay)." action="Wait">
+
+Show "refund in progress". Do not mark the order refunded yet.
+
+`status` `refund_pending` · `operation` `refund` · `result` `pending`
+
+When the payment provider decides, Ottu sends [`payment.refunded`](#payment-refunded) or [`payment.refund_rejected`](#payment-refund-rejected).
+
+</EventRow>
+<EventRow id="payment-refunded" name="payment.refunded" example={<JsonCard title="payment.refunded" json={brief(ex_refunded)} full={ex_refunded} fullSummary="Show the full event" />} when="A refund succeeded, full or partial, wallet legs included." action="Record refund">
+
+The money went back. Record `totals.refunded`.
+
+`status` `refunded` · `operation` `refund` · `result` `success`
+
+Each partial refund is its own event, and `totals.refunded` is the running total. `connector.reference_number` is the refund's own reference.
+
+</EventRow>
+<EventRow id="payment-refund-rejected" name="payment.refund_rejected" example={<JsonCard title="payment.refund_rejected" json={brief(ex_refund_rejected)} full={ex_refund_rejected} fullSummary="Show the full event" />} when="The payment provider rejected a refund." action="Alert a person">
+
+The money did not go back. Alert a person.
+
+`status` `refund_rejected` · `operation` `refund` · `result` `failed`
+
+</EventRow>
+<EventRow id="payment-voided" name="payment.voided" example={<JsonCard title="payment.voided" json={brief(ex_voided)} full={ex_voided} fullSummary="Show the full event" />} when="A void succeeded." action="Nothing to charge">
+
+The authorization was released. Nothing will be charged.
+
+`status` `voided` · `operation` `void` · `result` `success`
+
+</EventRow>
+<EventRow id="payment-deleted" name="payment.deleted" example={<JsonCard title="payment.deleted" json={brief(ex_deleted)} full={ex_deleted} fullSummary="Show the full event" />} when="The delete operation archived the payment." action="Keep your records">
+
+It is archived on Ottu's side. Keep your own records.
+
+`status` the status the payment had · `operation` `purchase` or `authorize` · `result` `null`
+
+</EventRow>
+</EventGroup>
+</EventList>
+
+<Beside>
+
+### Capture, refund and void events {#child-events}
+
+These three are about the operation, not the payment. `status` and `result` are the operation's, while `session_id` and every payment key stay the **original payment's**. The payment's own status does not change: after a refund the payment stays `paid` (or `authorized`), and `totals` shows the money that moved.
+
+<Visual>
+
+<JsonCard title="payment.refunded · the operation's own status" json={ex_refunded} keys={["data.session_id", "data.status", "data.operation", "data.totals.refunded"]} />
+
+</Visual>
+
+</Beside>
+
+
+<EventList example={<JsonCard title="subscription.renewed" json={brief(renewal)} full={renewal} fullSummary="Show the full event" />}>
+
+## Subscription events {#subscription-events}
+
+[AutoPay](/developers/payments/autopay) reports what happens to a subscription as `subscription.*` events. They use the same envelope, the same signature and the same [retry schedule](/developers/webhooks#retry-schedule) as payment events. Only `data` differs: it is the subscription, not the payment.
+
+Subscription events reach **only a webhook endpoint** that subscribes to them. In the Administration panel, open **Webhook endpoints**, add an endpoint with your URL, and under **Events** pick **All subscription events (`subscription.*`)** or single events. This needs the same access as [Webhook Config](/developers/webhooks#admin-setup); without it, ask Ottu support to set the endpoint up. They are never sent to a payment's `webhook_url`, the operations URL or a plugin URL.
+
+Every subscription event has the same body as the [example below](#subscription-data): only `event` and `data.status` change. What each event means for your service, and what to do, is on the AutoPay page: follow the link in each entry.
+
+Open a row for the `data.status` it carries. What each event means for a subscription is on the [AutoPay page](/developers/payments/autopay#webhook-events).
+
+<EventGroup title="Subscription">
+<EventRow id="subscription-created" name="subscription.created" example={<JsonCard title="subscription.created" json={brief(subEvent("subscription.created", "pending_setup"))} full={subEvent("subscription.created", "pending_setup")} fullSummary="Show the full event" />} when="The subscription was created." action="Nothing yet">
+
+`data.status` `pending_setup`
+
+</EventRow>
+<EventRow id="subscription-activated" name="subscription.activated" example={<JsonCard title="subscription.activated" json={brief(subEvent("subscription.activated", "active"))} full={subEvent("subscription.activated", "active")} fullSummary="Show the full event" />} when="The subscription became active." action="Grant access">
+
+`data.status` `active`, or `trialing` after a `0.000` first charge
+
+</EventRow>
+<EventRow id="subscription-setup-failed" name="subscription.setup_failed" example={<JsonCard title="subscription.setup_failed" json={brief(subEvent("subscription.setup_failed", "setup_failed"))} full={subEvent("subscription.setup_failed", "setup_failed")} fullSummary="Show the full event" />} when="Setting the subscription up failed." action="End access">
+
+`data.status` `setup_failed`
+
+</EventRow>
+<EventRow id="subscription-renewed" name="subscription.renewed" example={<JsonCard title="subscription.renewed" json={brief(subEvent("subscription.renewed", "active"))} full={subEvent("subscription.renewed", "active")} fullSummary="Show the full event" />} when="A billing cycle was renewed." action="Grant access">
+
+`data.status` `active`
+
+</EventRow>
+<EventRow id="subscription-payment-failed" name="subscription.payment_failed" example={<JsonCard title="subscription.payment_failed" json={brief(subEvent("subscription.payment_failed", "active"))} full={subEvent("subscription.payment_failed", "active")} fullSummary="Show the full event" />} when="A billing cycle payment failed." action="Your policy">
+
+`data.status` `active` while Ottu retries, `past_due` after the last retry
+
+</EventRow>
+<EventRow id="subscription-past-due" name="subscription.past_due" example={<JsonCard title="subscription.past_due" json={brief(subEvent("subscription.past_due", "past_due"))} full={subEvent("subscription.past_due", "past_due")} fullSummary="Show the full event" />} when="The last retry failed: the subscription is past due." action="Your policy">
+
+`data.status` `past_due`
+
+</EventRow>
+<EventRow id="subscription-card-updated" name="subscription.card_updated" example={<JsonCard title="subscription.card_updated" json={brief(subEvent("subscription.card_updated", "active"))} full={subEvent("subscription.card_updated", "active")} fullSummary="Show the full event" />} when="The card on the subscription was updated." action="Nothing yet">
+
+`data.status` unchanged
+
+</EventRow>
+<EventRow id="subscription-cancel-scheduled" name="subscription.cancel_scheduled" example={<JsonCard title="subscription.cancel_scheduled" json={brief(subEvent("subscription.cancel_scheduled", "active"))} full={subEvent("subscription.cancel_scheduled", "active")} fullSummary="Show the full event" />} when="Cancellation was scheduled." action="Nothing yet">
+
+`data.status` unchanged
+
+</EventRow>
+<EventRow id="subscription-cancel-reverted" name="subscription.cancel_reverted" example={<JsonCard title="subscription.cancel_reverted" json={brief(subEvent("subscription.cancel_reverted", "active"))} full={subEvent("subscription.cancel_reverted", "active")} fullSummary="Show the full event" />} when="A scheduled cancellation was withdrawn." action="Nothing yet">
+
+`data.status` unchanged
+
+</EventRow>
+<EventRow id="subscription-canceled" name="subscription.canceled" example={<JsonCard title="subscription.canceled" json={brief(subEvent("subscription.canceled", "canceled"))} full={subEvent("subscription.canceled", "canceled")} fullSummary="Show the full event" />} when="The subscription was canceled." action="End access">
+
+`data.status` `canceled`
+
+</EventRow>
+<EventRow id="subscription-expired" name="subscription.expired" example={<JsonCard title="subscription.expired" json={brief(subEvent("subscription.expired", "expired"))} full={subEvent("subscription.expired", "expired")} fullSummary="Show the full event" />} when="The subscription expired." action="End access">
+
+`data.status` `expired`
+
+</EventRow>
+</EventGroup>
+<EventGroup title="Test">
+<EventRow id="webhook-ping" name="webhook.ping" when="You select an endpoint in Webhook endpoints and run Send a test event. Ottu sends it to that endpoint only and never retries it." action="Nothing yet">
+
+Verify the signature and answer `2xx`. It proves the endpoint works before any real event.
+
+</EventRow>
+</EventGroup>
+</EventList>
+
+<Beside>
+
+### The `data` object of a subscription event {#subscription-data}
+
+`data` is the subscription as AutoPay published it. Ottu delivers it unchanged and does not check its keys, so read them defensively.
+
+<AttributeList>
+<Attribute name="subscription_id" type="string" id="subscription-data-subscription-id">The AutoPay subscription the event is about, at most 128 characters: find it with [Retrieve a subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference).</Attribute>
+<Attribute name="status" type="string" id="subscription-data-status">The status after the event, as AutoPay reports it ([subscription states](/developers/payments/autopay#subscription-states)).</Attribute>
+</AttributeList>
+
+The envelope keys mean the same as for payment events, with three differences:
+
+- `created` is when AutoPay says the event happened, in whole seconds, UTC.
+- `initiator` is the actor AutoPay reports, for example `system` for a renewal. When AutoPay reports none, all five keys are `null`.
+- `is_sandbox` is `true` when AutoPay marks the event as coming from a sandbox connector.
+
+`subscription.renewed` and `subscription.payment_failed` are about one billing-cycle charge. The other events report a change to the subscription itself. When the current state matters, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference).
+
+<Visual>
+
+<JsonCard title="data · a subscription event" json={renewal.data} />
+
+</Visual>
+
+</Beside>
+
+<Beside wideVisual>
+
+## Order and unknown events {#ordering}
+
+Ottu does not promise the order in which events arrive.
+
+- **Order by `created`, not by arrival.** `payment.created` is delivered a few seconds after the payment is created, so it can arrive after a fast `payment.paid`. A `payment.paid` that was retried for an hour can arrive after a `payment.refunded` that succeeded first time.
+- **A tie is unordered.** `created` has one-second resolution. When two events of one payment carry the same value, ask the [Payment Status Query](/developers/payments/psq) for the current state.
+- **De-duplicate on the event `id`.** It is the same value as the `Idempotency-Key` header. A retry sends the same event again, so processing an `id` twice must change nothing.
+- **Ignore unknown `event` values and unknown keys.** New ones are added over time. Answer `2xx` and move on. Existing keys keep their meaning.
+
+<Visual>
+
+<PaymentEventOrder />
+
+</Visual>
+
+</Beside>
+
+
+## What's Next?
+
+- [**Webhooks**](/developers/webhooks): set up, build the receiver, confirm a payment.
+- [**Verify signatures**](/developers/webhooks/verify-signatures): the recipe, the code in eight languages and the test vectors.
+- [**Connector Params**](/developers/webhooks/pg-params): the payment provider fields in `data.connector.params`.
+- [**The Payment Object**](/developers/payments/payment-object): every key of `data` in a payment event.

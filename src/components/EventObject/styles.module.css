@@ -28,3 +28,13 @@
     position: static;
   }
 }
+
+/* On pages that set the docs split (src/css/split.css), the event
+   object uses it too, so its example column lines up with every other
+   right column on the page. */
+@media (min-width: 997px) {
+  div.reference {
+    grid-template-columns: var(--beside-columns, minmax(0, 1fr) minmax(0, 0.9fr));
+    column-gap: var(--doc-split-gap, 2rem);
+  }
+}

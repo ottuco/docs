@@ -19,7 +19,7 @@ Docs to open when in doubt:
 - Events, fields and example bodies: ${DOCS}#api-reference
 - Signatures and test vectors: ${DOCS}/verify-signatures
 - Delivery, retries and Idempotency-Key: ${DOCS}#delivery-and-retries
-- Which fields to match before fulfilling or refunding: ${DOCS}#reconciliation
+- Which fields to match before fulfilling or refunding: ${DOCS}#confirm-a-payment
 
 ## 1. The request Ottu sends
 - Method POST, body JSON, UTF-8.

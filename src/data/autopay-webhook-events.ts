@@ -4,8 +4,8 @@
 // events, to a webhook endpoint only; the first charge is an ordinary checkout
 // payment, so it sends the v3 payment events to its webhook_url.
 // Each event is one short line; what to do on it is in its entry: subscription
-// events in the page's own "Webhook events" section, payment events in the
-// catalogue on the Webhooks page (#161111 R21).
+// events in the page's own "Webhook events" section, payment events on the
+// Webhooks Reference page (#161111 R21).
 import type { ShortcutEvent } from "@site/src/components/ApiReference/Shortcuts";
 
 const SUBSCRIPTION = "Subscription: to your events endpoint";
@@ -44,7 +44,7 @@ export const autopayEvents: ShortcutEvent[] = [
   ...firstCharge.map(([event, meaning]) => ({
     name: `payment.${event}`,
     meaning,
-    href: `/developers/webhooks/#payment-${event}`,
+    href: `/developers/webhooks/reference/#payment-${event}`,
     group: FIRST_CHARGE,
   })),
 ];

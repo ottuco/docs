@@ -9,7 +9,7 @@ const money = (description: string): Schema => ({ type: ["string", "null"], desc
 
 const ACTOR = (description: string): Schema => ({
   type: "object",
-  description: `${description} One shape wherever a "who" appears; all five keys are always present, and a value that does not apply is \`null\`. See [Actor](#actor).`,
+  description: `${description} One shape wherever a "who" appears; all five keys are always present, and a value that does not apply is \`null\`. See [Actor](/developers/webhooks/reference#actor).`,
   properties: {
     kind: {
       type: "string",
@@ -28,9 +28,9 @@ const ACTOR = (description: string): Schema => ({
 });
 
 const ATTEMPT_PROPERTIES: Record<string, Schema> = {
-  result: SN("The attempt state the [catalogue](#catalogue) gives, such as `success`, `failed` or `pending`."),
+  result: SN("The attempt state the [catalogue](/developers/webhooks/reference#catalogue) gives, such as `success`, `failed` or `pending`."),
   message: SN(
-    "Text of the attempt. A successful or rejected attempt carries one of the [texts](#messages) in the payment's language; otherwise it is the attempt's own message.",
+    "Text of the attempt. A successful or rejected attempt carries one of the [texts](/developers/payments/payment-object#messages) in the payment's language; otherwise it is the attempt's own message.",
   ),
   channel: {
     type: ["string", "null"],
@@ -113,14 +113,14 @@ export const EVENT_SCHEMA: Schema = {
   type: "object",
   properties: {
     id: S(
-      "The event id, `evt_` followed by 26 characters. Identical on every retry and on every URL that receives the event, and sent as the [`Idempotency-Key`](/developers/webhooks#idempotency-key) header. De-duplicate on it.",
+      "The event id, `evt_` followed by 26 characters. Identical on every retry and on every URL that receives the event, and sent as the [`Idempotency-Key`](/developers/webhooks/reference#idempotency-key) header. De-duplicate on it.",
     ),
-    event: S("The event name, such as `payment.paid`. See the [catalogue](#catalogue)."),
+    event: S("The event name, such as `payment.paid`. See the [catalogue](/developers/webhooks/reference#catalogue)."),
     created: S("When Ottu recorded the event, UTC, `YYYY-MM-DDTHH:MM:SSZ`."),
     version: { type: "integer", description: "Always `3`." },
     is_sandbox: {
       type: "boolean",
-      description: "`true` when the payment runs on a sandbox connector. See [`is_sandbox`](#is-sandbox).",
+      description: "`true` when the payment runs on a sandbox connector. See [`is_sandbox`](/developers/webhooks/reference#is-sandbox).",
     },
     merchant_id: S("Your merchant domain, such as `merchant.ottu.net`."),
     initiator: ACTOR("Who caused this event."),
@@ -139,7 +139,7 @@ export const EVENT_SCHEMA: Schema = {
         language: SN("The payment's language."),
         amount: S("The session's original amount, with the currency's decimals (`\"10.000\"` KWD, `\"100.00\"` QAR)."),
         currency: S("ISO 4217 code of the session."),
-        status: S("The status of the transaction the event is about. See the [catalogue](#catalogue)."),
+        status: S("The status of the transaction the event is about. See the [catalogue](/developers/webhooks/reference#catalogue)."),
         operation: {
           type: "string",
           enum: ["purchase", "authorize", "capture", "refund", "void"],

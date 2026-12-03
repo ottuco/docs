@@ -11,7 +11,7 @@ import SchemaEmbed from "@site/src/components/SchemaEmbed";
 # Operation Notification
 
 :::warning This version is obsolete
-This page describes the old webhooks (format 2). Use [webhooks v3](/developers/webhooks): refunds, captures and voids arrive as the events [`payment.refunded`](/developers/webhooks#payment-refunded), [`payment.paid`](/developers/webhooks#payment-paid) (with `data.operation` equal to `capture`) and [`payment.voided`](/developers/webhooks#payment-voided). In v3, `refund_queued` is named `refund_pending` and `invalided` is `invalidated`. To move, follow [Migrate to v3](/developers/webhooks/migrate-to-v3).
+This page describes the old webhooks (format 2). Use [webhooks v3](/developers/webhooks): refunds, captures and voids arrive as the events [`payment.refunded`](/developers/webhooks#payment-refunded), [`payment.paid`](/developers/webhooks#payment-paid) (with `data.operation` equal to `capture`) and [`payment.voided`](/developers/webhooks/reference#payment-voided). In v3, `refund_queued` is named `refund_pending` and `invalided` is `invalidated`. To move, follow [Migrate to v3](/developers/webhooks/migrate-to-v3).
 :::
 
 Ottu’s operation webhooks provide real-time insights into post-transaction activities, specifically focusing on `refund`, `capture`, and `void`. Operating asynchronously, they ensure merchants are promptly informed about these crucial subsequent payment provider operations without disrupting the main transaction flow. By utilizing these webhooks, merchants gain a clearer view of their transactional landscape, enhancing decision-making and customer interactions.

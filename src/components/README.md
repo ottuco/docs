@@ -14,6 +14,12 @@ added here under a general name, not built for one page.
 | A list of the page's endpoints and events, at the top | `ApiShortcuts` |
 | One API endpoint, its fields and examples | `ApiReference` |
 | An API call the reader can run | `ApiReference` with `scenario` and `run` |
+| Events, one row each | `EventList` (`EventRows/`) |
+| Symptoms and their fixes | `SymptomList` (`SymptomRows/`) |
+| Settings or object fields | `AttributeList` |
+| Retries over time | `Timeline` |
+| One case out of many, with its event | `CasePicker` |
+| A JSON example in the right column | `JsonCard` |
 | JSON or code in your own component | `ApiPanel` |
 | A screenshot that opens large on click | `ZoomImage` |
 | Your own component with a right column | `SplitColumns` |
