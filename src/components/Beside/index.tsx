@@ -3,10 +3,10 @@
 // 1. A screenshot beside the text (`image`). The screenshot is floated in the
 //    right half and the rest of the section keeps flowing down the left: no
 //    gap under the first paragraph. Meant for a page whose prose is half width
-//    on desktop (the AutoPay page: docs/developers/payments/autopay/autopay.css);
+//    on desktop (the AutoPay page: src/css/split.css);
 //    elsewhere the prose wraps around it. Headings and wide blocks (code,
 //    tables, diagrams) start below it. On narrow screens it sits above the
-//    text. The image links to itself at full size.
+//    text. The image opens large on click.
 //
 //      <Beside image="/img/developers/autopay/self-service-page.png" alt="…">
 //      The first paragraph the screenshot illustrates.
@@ -28,10 +28,10 @@
 //
 //      </Beside>
 //
-//    Desktop (>= 997px): two equal columns. The right column is sticky under
-//    the navbar while its text scrolls past, Stripe style, and is released at
-//    the end of the `<Beside>`. A visual taller than the window is not sticky
-//    (it would hide its own end): it scrolls with the page. The column never
+//    Desktop (>= 997px): the page's split (55 / 45 on developer pages,
+//    src/css/split.css). The right column stays in view while its text scrolls
+//    past, Stripe style, and is released at the end of the `<Beside>`; a visual
+//    taller than the window follows the scroll both ways. The column never
 //    gets its own scrollbar; code blocks keep their horizontal scroll for long
 //    lines. Several `<Visual>`s stack in the right column. Without any
 //    `<Visual>` the children render as usual. Narrow screens: one column, the
@@ -41,8 +41,9 @@
 //    storyParts.tsx). From 1400px wide it sits in the right column as above;
 //    between 997px and 1400px, where the column would be too narrow to read
 //    it, it drops under the text at the full content width.
-import React, { useEffect, useRef, useState } from "react";
-import useBaseUrl from "@docusaurus/useBaseUrl";
+import React, { useRef } from "react";
+import { ZoomImage } from "@site/src/components/Lightbox";
+import { useFollowScroll } from "@site/src/components/SplitColumns/useFollowScroll";
 import styles from "./styles.module.css";
 
 type Props = {
@@ -67,25 +68,13 @@ const isVisual = (node: React.ReactNode): node is VisualElement =>
   Boolean((node.type as { besideVisual?: boolean }).besideVisual);
 
 function Shot({ image, alt, children }: { image: string; alt: string; children: React.ReactNode }) {
-  const src = useBaseUrl(image);
   return (
     <>
-      <a
-        className={`${styles.shot} float-beside`}
-        href={src}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Open full size"
-      >
-        <img src={src} alt={alt} loading="lazy" />
-      </a>
+      <ZoomImage src={image} alt={alt} className={`${styles.shot} float-beside`} />
       {children}
     </>
   );
 }
-
-// Room the sticky column keeps under the navbar and above the window's bottom.
-const MARGIN = 16;
 
 function Columns({
   text,
@@ -97,30 +86,12 @@ function Columns({
   wideVisual: boolean;
 }) {
   const column = useRef<HTMLDivElement>(null);
-  const [sticky, setSticky] = useState(true);
-
-  // Sticky only while the column fits the window below the navbar.
-  useEffect(() => {
-    const el = column.current;
-    if (!el) return;
-    const measure = () => {
-      const navbar = document.querySelector<HTMLElement>(".navbar")?.offsetHeight ?? 60;
-      setSticky(el.offsetHeight <= window.innerHeight - navbar - 2 * MARGIN);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    window.addEventListener("resize", measure);
-    measure();
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
+  useFollowScroll(column);
 
   return (
     <div className={`${styles.columns} ${wideVisual ? styles.wideVisual : ""}`}>
       <div className={styles.text}>{text}</div>
-      <div ref={column} className={`${styles.visual} ${sticky ? styles.sticky : ""}`}>
+      <div ref={column} className={styles.visual}>
         {visuals.map((v, i) => (
           <div key={v.key ?? i} className={styles.visualItem}>
             {v.props.children}

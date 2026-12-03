@@ -22,8 +22,9 @@ export type ExampleOption = {
 export const CODE_HEIGHT =
   "max(140px, calc((100vh - var(--ifm-navbar-height) - 420px) / 2))";
 
-// The examples box alone has the whole sticky column (less its head).
-const ALONE_HEIGHT = "calc(100vh - var(--ifm-navbar-height) - 120px)";
+// The examples box alone has the whole sticky column, less its two heads and
+// the column's margins, so only the code scrolls, not the column around it.
+const ALONE_HEIGHT = "calc(100vh - var(--ifm-navbar-height) - 144px)";
 
 /**
  * The documented examples, one option each in the order of the spec; which one

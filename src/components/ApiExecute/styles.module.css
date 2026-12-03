@@ -116,14 +116,6 @@
   font-size: 12px;
 }
 
-.path {
-  padding: 0;
-  border: 0;
-  font-size: 12px;
-  background: none;
-  overflow-wrap: anywhere;
-}
-
 .primaryBtn {
   display: inline-flex;
   flex-shrink: 0;
@@ -291,7 +283,7 @@
   font-weight: 600;
 }
 
-/* "Extracted": what the step took from its response, like a diff's added line. */
+/* "Extracted": what the step took from its response, in the orange of the marked line. */
 .pickedTag {
   display: inline-block;
   padding: 0 6px;

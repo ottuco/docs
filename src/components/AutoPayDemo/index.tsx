@@ -1,20 +1,18 @@
 import React from "react";
 import BrowserOnly from "@docusaurus/BrowserOnly";
-import styles from "@site/src/components/RecurringDemo/styles.module.css";
+import styles from "./styles.module.css";
 
 export default function AutoPayDemo(): React.JSX.Element {
   return (
     <BrowserOnly
       fallback={
-        <div className={styles.hero}>
-          <h2 className={styles.heroTitle}>Try an AutoPay subscription</h2>
-          <p className={styles.heroSubtitle}>
-            Create a subscription, pay the first charge with a test card, then read its status
-            — all in the sandbox.
-          </p>
-          <button className={styles.primaryBtn} disabled>
-            Start Demo
-          </button>
+        <div className={styles.demo}>
+          <div className={styles.top}>
+            <span className={styles.title}>Try an AutoPay subscription</span>
+            <button className={styles.startBtn} disabled>
+              Start demo
+            </button>
+          </div>
         </div>
       }
     >

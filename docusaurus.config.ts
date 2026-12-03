@@ -90,7 +90,7 @@ const config: Config = {
         },
         blog: false,
         theme: {
-          customCss: ["./src/css/custom.css", "./src/css/brand-code.css"],
+          customCss: ["./src/css/custom.css", "./src/css/brand-code.css", "./src/css/split.css"],
         },
       } satisfies Preset.Options,
     ],

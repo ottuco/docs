@@ -1,0 +1,124 @@
+# Shared parts for docs pages
+
+One set for every section (#160604, #161111). Reuse these; a missing part is
+added here under a general name, not built for one page.
+
+## Which part to use
+
+| You have | Use |
+|---|---|
+| Text, and one thing to show (demo, diagram, code, screenshot) | `TextBeside` |
+| Text, and small cards (table, code, note) | `ReferenceAside` + `ReferenceCard` |
+| Text with visuals in between | `Beside` + `Visual` |
+| Steps, with a screenshot for each | `StepShow` + `Step` |
+| A list of the page's endpoints and events, at the top | `ApiShortcuts` |
+| One API endpoint, its fields and examples | `ApiReference` |
+| An API call the reader can run | `ApiReference` with `scenario` and `run` |
+| JSON or code in your own component | `ApiPanel` |
+| A screenshot that opens large on click | `ZoomImage` |
+| Your own component with a right column | `SplitColumns` |
+
+## What you get without doing anything
+
+- **Width:** text 55%, visual 45%, on every page under `docs/developers/`. The
+  one place that sets it is `src/css/split.css`. Do not write your own columns.
+- **Scroll:** the shorter column stays in view and follows the reader up and
+  down, also when it is taller than the window. Do not add `position: sticky`.
+  (`Beside` does this for its right column only; `StepShow` and `ApiReference`
+  keep their own sticky right column.)
+- **Small screens:** below 1200px the columns stack (`Beside`, `StepShow` and
+  `ApiReference`: below 997px).
+- **Images:** `ZoomImage`, `StepShow` and `Beside image` open in the same viewer
+  (`Lightbox`). Do not link an image to a new tab.
+- **Code colours:** `src/css/brand-code.css`. Do not set your own.
+
+## Examples
+
+### TextBeside
+
+```mdx
+import TextBeside from "@site/src/components/TextBeside";
+import { ZoomImage } from "@site/src/components/Lightbox";
+
+<TextBeside visual={<ZoomImage src="/img/…/page.png" alt="What it shows" />}>
+
+Your text.
+
+</TextBeside>
+```
+
+A screenshot that follows tabs on the left: make the visual a second `<Tabs>`
+with the same `groupId` and `className="tabs-follow"`.
+
+### ReferenceAside
+
+Each `ReferenceCard` goes to the right, the rest is the text.
+
+```mdx
+import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
+
+<ReferenceAside>
+
+<ReferenceCard title="Retries at a glance">
+
+| Attempt | Wait |
+|---|---|
+| 1 | none |
+
+</ReferenceCard>
+
+Your text.
+
+</ReferenceAside>
+```
+
+### StepShow (no import needed)
+
+```mdx
+<StepShow>
+<Step image="/img/…/1.png" alt="What it shows" spot="10,20,30,8">
+
+Open **Webhook Config**.
+
+</Step>
+</StepShow>
+```
+
+`spot` draws a ring: left, top, width, height, in percent of the image. Save
+screenshots at 2x. A tall one (an email): add `fitWhole`.
+
+### ApiShortcuts
+
+Around the page's opening text. The endpoints come from the page's
+`ApiReference`s. `events` is your list; leave it out if there are none. A page
+with only events shows only events.
+
+```mdx
+import ApiShortcuts from "@site/src/components/ApiReference/Shortcuts";
+
+<ApiShortcuts events={[
+  { name: "payment.paid", meaning: "The customer paid.", href: "#payment-paid", group: "Payment" },
+]}>
+
+Your opening text.
+
+</ApiShortcuts>
+```
+
+### SplitColumns (in a component)
+
+```tsx
+<SplitColumns aside={<ApiPanel label="Example" data={event} />}>
+  {text}
+</SplitColumns>
+```
+
+`asideFirst` puts the right column first on small screens. Without `aside` the
+text takes the full width.
+
+### Run
+
+The Run panel works for any API. Each API needs one file,
+`ApiExecute/scenarios/<name>/index.ts`, listed in `scenarios/index.ts`: the
+request, what it needs first, and what to clean up. `scenarios/autopay/` is the
+example. `AutoPayDemo` is for AutoPay only.

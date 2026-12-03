@@ -1,13 +1,14 @@
 // The box at the top of the page, Stripe style
 // (https://docs.stripe.com/api/payment_intents): the page's opening text on
-// the left and, filling the right half, a box of shortcuts with two tabs, every endpoint
-// the page shows (each links to its section) and the webhook events (each
-// links to its catalogue entry, grouped by where they are sent) (#161111 R11).
-// Below 1200px the box sits above the text.
+// the left and, filling the right half, a box of shortcuts: every endpoint the
+// page shows (each links to its section) and the webhook events, one line each
+// (each links to its own entry, in groups). With both, they are two tabs of the
+// same height that scroll inside; with one, only that tab shows (#161111 R11,
+// R21). Below 1200px the box sits above the text.
 //
 // Usage in MDX, around the page's opening text, right under the title (any
 // <ReferenceCard> child goes under the box, in the right half):
-//   <ApiShortcuts events={autopayEvents} eventsNote={AUTOPAY_EVENTS_NOTE}>
+//   <ApiShortcuts events={autopayEvents}>
 //   Intro paragraphs…
 //   </ApiShortcuts>
 // `endpoints` is filled in by src/remark/apiReferenceData.ts from the page's
@@ -33,10 +34,10 @@ export type ShortcutEndpoint = {
 export type ShortcutEvent = {
   /** The event name, e.g. `payment.paid`. */
   name: string;
-  /** What it means here, in one line. */
+  /** What it means here, in a few words: it shares one line with the name. */
   meaning: string;
-  /** Where it is documented. */
-  href?: string;
+  /** Its own entry, on this page or another. */
+  href: string;
   /** Events with the same group are listed together under it, in order. */
   group?: string;
 };
@@ -59,20 +60,20 @@ function groupEvents(
 export default function ApiShortcuts({
   endpoints = [],
   events = [],
-  eventsNote,
   children,
 }: {
   endpoints?: ShortcutEndpoint[];
   events?: ShortcutEvent[];
-  /** One line under the events, e.g. what sends none. */
-  eventsNote?: string;
   children?: React.ReactNode;
 }): React.JSX.Element {
-  const [tab, setTab] = useState<Tab>("endpoints");
-  const tabs: [Tab, string][] = [
-    ["endpoints", "Endpoints"],
-    ...(events.length > 0 ? [["events", "Events"] as [Tab, string]] : []),
-  ];
+  const tabs: [Tab, string][] = [];
+  if (endpoints.length > 0) tabs.push(["endpoints", "Endpoints"]);
+  if (events.length > 0) tabs.push(["events", "Events"]);
+  const [picked, setTab] = useState<Tab>();
+  const tab = picked ?? tabs[0]?.[0];
+  if (!tab) return <ReferenceAside>{children}</ReferenceAside>;
+  // The other tab stays in the page, hidden: it keeps the box's height.
+  const hidden = (value: Tab) => (tab === value ? undefined : "");
 
   const box = (
     <nav className={styles.shortcutsBox} aria-label="API shortcuts">
@@ -90,57 +91,58 @@ export default function ApiShortcuts({
           </button>
         ))}
       </div>
-      {tab === "endpoints" ? (
-        <ul className={`${styles.shortcutsList} ${styles.shortcutsGrid}`}>
-          {endpoints.map(({ api, run, label, source }) => {
-            const { method, path } = endpointOf(source).operation;
-            const verb = method.toUpperCase();
-            return (
-              <li key={run ?? api}>
-                {/* The anchor ApiReference gives the endpoint: following it
-                      opens its tab and scrolls to it. */}
-                <Link to={`#${run ?? api}-api`} className={styles.shortcut}>
-                  <span className={styles.shortcutText}>
-                    <span className={styles.shortcutTitle}>
-                      {label ?? source.title ?? api}
-                    </span>
-                    <span className={styles.shortcutPath}>
-                      <span className={runStyles.method} data-method={verb}>
-                        {verb}
+      <div className={styles.shortcutsPanels}>
+        {endpoints.length > 0 && (
+          <ul
+            className={`${styles.shortcutsList} ${styles.shortcutsGrid}`}
+            data-hidden={hidden("endpoints")}
+          >
+            {endpoints.map(({ api, run, label, source }) => {
+              const { method, path } = endpointOf(source).operation;
+              const verb = method.toUpperCase();
+              return (
+                <li key={run ?? api}>
+                  {/* The anchor ApiReference gives the endpoint: following it
+                        opens its tab and scrolls to it. */}
+                  <Link to={`#${run ?? api}-api`} className={styles.shortcut}>
+                    <span className={styles.shortcutText}>
+                      <span className={styles.shortcutTitle}>
+                        {label ?? source.title ?? api}
                       </span>
-                      <code title={path}>{path}</code>
+                      <span className={styles.shortcutPath}>
+                        <span className={runStyles.method} data-method={verb}>
+                          {verb}
+                        </span>
+                        <code title={path}>{path}</code>
+                      </span>
                     </span>
-                  </span>
-                  <Icon path={mdiChevronRight} size={0.7} />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <div className={styles.shortcutsList}>
-          {eventsNote && <p className={styles.eventsNote}>{eventsNote}</p>}
-          {groupEvents(events).map(([group, list]) => (
-            <section key={group ?? "events"} className={styles.eventGroup}>
-              {group && <h4 className={styles.eventGroupTitle}>{group}</h4>}
-              <ul className={styles.shortcutsGrid}>
-                {list.map(({ name, meaning, href }) => (
-                  <li key={name} className={styles.event}>
-                    {href ? (
-                      <Link to={href} className={styles.eventName}>
+                    <Icon path={mdiChevronRight} size={0.7} />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {events.length > 0 && (
+          <div className={styles.shortcutsList} data-hidden={hidden("events")}>
+            {groupEvents(events).map(([group, list]) => (
+              <section key={group ?? "events"} className={styles.eventGroup}>
+                {group && <h4 className={styles.eventGroupTitle}>{group}</h4>}
+                <ul className={styles.eventList}>
+                  {list.map(({ name, meaning, href }) => (
+                    <li key={name}>
+                      <Link to={href} className={styles.event}>
                         <code>{name}</code>
+                        <span className={styles.eventMeaning}>{meaning}</span>
                       </Link>
-                    ) : (
-                      <code className={styles.eventName}>{name}</code>
-                    )}
-                    <span className={styles.eventMeaning}>{meaning}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
     </nav>
   );
 

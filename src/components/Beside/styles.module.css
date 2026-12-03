@@ -4,7 +4,6 @@
   margin-bottom: var(--ifm-leading);
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 8px;
-  cursor: zoom-in;
 }
 
 /* Desktop: the right half, beside the half-width prose. */
@@ -14,12 +13,6 @@
     width: calc(50% - 32px);
     margin-left: 32px;
   }
-}
-
-.shot img {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 /* Mode 2: text left, every <Visual> right. */
@@ -69,8 +62,9 @@
 @media (min-width: 997px) {
   .columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 2rem;
+    /* Developer pages: 55 / 45 (src/css/split.css). */
+    grid-template-columns: var(--doc-split, minmax(0, 1fr) minmax(0, 1fr));
+    column-gap: var(--doc-split-gap, 2rem);
     align-items: start;
   }
 
@@ -79,9 +73,8 @@
     min-width: 0;
   }
 
-  /* Set only while the column fits the window (measured in index.tsx), so a
-     tall visual scrolls with the page instead of hiding its end. */
-  .sticky {
+  /* A column taller than the window follows the scroll (useFollowScroll). */
+  .visual {
     position: sticky;
     top: calc(var(--ifm-navbar-height) + 1rem);
   }
@@ -96,7 +89,7 @@
     row-gap: var(--ifm-leading);
   }
 
-  .wideVisual .sticky {
+  .wideVisual .visual {
     position: static;
   }
 }

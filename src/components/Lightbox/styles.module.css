@@ -1,0 +1,178 @@
+/* An image that opens large on click. */
+.zoomable {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+
+.zoomable:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 3px;
+}
+
+.zoomHint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+  pointer-events: none;
+}
+
+.zoomHint svg {
+  width: 16px;
+  height: 16px;
+}
+
+.zoomable:focus-visible .zoomHint {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .zoomable:hover .zoomHint {
+    opacity: 1;
+  }
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 56px 40px;
+  background: rgba(0, 0, 0, 0.88);
+  cursor: zoom-out;
+  animation: lightboxFade 200ms ease-out;
+}
+
+.image {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  cursor: default;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+  animation: lightboxGrow 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.image img {
+  display: block;
+  max-width: min(1280px, calc(100vw - 80px));
+  max-height: calc(100vh - 112px);
+  width: auto;
+  height: auto;
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.close:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.label {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+
+@keyframes lightboxFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lightboxGrow {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Reduced motion: no growing, only a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    animation: lightboxFade 150ms ease;
+  }
+}
+
+@media (max-width: 996px) {
+  .lightbox {
+    padding: 56px 12px;
+  }
+
+  .image img {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+/* ZoomImage: the image fills its frame. The frame may cut it off, so the
+   focus ring goes inside. */
+.frame {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+}
+
+.zoomable.fill {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.zoomable.fill:focus-visible {
+  outline-offset: -2px;
+}
+
+.fill img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

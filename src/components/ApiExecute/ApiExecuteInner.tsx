@@ -22,7 +22,7 @@ import ApiPanel from "@site/src/components/ApiPanel";
 import type { AnyScenario, Picked, StepRun } from "./scenario";
 import { runOf, type ScenarioKey } from "./scenarios";
 import { send, type ExecuteResult } from "./send";
-import { LANGUAGES, snippet } from "./snippets";
+import { LANGUAGES, SNIPPET_LANGUAGE, snippet } from "./snippets";
 import { markExtracted, runButtonLabel } from "./dialog";
 import {
   CODE_HEIGHT,
@@ -420,13 +420,9 @@ export default function ApiExecuteInner({
 
   return (
     <div className={styles.panel} data-api-execute={endpoint}>
-      <div className={styles.box}>
-        <div className={styles.boxHead}>
-          <span className={styles.method} data-method={prepared.method}>
-            {prepared.method}
-          </span>
-          <code className={styles.path}>{prepared.path}</code>
-        </div>
+      {/* Only the code: the method and path are under the operation's title
+          on the left, once (#161111 R26). */}
+      <div className={styles.box} role="group" aria-label="Request">
         {/* The site's language tabs: the choice is shared with every
             groupId="language" code sample, on this page and the others. */}
         <div className={styles.langTabs}>
@@ -440,6 +436,7 @@ export default function ApiExecuteInner({
                 <ApiPanel
                   label={option.label}
                   data={option.code}
+                  language={SNIPPET_LANGUAGE[option.value]}
                   maxHeight={CODE_HEIGHT}
                   className={styles.boxPanel}
                 />

@@ -1,40 +1,4 @@
-/* ReferenceAside: text left, sticky reference cards right (Stripe API
-   reference style); stacked, cards first, below 1200px. */
-.wrap {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 20px;
-  margin: 8px 0 24px;
-}
-
-.text {
-  min-width: 0;
-}
-
-.text > :first-child {
-  margin-top: 0;
-}
-
-.aside {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-}
-
-@media (min-width: 1200px) {
-  .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 40px;
-    align-items: start;
-  }
-
-  .aside {
-    position: sticky;
-    top: calc(var(--ifm-navbar-height, 60px) + 16px);
-  }
-}
-
+/* ReferenceAside: the reference cards. The columns are SplitColumns. */
 .card {
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 10px;

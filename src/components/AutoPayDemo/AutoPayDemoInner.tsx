@@ -11,11 +11,11 @@ import { AUTOPAY_PLUGIN as PLUGIN, buildAutoPayRequest } from "@site/src/utils/a
 import { createDemoCallbacks } from "@site/src/utils/checkoutSdk";
 import ApiPanel from "@site/src/components/ApiPanel";
 import CheckoutSDKEmbed from "@site/src/components/CheckoutSDKEmbed";
+import { ZoomImage } from "@site/src/components/Lightbox";
 import TestCardCallout from "@site/src/components/TestCardCallout";
 import WebhookViewer from "@site/src/components/RecurringDemo/WebhookViewer";
 import styles from "@site/src/components/RecurringDemo/styles.module.css";
 import own from "./styles.module.css";
-import useBaseUrl from "@docusaurus/useBaseUrl";
 import {
   sampleCancelResponse,
   sampleCreateResponse,
@@ -29,7 +29,7 @@ const MAX_POLLS = 60;
 const SUBSCRIPTIONS = "/b/pbl/v2/subscriptions";
 
 const STEPS = [
-  { num: 1, title: "Create the subscription", subtitle: "Checkout API · payment_type: auto_pay" },
+  { num: 1, title: "Create the subscription", subtitle: "POST /b/checkout/v1/pymt-txn/" },
   { num: 2, title: "Your customer pays the first charge", subtitle: "Checkout SDK · test card" },
   { num: 3, title: "The webhook arrives", subtitle: "Your webhook_url" },
   { num: 4, title: "Retrieve the subscription", subtitle: "GET /b/pbl/v2/subscriptions/{id}/" },
@@ -38,6 +38,9 @@ const STEPS = [
 ];
 
 const COMPLETE = STEPS.length + 1;
+
+// Short code boxes: the panel shares the screen with the text beside it.
+const CODE_HEIGHT = "170px";
 
 interface State {
   step: number; // 0 = idle, 1..6 = active step, 7 = complete
@@ -113,8 +116,17 @@ async function connectCall(
   return JSON.parse(text);
 }
 
+/** The body a step sent: folded, so the response stays on the screen. */
+function RequestFold({ body }: { body: unknown }) {
+  return (
+    <details className={own.fold}>
+      <summary>Request body</summary>
+      <ApiPanel label="JSON" data={body} maxHeight={CODE_HEIGHT} className={own.foldPanel} />
+    </details>
+  );
+}
+
 export default function AutoPayDemoInner() {
-  const pagePreview = useBaseUrl("/img/developers/autopay/self-service-page.png");
   const [state, dispatch] = useReducer(reducer, initialState);
   const set = useCallback((patch: Partial<State>) => dispatch({ type: "SET", patch }), []);
   const mounted = useRef(true);
@@ -155,12 +167,13 @@ export default function AutoPayDemoInner() {
     [set],
   );
 
-  // Bring the active step into view; the page below the demo moves as steps collapse.
+  // Bring the active step into view if it left the screen: the panel keeps its
+  // place, so most steps need no scroll at all.
   useEffect(() => {
     if (state.step < 2) return;
     const timer = setTimeout(() => {
       const target = state.step === COMPLETE ? "[data-autopay-complete]" : `[data-autopay-step="${state.step}"]`;
-      document.querySelector(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector(target)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }, 150);
     return () => clearTimeout(timer);
   }, [state.step]);
@@ -300,8 +313,8 @@ export default function AutoPayDemoInner() {
             {state.createReq && (
               <>
                 {sampleNote}
-                <ApiPanel label="POST /b/checkout/v1/pymt-txn/" data={state.createReq} />
-                <ApiPanel label="Response — 201 Created" data={state.createRes} />
+                <RequestFold body={state.createReq} />
+                <ApiPanel label="Response 201" data={state.createRes} maxHeight={CODE_HEIGHT} />
                 <p className={styles.cardDescription}>
                   Store <code>extra.autopay.subscription_id</code>: it is your handle on the subscription.
                   The subscription starts in <code>pending_setup</code> until the customer pays.
@@ -343,7 +356,7 @@ export default function AutoPayDemoInner() {
             {state.sample ? (
               <>
                 {sampleNote}
-                <ApiPanel label="Payment webhook (to your webhook_url)" data={sampleWebhook} />
+                <ApiPanel label="Payment webhook" data={sampleWebhook} maxHeight={CODE_HEIGHT} />
               </>
             ) : (
             <WebhookViewer
@@ -370,7 +383,7 @@ export default function AutoPayDemoInner() {
             {state.sub && (
               <>
                 {sampleNote}
-                <ApiPanel label={`GET ${SUBSCRIPTIONS}/${state.subscriptionId}/`} data={state.sub} />
+                <ApiPanel label="Response 200" data={state.sub} maxHeight={CODE_HEIGHT} />
                 {(state.sample ||
                   (state.webhook?.extra?.autopay?.subscription_id &&
                     state.webhook.extra.autopay.subscription_id === state.sub.subscription_id)) && (
@@ -414,7 +427,7 @@ export default function AutoPayDemoInner() {
             {state.link && (
               <>
                 {sampleNote}
-                <ApiPanel label={`GET ${SUBSCRIPTIONS}/${state.subscriptionId}/page-link/`} data={state.link} />
+                <ApiPanel label="Response 200" data={state.link} maxHeight={CODE_HEIGHT} />
                 <p className={styles.cardDescription}>
                   <code>page_url</code> is your customer's private self-service page. The link is the
                   credential, so you deliver it to your customer yourself. Ottu's emails also link to this page.
@@ -423,10 +436,10 @@ export default function AutoPayDemoInner() {
                     (frame-ancestors 'self'), so the demo shows what it looks
                     like and the button opens the real one (#161111 R13). */}
                 <figure className={own.pagePreview}>
-                  <img
-                    src={pagePreview}
+                  <ZoomImage
+                    src="/img/developers/autopay/self-service-page.png"
                     alt="The customer's self-service page: subscription summary, saved card and payment history"
-                    loading="lazy"
+                    className={own.pageTop}
                   />
                   <figcaption>
                     {state.sample
@@ -485,9 +498,9 @@ export default function AutoPayDemoInner() {
             )}
             {state.cancelRes && sampleNote}
             {state.cancelReq && (
-              <ApiPanel label={`POST ${SUBSCRIPTIONS}/${state.subscriptionId}/cancel/`} data={state.cancelReq} />
+              <RequestFold body={state.cancelReq} />
             )}
-            {state.cancelRes && <ApiPanel label="Response — 200 OK" data={state.cancelRes} />}
+            {state.cancelRes && <ApiPanel label="Response 200" data={state.cancelRes} maxHeight={CODE_HEIGHT} />}
             {state.step === 6 && (
               <div className={styles.actions}>
                 {!state.cancelRes && (
@@ -509,100 +522,94 @@ export default function AutoPayDemoInner() {
     }
   };
 
-  if (state.step === 0) {
-    return (
-      <div className={styles.hero}>
-        <h2 className={styles.heroTitle}>Try an AutoPay subscription</h2>
-        <p className={styles.heroSubtitle}>
-          Create a subscription, pay the first charge with a test card, then read its status
-          — all in the sandbox. No real money moves.
-        </p>
-        <button className={styles.primaryBtn} onClick={start}>
-          Start Demo
-        </button>
-      </div>
-    );
-  }
-
-  if (state.error) {
-    return (
-      <div className={styles.errorCard}>
-        <Icon path={mdiAlertCircleOutline} size={1.5} className={styles.errorIcon} />
-        <p className={styles.errorMessage}>{state.error}</p>
+  const errorBox = state.error ? (
+    <div className={own.error} role="alert">
+      <p className={own.errorText}>
+        <Icon path={mdiAlertCircleOutline} size={0.8} /> {state.error}
+      </p>
+      {state.rawError && state.showRaw && <pre className={own.errorRaw}>{state.rawError}</pre>}
+      <div className={own.errorActions}>
         {state.rawError && (
           <>
-            <button className={styles.secondaryBtn} onClick={() => set({ showRaw: !state.showRaw })}>
-              {state.showRaw ? "Hide response" : "Show response"}
-            </button>
-            {state.showRaw && (
-              <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", textAlign: "left", fontSize: 12 }}>
-                {state.rawError}
-              </pre>
-            )}
-          </>
-        )}
-        <div className={styles.actions}>
-          {state.rawError && (
             <button className={styles.primaryBtn} onClick={startSample}>
               Walk through with sample responses
             </button>
-          )}
-          <button className={styles.secondaryBtn} onClick={restart}>
+            <button className={styles.secondaryBtn} onClick={() => set({ showRaw: !state.showRaw })}>
+              {state.showRaw ? "Hide response" : "Show response"}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  ) : null;
+
+  // One panel from start to end: the steps are listed before Start, each opens
+  // in its place, and the header holds Start or Restart (#161111 R23).
+  return (
+    <div className={own.demo}>
+      <div className={own.top}>
+        <span className={own.title}>Try an AutoPay subscription</span>
+        {state.step === 0 ? (
+          <button className={own.startBtn} onClick={start}>
+            Start demo
+          </button>
+        ) : (
+          <button className={own.restartBtn} onClick={restart}>
             Restart
           </button>
-        </div>
+        )}
       </div>
-    );
-  }
-
-  return (
-    <>
-      <div className={styles.journey}>
-        {STEPS.map((step) => {
-          const isDone = state.step > step.num;
-          const isActive = state.step === step.num;
-          const isExpanded = isDone && state.expanded.has(step.num);
+      <ol className={own.steps}>
+        {STEPS.map(({ num, title, subtitle }) => {
+          const isDone = state.step > num;
+          const isActive = state.step === num;
+          const isExpanded = isDone && state.expanded.has(num);
+          const head = (
+            <>
+              <span className={own.dot} data-state={isDone ? "done" : isActive ? "active" : "pending"}>
+                {isDone ? <Icon path={mdiCheck} size={0.6} /> : num}
+              </span>
+              <span className={own.stepText}>
+                <span className={own.stepTitle}>{title}</span>
+                {/* A done, closed step is its title only: the panel stays short. */}
+                {(!isDone || isExpanded) && <span className={own.stepSubtitle}>{subtitle}</span>}
+              </span>
+              {isDone && (
+                <Icon path={mdiChevronDown} size={0.75} className={own.chevron} style={{ transform: isExpanded ? "rotate(180deg)" : undefined }} />
+              )}
+            </>
+          );
           return (
-            <div key={step.num} className={styles.step} data-autopay-step={step.num}>
-              <div className={`${styles.node} ${isDone ? styles.nodeDone : isActive ? styles.nodeActive : styles.nodePending}`}>
-                {isDone ? <Icon path={mdiCheck} size={0.7} /> : step.num}
-              </div>
-              <div className={`${styles.card} ${isActive ? styles.cardActive : ""} ${isDone ? (isExpanded ? styles.cardDoneExpanded : styles.cardDone) : ""}`}>
-                <div
-                  className={`${styles.cardHeader} ${isDone ? styles.cardHeaderDone : ""}`}
-                  onClick={isDone ? () => dispatch({ type: "TOGGLE", num: step.num }) : undefined}
-                >
-                  <div>
-                    <p className={`${styles.cardTitle} ${!isDone && !isActive ? styles.cardTitlePending : ""}`}>{step.title}</p>
-                    {!isDone && <p className={styles.cardSubtitle}>{step.subtitle}</p>}
-                  </div>
-                  {isDone && (
-                    <div className={styles.doneRight}>
-                      <span className={styles.doneBadge}><Icon path={mdiCheck} size={0.55} /> Done</span>
-                      <Icon path={mdiChevronDown} size={0.8} className={styles.chevron} style={{ transform: isExpanded ? "rotate(180deg)" : "rotate(0)" }} />
-                    </div>
-                  )}
+            <li key={num} className={own.step} data-autopay-step={num}>
+              {isDone ? (
+                <button type="button" className={own.stepHead} aria-expanded={isExpanded} onClick={() => dispatch({ type: "TOGGLE", num })}>
+                  {head}
+                </button>
+              ) : (
+                <div className={own.stepHead} aria-current={isActive ? "step" : undefined}>
+                  {head}
                 </div>
-                {(isActive || isExpanded) && <div className={styles.cardBody}>{renderBody(step.num)}</div>}
-              </div>
-            </div>
+              )}
+              {(isActive || isExpanded) && (
+                <div className={own.stepBody}>
+                  {isActive && errorBox ? errorBox : renderBody(num)}
+                </div>
+              )}
+            </li>
           );
         })}
-      </div>
+      </ol>
       {state.step === COMPLETE && (
-        <div className={styles.completeCard} data-autopay-complete>
-          <h3 className={styles.completeTitle}>Journey complete</h3>
-          <p className={styles.completeSubtitle}>
+        <div className={own.complete} data-autopay-complete>
+          <span className={own.completeTitle}>Journey complete</span>
+          <p>
             {state.sample
               ? "This walk-through showed how you create a subscription, how your customer pays its first charge, and how you read its status and customer page link."
               : "You created a subscription, paid its first charge, and read its status and customer page link."}{" "}
             From here Ottu bills each cycle, retries failed charges and emails the customer.
           </p>
-          <button className={styles.secondaryBtn} onClick={restart}>
-            Restart
-          </button>
         </div>
       )}
-    </>
+    </div>
   );
 }

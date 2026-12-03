@@ -14,8 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { EVENT_SCHEMA } from "../src/components/EventObject/schema";
-import { WEBHOOKS_PROMPT } from "../src/components/AgentPrompt/prompts/webhooks";
-import { AUTOPAY_PROMPT } from "../src/components/AgentPrompt/prompts/autopay";
+import { isPromptTopic, PROMPTS } from "../src/components/AgentPrompt/prompts";
 import { OTTU_CONNECT_BASE_URL } from "../src/constants/api";
 
 type Schema = {
@@ -149,6 +148,11 @@ function schemaTable(file: string): string {
   return ["| Field | Type | Description |", "|---|---|---|", ...fieldRows(merged)].join("\n");
 }
 
+function agentPrompt(topic: string | undefined): string | null {
+  if (!isPromptTopic(topic)) return null;
+  return `**Prompt for your coding agent** (copy it into Claude Code, Cursor or Copilot):\n\n\`\`\`text\n${PROMPTS[topic].prompt}\n\`\`\``;
+}
+
 function render(name: string, attrs: Record<string, string>, route: string): string | null {
   if (diagramNames.has(name)) {
     return `_Interactive diagram "${name.replace(/([a-z])([A-Z])/g, "$1 $2")}": open ${SITE}${route} to step through it._`;
@@ -160,11 +164,9 @@ function render(name: string, attrs: Record<string, string>, route: string): str
       return attrs.path ? schemaTable(attrs.path) : null;
     case "EventObject":
       return eventObject(attrs.part);
-    case "AgentPrompt": {
+    case "AgentPrompt":
       // Each section shows its prompt once (webhooks: the hub's Step-by-Step).
-      const prompt = attrs.topic === "autopay" ? AUTOPAY_PROMPT : WEBHOOKS_PROMPT;
-      return `**Prompt for your coding agent** (copy it into Claude Code, Cursor or Copilot):\n\n\`\`\`text\n${prompt}\n\`\`\``;
-    }
+      return agentPrompt(attrs.topic);
     default:
       return null;
   }
@@ -355,6 +357,9 @@ for (const file of walk(DOCS)) {
   let markdown = toMarkdown(body, route);
   meta[route] = { title: data.title ?? "", description: data.description ?? "" };
   if (!/^#\s/m.test(markdown) && data.title) markdown = `# ${data.title}\n\n${markdown}`;
+  // The prompt in the page's "Build with AI" menu: it is not in the page's text.
+  const prompt = agentPrompt(data.agent_prompt);
+  if (prompt) markdown = `${markdown.trimEnd()}\n\n${prompt}\n`;
   fs.writeFileSync(target, markdown);
   written += 1;
 }

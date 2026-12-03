@@ -1,16 +1,235 @@
-/* AutoPay demo only (the rest of its look is RecurringDemo's styles). */
+/* The AutoPay demo: one compact panel in the page's right column, the same
+   before and after Start. Buttons and the webhook box are RecurringDemo's. */
+.demo {
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  background: var(--ifm-background-surface-color);
+  overflow: hidden;
+}
 
-/* What the customer page looks like, at the page-link step. */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ifm-heading-color);
+}
+
+.startBtn,
+.restartBtn {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--ifm-color-primary);
+  cursor: pointer;
+}
+
+.restartBtn {
+  border-color: var(--ifm-color-emphasis-300);
+  color: var(--ifm-heading-color);
+  background: none;
+}
+
+.startBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.demo .steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Beats the docs' `.markdown li + li` spacing. */
+.demo .steps > li.step {
+  margin: 0;
+  scroll-margin: calc(var(--ifm-navbar-height, 60px) + 16px) 0 16px;
+}
+
+.step + .step,
+.complete {
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+}
+
+button.stepHead {
+  cursor: pointer;
+}
+
+button.stepHead:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.dot {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--ifm-color-emphasis-300);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.dot[data-state="active"] {
+  border-color: var(--ifm-color-primary);
+  color: #fff;
+  background: var(--ifm-color-primary);
+}
+
+.dot[data-state="done"] {
+  border-color: #22c55e;
+  color: #fff;
+  background: #22c55e;
+}
+
+.stepText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stepTitle {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ifm-heading-color);
+}
+
+.stepSubtitle {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 11.5px;
+  color: var(--ifm-color-emphasis-700);
+  overflow-wrap: anywhere;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.stepBody {
+  padding: 0 16px 14px;
+  font-size: 13.5px;
+}
+
+.stepBody p {
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+
+.error {
+  padding: 12px 14px;
+  border: 1px solid var(--ifm-color-danger);
+  border-radius: 8px;
+}
+
+.stepBody .errorText {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.errorText svg {
+  flex-shrink: 0;
+  color: var(--ifm-color-danger);
+}
+
+.errorRaw {
+  margin-bottom: 10px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.error .errorActions button {
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.complete {
+  padding: 14px 16px;
+  font-size: 13.5px;
+}
+
+.complete p {
+  margin: 4px 0 0;
+}
+
+.completeTitle {
+  font-weight: 600;
+  color: var(--ifm-heading-color);
+}
+
+.fold {
+  margin-bottom: 10px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.fold > summary {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.fold .foldPanel {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* What the customer page looks like, at the page-link step: its top, cut off
+   with a fade so the panel stays on the screen; the whole picture opens on click. */
 .pagePreview {
   margin: 12px 0;
 }
 
-.pagePreview img {
+.pageTop {
   display: block;
-  width: 100%;
-  max-width: 420px;
+  max-height: 170px;
+  /* Not hidden: focus would scroll the picture away from its top. */
+  overflow: clip;
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 8px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
 }
 
 .pagePreview figcaption {

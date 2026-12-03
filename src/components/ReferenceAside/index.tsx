@@ -23,6 +23,7 @@
 //
 //   </ReferenceAside>
 import React from "react";
+import SplitColumns from "@site/src/components/SplitColumns";
 import styles from "./styles.module.css";
 
 /** One reference card: a small title row, then a table, a code box or a note. */
@@ -56,12 +57,16 @@ export default function ReferenceAside({
   const aside = all.filter(isCard);
   const text = all.filter((child) => !isCard(child));
   return (
-    <div className={styles.wrap}>
-      <div className={styles.text}>{text}</div>
-      <aside className={styles.aside}>
-        {top}
-        {aside}
-      </aside>
-    </div>
+    <SplitColumns
+      asideFirst
+      aside={
+        <>
+          {top}
+          {aside}
+        </>
+      }
+    >
+      {text}
+    </SplitColumns>
   );
 }

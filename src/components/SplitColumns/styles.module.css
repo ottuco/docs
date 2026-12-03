@@ -1,0 +1,55 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 8px 0 24px;
+}
+
+.asideFirst {
+  flex-direction: column-reverse;
+}
+
+.text,
+.aside {
+  min-width: 0;
+}
+
+.text > :first-child,
+.aside > :first-child {
+  margin-top: 0;
+}
+
+.text > :last-child,
+.aside > :last-child {
+  margin-bottom: 0;
+}
+
+.aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+
+/* Code on the right soft-wraps, so no line is cut off in the narrow column. */
+.aside pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Side by side only from 1200px: below that the right column is narrower than
+   the visuals need. */
+@media (min-width: 1200px) {
+  .wrap {
+    display: grid;
+    grid-template-columns: var(--doc-split, minmax(0, 55fr) minmax(0, 45fr));
+    gap: var(--doc-split-gap, 40px);
+    align-items: start;
+  }
+
+  .text,
+  .aside {
+    position: sticky;
+    top: calc(var(--ifm-navbar-height, 60px) + 16px);
+  }
+}
