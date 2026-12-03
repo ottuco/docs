@@ -40,13 +40,62 @@ Before you switch, ask your email provider to verify your domain with SPF and DK
 ## How do I get a provider set up?
 
 1. Pick a provider from the catalogue and open an account with it. The contract and the message fees are between you and the provider.
-2. Contact [Ottu support](mailto:support@ottu.com) with the address of your Ottu Dashboard and the name of the provider.
-3. Support tells you which details it needs from your provider account and how to hand them over safely.
+2. From your provider account, get the details your provider needs: see [What each provider needs](#what-each-provider-needs).
+3. Contact [Ottu support](mailto:support@ottu.com) with the address of your Ottu Dashboard and the name of the provider, and say that you have its details ready. Do not put a password, API key, secret or token in that email: support arranges a secure way to receive them.
 4. Support connects the provider and confirms when it is active.
 
 :::warning
-Do not write a password, API key or token in an email or a chat message.
+Do not write a password, API key, secret or token in an email or a chat message.
 :::
+
+## What each provider needs
+
+These are the details from your provider account that Ottu needs to send through it. The ones in **bold** are secret: never send them by email or chat. Ottu fills in the provider's address itself.
+
+The sender ID (or sender name) is the name your customers see as the sender. Your provider tells you whether it must be registered with them first.
+
+### SMS
+
+| Provider | What you get from your provider account |
+|---|---|
+| Bareed | User name, **password**, sender ID |
+| BHSMS | User name, **API key**, sender ID |
+| DEEWAN | **API key**, sender name (DEEWAN's default is used when you have none) |
+| Etisal | User name, **password**, sender ID |
+| FCC | User ID (UID), **password**, sender ID. Some FCC accounts also have an account ID (IID). |
+| GIC | User name, **password**, sender ID |
+| iSmart | User ID, **password** |
+| KIC | **API key** |
+| KwbSMS | User name, **password**, customer ID, sender text (up to 10 characters) |
+| KwtSMS | User name, **password**, sender ID |
+| Mobishastra | User name, **password**, sender ID |
+| MPP | **API key**, sender |
+| MsgQ8 | **API key**, **private key**, sender ID |
+| Nexmo (Vonage) | **API key**, **API secret**, sender |
+| Ooredoo | User name, **password**, registered sender name |
+| Route Mobile | User name, **password**, source (sender) |
+| SMS Box | User name, **password**, sender ID |
+| SMS VAS | User name, **password**, SMS sender, campaign ID (if your account has one) |
+| SMSCountry | User, **password**, sender ID (SID) |
+| Strust | User name, **password**, sender ID |
+| Synapse | User name, **password**, source ID |
+| Taqnyat | **API key**, sender name |
+| Twilio | Account SID, **auth token**, the "from" number or sender |
+| Unifonic | **App SID**, sender ID |
+| United | **API key**, sender ID (from United's list of your sender IDs) |
+| Zain Bahrain | User name, **password**, sender ID |
+
+### WhatsApp
+
+| Provider | What you get from your provider account |
+|---|---|
+| FCC | **Bearer token**, your WhatsApp number |
+| Freshchat | **Access token**, your WhatsApp number |
+| Gupshup | **API key**, your WhatsApp source number |
+| Octopus | **Token** |
+| Respond.io | **API token**, the ID of your WhatsApp channel in Respond.io |
+
+WhatsApp messages use templates. Create them in your provider account and have them approved there, then give support their names.
 
 ## My provider is not on the list
 
