@@ -111,7 +111,7 @@ A saved Sandbox card's token is the card number itself: charging `41111111111111
 
 ## Setup
 
-You need two things: an Ottu Sandbox connector ([MID](/glossary/#term-mid)) on your own Connect server, and a [private key](/developers/getting-started/authentication/#api-key-auth) for the [Checkout API](/developers/payments/checkout-api/). The Sandbox runs on any Ottu environment (dev, UAT, staging or production), so you rehearse a flow on the very server it will run on, the way you would test KNET or MPGS on your own installation: it has its own `pg_code`, kept apart from your live connectors, and no traffic leaves Ottu. The one environment-dependent piece is the automatic [Payment Status Query (PSQ)](/developers/payments/psq/) scheduler ([`expires_in_minutes`](#the-extra-object)), which stays off on production-flagged servers ([Best Practices](#best-practices)). Pass the Sandbox `pg_code` in `pg_codes` when you create a session: that is the whole setup. No Sandbox MID yet? [Provision one](#provisioning-a-sandbox-mid) in a single call.
+You need two things: an Ottu Sandbox connector ([MID](/glossary/#term-mid)) on your own Connect server, and a [private key](/developers/getting-started/authentication/#api-key-auth) for the [Checkout API](/developers/payments/checkout-api/). The Sandbox runs on any Ottu environment (dev, UAT, staging or production), so you rehearse a flow on the very server it will run on, the way you would test KNET or MPGS on your own installation: it has its own `pg_code`, kept apart from your live connectors, and no traffic leaves Ottu. The one environment-dependent piece is the automatic [Payment Status Query (PSQ)](/developers/payments/psq/) scheduler, described at [`expires_in_minutes`](#expires_in_minutes). Pass the Sandbox `pg_code` in `pg_codes` when you create a session: that is the whole setup. No Sandbox MID yet? [Provision one](#provisioning-a-sandbox-mid) in a single call.
 
 Tokenization, auto-debit and authorize/void are off on a MID you create until you turn them on, with `is_tokenizable`, `auto_debit_enabled`, `operation` and `operations` in the provisioning call instead of in the dashboard; wallet support is provisioned by Ottu, and a call against a capability the MID does not have is rejected at validation, not simulated.
 
@@ -162,7 +162,7 @@ The limit of 5 creations per hour is counted per caller (per user or per key), a
 
 ## Guide
 
-### Choose how the outcome is decided {#workflow}
+### Choose how the outcome is decided {#choose-how-the-outcome-is-decided}
 
 With the Ottu Sandbox you choose the result of a payment in advance. Every test starts with a session created against your Sandbox `pg_code`; from there, three settings can decide the outcome. Pick the one that matches how the payment is made; when more than one applies, [one order decides](#which-mechanism-wins).
 
@@ -200,7 +200,7 @@ Some outcomes are not decided by a card: a PSQ, a capture, a void and a refund h
 <AttributeList>
 <Attribute name="sandbox_inquiry_result" type="success · failed · error" defaultValue="success">The outcome a PSQ applies, on any flow a PSQ resolves (an unattended or timed-out session). A manual [PSQ](/developers/payments/psq/) honours it too; `expires_in_minutes` only controls the automatic one.</Attribute>
 <Attribute name="sandbox_result" type="success · failed · error · timeout">The final status of a card payment (hosted page, saved card, auto-debit), of a capture, void or refund, or of a wallet payment; on a card payment, [one order decides](#which-mechanism-wins) between it and the test card. `failed` and `error` are a decline from the payment provider. `timeout` (capture, void and refund only) is a payment provider that never answers, so the outcome is unknown; elsewhere it is ignored (a wallet payment then succeeds). Absent, an operation or a wallet payment succeeds.</Attribute>
-<Attribute name="expires_in_minutes" type="integer">Pairs with `sandbox_inquiry_result`: arms an automatic PSQ that applies the outcome after that many minutes, on non-production servers only.</Attribute>
+<Attribute name="expires_in_minutes" type="integer">Pairs with `sandbox_inquiry_result`: arms an automatic PSQ that applies the outcome after that many minutes. It works on non-production servers only: on a production-flagged server the session never auto-resolves, so run the [PSQ](/developers/payments/psq/) yourself; it honours the same `sandbox_inquiry_result`.</Attribute>
 </AttributeList>
 
 A declined refund is kept as a rejected refund: [Operations](/developers/operations/) answers `200` with `status` `refund_rejected`. A declined capture or void answers `422` [`operation_declined`](/errors#operation_declined). With `"sandbox_result": "timeout"` it answers `504` [`gateway_timeout`](/errors#gateway_timeout), and the same `Idempotency-Key` replays that stored answer. A `sandbox_result` on the session's `extra` applies to every capture, void and refund on it, unless the operation's own `extra` sets another.
@@ -316,7 +316,7 @@ To rehearse a declined renewal with the card you already saved, pin the charging
 
 To have the Checkout SDK render a card form on your page instead of redirecting to the hosted Sandbox pay page, provision the MID with the **Mimic Jazz SDK card form** option: `"form_fields": {"use_as_jazz_sdk": true}` on the [provisioning call](#provisioning-a-sandbox-mid). The value must be a JSON boolean; anything else is rejected with `400`. The other `form_fields` entries keep their shape, `{"<field>": {"display": true|false, "required": true|false}}`.
 
-When the customer selects the Sandbox method and presses Pay, the SDK shows a compact form inline (card number, expiry as MM/YY, CVV, a **Simulate 3-D Secure challenge** tick and shortcuts to the test cards) and the result reaches your page through the SDK's success, cancel and error handlers; a successful payment goes on to the usual post-payment page. Your SDK integration needs no extra code: the form comes through the `redirect` form of payment, so if you pass [`formsOfPayment`](/developers/payments/checkout-sdk/web#formsofpayment-array) explicitly it must include `"redirect"` (`"jazz"` selects the real Jazz SDK and has no effect here), and the page must be served over HTTPS as for every SDK integration. With the option off, the SDK redirects to the hosted pay page; opening the hosted pay page of a MID with the option on shows the same compact layout.
+When the customer selects the Sandbox method and presses Pay, the SDK shows a compact form inline (card number, expiry as MM/YY, CVV, a **Simulate 3-D Secure challenge** tick and shortcuts to the test cards) and the result reaches your page through the SDK's success, cancel and error handlers; a successful payment goes on to the usual post-payment page. Your SDK integration needs no extra code unless you pass [`formsOfPayment`](/developers/payments/checkout-sdk/web#formsofpayment-array): it must then include `"redirect"`, because the form comes through the `redirect` form of payment (`"jazz"` selects the real Jazz SDK and has no effect here). As for every SDK integration, the page must be served over HTTPS. With the option off, the SDK redirects to the hosted pay page; opening the hosted pay page of a MID with the option on shows the same compact layout.
 
 It is a simulation, not the Jazz SDK. Expiry and CVV are only format-checked in the browser (MM/YY, 3 or 4 digits) and are never sent to Ottu; the card number alone reaches the server, and the outcome follows [Know which setting decides the outcome](#which-mechanism-wins), the 3-D Secure tick included.
 
@@ -445,7 +445,7 @@ Payments against the Sandbox use the standard Ottu APIs: there is no Sandbox-spe
   returns="Returns the provisioned Sandbox MID with `201`: its `code` is the `pg_code` you pass to the [Checkout API](/developers/payments/checkout-api/), and its `type` is always `sandbox`."
 >
 
-The one Sandbox-specific endpoint: it provisions a Sandbox MID with its full configuration in one call. Every field is listed here with its type, allowed values, constraints and defaults; the three things the schema does not show are in [Provisioning a Sandbox MID](#provisioning-a-sandbox-mid).
+The one Sandbox-specific endpoint: it provisions a Sandbox MID with its full configuration in one call. Every field is listed here with its type, allowed values, constraints and defaults; the four things the schema does not show are in [Provisioning a Sandbox MID](#provisioning-a-sandbox-mid).
 
 </ApiReference>
 
@@ -453,8 +453,8 @@ The one Sandbox-specific endpoint: it provisions a Sandbox MID with its full con
 
 Get repeatable results from the Sandbox, and know where its simulation stops, so you do not plan production behaviour around something it cannot model.
 
-- A Sandbox MID can be configured on any Ottu server, production included, so you can rehearse a flow where it runs. The one environment-dependent piece is the automatic PSQ scheduler (`sandbox_inquiry_result` with `expires_in_minutes`): on a production-flagged server those sessions never auto-resolve, so run the [PSQ](/developers/payments/psq/) yourself; it honours the same `sandbox_inquiry_result` value.
-- Keep one card and switch outcomes in the payload: set `sandbox_result` in the session's `extra` and one card covers every outcome of a test suite ([Know which setting decides the outcome](#which-mechanism-wins)); `sandbox_inquiry_result` covers the PSQ cases.
+- A Sandbox MID can be configured on any Ottu server, production included, so you can rehearse a flow where it runs; the one exception is the automatic PSQ scheduler, described at [`expires_in_minutes`](#expires_in_minutes).
+- Pin the outcome in the session's `extra` instead of changing cards: [Know which setting decides the outcome](#which-mechanism-wins).
 - Enable the capability you test when you [create the MID](#provisioning-a-sandbox-mid): it is one call, and it beats discovering the gap halfway through a test run. Which capabilities are off until you turn them on is in [Setup](#setup).
 - Do not rely on the Sandbox for real 3-D Secure or the real inline form. The 3-D Secure challenge is an approve-or-deny page: it exercises your handling of an authenticated or abandoned payment, not an issuer's real ACS flow. The [inline card form](#inline-card-form) is a simulation too. Test issuer-specific 3-D Secure behaviour against a real payment provider's sandbox, and the real inline form with an Ottu PG connector in sandbox mode.
 
