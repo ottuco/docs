@@ -63,8 +63,8 @@ import VideoEmbed from "@site/src/components/VideoEmbed";
 
 ## Hosting
 
-Clips are committed to `static/video/`. The AutoPay customer page demo
-(`static/video/autopay/customer-page-demo.mp4`) is a recording of the real page
-on the sandbox (#161111 R18). The `remotion/` workspace renders the earlier
-AutoPay clips; none of them is on a page any more, so their MP4s were removed
-from `static/video/autopay/` (`npm run render` in `remotion/` writes them back).
+Clips are committed to `static/video/`. They are made with the docs video
+toolkit in `remotion/`: a recording of the real product (like the AutoPay
+customer page demo, `static/video/autopay/customer-page-demo.mp4`, #161111
+R18) or a reel of screenshots. See `remotion/README.md` for both, the branding
+rules and the size limits.
