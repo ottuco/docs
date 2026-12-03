@@ -166,11 +166,9 @@ The limit of 5 creations per hour is counted per caller (per user or per key), a
 
 With the Ottu Sandbox you choose the result of a payment in advance. Every test starts with a session created against your Sandbox `pg_code`; from there, three settings can decide the outcome. Pick the one that matches how the payment is made; when more than one applies, [one order decides](#which-mechanism-wins).
 
-<AttributeList>
-<Attribute name="The test card or token" id="outcome-by-card">The card number the customer enters, or the token you charge: the hosted pay page, saving a card and auto-debit (CIT and MIT). The numbers are in [Test cards](#test-cards).</Attribute>
-<Attribute name="extra.sandbox_inquiry_result" id="outcome-by-psq">For any flow a [PSQ](/developers/payments/psq/) resolves: see [the extra object](#the-extra-object).</Attribute>
-<Attribute name="extra.sandbox_result" id="outcome-by-pin">For card payments, capture, void, refund and Apple, Google and Samsung Pay: see [the extra object](#the-extra-object).</Attribute>
-</AttributeList>
+- The test card or token: the card number the customer enters, or the token you charge, on the hosted pay page, when saving a card and on auto-debit (CIT and MIT). The numbers are in [Test cards](#test-cards).
+- `extra.sandbox_inquiry_result`: for any flow a [PSQ](/developers/payments/psq/) resolves; see [the extra object](#the-extra-object).
+- `extra.sandbox_result`: for card payments, capture, void, refund and Apple, Google and Samsung Pay; see [the extra object](#the-extra-object).
 
 <Visual>
 
@@ -246,7 +244,7 @@ On a card payment (the hosted pay page, a saved card on the checkout page or an 
 2. A `sandbox_result` of `success`, `failed` or `error` in the session's `extra` overrides the card.
 3. Otherwise the test card the customer enters, or the token you charge, decides.
 
-Any other `sandbox_result` value is ignored on these paths, and a `success` pin pays any card number, even one that is not a test card. On a wallet payment the customer still pays with a test card, but the final status comes from `sandbox_result`.
+Any other `sandbox_result` value is ignored on these paths, and a `success` pin pays any card number, even one that is not a test card.
 
 <Visual>
 
@@ -293,7 +291,7 @@ To rehearse a declined renewal with the card you already saved, pin the charging
   lines={autoDebitLines}
   json={autoDebitRequest}
   keys={["token"]}
-  caption="The token is the card number you saved."
+  caption="Send it from your server with your private key."
 />
 
 <JsonCard
@@ -316,7 +314,11 @@ To rehearse a declined renewal with the card you already saved, pin the charging
 
 To have the Checkout SDK render a card form on your page instead of redirecting to the hosted Sandbox pay page, provision the MID with the **Mimic Jazz SDK card form** option: `"form_fields": {"use_as_jazz_sdk": true}` on the [provisioning call](#provisioning-a-sandbox-mid). The value must be a JSON boolean; anything else is rejected with `400`. The other `form_fields` entries keep their shape, `{"<field>": {"display": true|false, "required": true|false}}`.
 
-When the customer selects the Sandbox method and presses Pay, the SDK shows a compact form inline (card number, expiry as MM/YY, CVV, a **Simulate 3-D Secure challenge** tick and shortcuts to the test cards) and the result reaches your page through the SDK's success, cancel and error handlers; a successful payment goes on to the usual post-payment page. Your SDK integration needs no extra code unless you pass [`formsOfPayment`](/developers/payments/checkout-sdk/web#formsofpayment-array): it must then include `"redirect"`, because the form comes through the `redirect` form of payment (`"jazz"` selects the real Jazz SDK and has no effect here). As for every SDK integration, the page must be served over HTTPS. With the option off, the SDK redirects to the hosted pay page; opening the hosted pay page of a MID with the option on shows the same compact layout.
+When the customer selects the Sandbox method and presses Pay, the SDK shows a compact form inline (card number, expiry as MM/YY, CVV, a **Simulate 3-D Secure challenge** tick and shortcuts to the test cards) and the result reaches your page through the SDK's success, cancel and error handlers; a successful payment goes on to the usual post-payment page.
+
+Your SDK integration needs no extra code unless you pass [`formsOfPayment`](/developers/payments/checkout-sdk/web#formsofpayment-array): it must then include `"redirect"`, because the form comes through the `redirect` form of payment (`"jazz"` selects the real Jazz SDK and has no effect here). As for every SDK integration, the page must be served over HTTPS.
+
+With the option off, the SDK redirects to the hosted pay page; opening the hosted pay page of a MID with the option on shows the same compact layout.
 
 It is a simulation, not the Jazz SDK. Expiry and CVV are only format-checked in the browser (MM/YY, 3 or 4 digits) and are never sent to Ottu; the card number alone reaches the server, and the outcome follows [Know which setting decides the outcome](#which-mechanism-wins), the 3-D Secure tick included.
 
@@ -354,7 +356,7 @@ The form has no **Save card** option: enroll a card for recurring tests on the h
 
 <EventList>
 
-### What You Can Test {#what-you-can-test}
+### What you can test {#what-you-can-test}
 
 The Sandbox exercises the same APIs as production, so anything you build with Ottu you can test here. The reference pages cover each flow in full; each row only says how to trigger it on the Sandbox, and opens on click.
 
@@ -368,16 +370,16 @@ Pay with `411111111111111` (success), `411111111111112` (failed) or `41111111111
 **Learn more:** [Checkout API](/developers/payments/checkout-api/)
 
 </EventRow>
-<EventRow id="save-a-card" name="Save a card (tokenization, CIT)" when="Pay with a Success card and tick Save card on the hosted pay page." action="Save card" example={<JsonCard title="The first (CIT) session" lines={checkoutLines} json={citSession} keys={["customer_id", "payment_type"]} caption="Pay it with 411111111111111 and tick Save card: the token is the card number." />}>
+<EventRow id="save-a-card" name="Save a card (tokenization, CIT)" when="Pay with a Success card and tick Save card on the hosted pay page." action="Save card" example={<JsonCard title="The first (CIT) session" lines={checkoutLines} json={citSession} keys={["customer_id", "payment_type"]} caption="Pay it with 411111111111111 and tick Save card." />}>
 
-Create a session with a `customer_id` and pay with a Success card, ticking **Save card** on the hosted pay page. The saved token equals the card number.
+Create a session with a `customer_id` and pay with a Success card, ticking **Save card** on the hosted pay page.
 
 **Learn more:** [Tokenization](/developers/cards-and-tokens/tokenization/)
 
 </EventRow>
 <EventRow id="recurring" name="Recurring charge (auto-debit, MIT)" when="Charge the saved token through the Auto-Debit API." action="Saved token" example={<JsonCard title="Charge the saved token" lines={autoDebitLines} json={autoDebitRequest} keys={["token"]} caption="411111111111114, 411111111111115 and 411111111111116 decline when charged." />}>
 
-Charge a saved token through the Auto-Debit API. Use `411111111111114`, `411111111111115` or `411111111111116` to rehearse a declined renewal, or [pin the charging session](#recurring-charge-outcome) with `extra.sandbox_result`.
+Charge a saved token through the Auto-Debit API. To rehearse a declined renewal, [pin the charging session](#recurring-charge-outcome) or enroll the card with one of the [MIT-failure cards](#test-cards).
 
 **Learn more:** [Recurring Payments](/developers/cards-and-tokens/recurring-payments/)
 
@@ -403,24 +405,24 @@ Complete the wallet sheet with a Sandbox test card; the payment succeeds by defa
 **Learn more:** [Native Payments](/developers/payments/native-payments/)
 
 </EventRow>
-<EventRow id="three-d-secure" name="3-D Secure challenge" when="Tick Simulate 3-D Secure challenge on the pay page before paying." action="3-D Secure" example={<ReferenceCard title="3-D Secure challenge"><AttributeList><Attribute name="Approve" id="threeds-approve">The pin or the test card decides.</Attribute><Attribute name="Deny" id="threeds-deny">Fails with "3-D Secure authentication was not completed".</Attribute></AttributeList></ReferenceCard>}>
+<EventRow id="three-d-secure" name="3-D Secure challenge" when="Tick Simulate 3-D Secure challenge on the pay page before paying." action="3-D Secure" example={<ReferenceCard title="3-D Secure challenge"><ul><li>Approve: the pin or the test card decides.</li><li>Deny: fails with "3-D Secure authentication was not completed".</li></ul></ReferenceCard>}>
 
 On the hosted pay page, tick **Simulate 3-D Secure challenge** before paying. On the challenge page, **Approve** hands the outcome to the [pin or the test card](#which-mechanism-wins); **Deny** fails the payment with `3-D Secure authentication was not completed`. The same tick is in the [inline card form](#inline-card-form).
 
 **Learn more:** [Checkout API](/developers/payments/checkout-api/)
 
 </EventRow>
-<EventRow id="mimic-provider-response" name="Mimic a payment provider's response shape" when="Pick a provider under Mimic PG Response on the pay page." action="Mimic" example={<ReferenceCard title="Mimic PG Response"><AttributeList><Attribute name="KNET, MPGS, CyberSource, Ottu PG, MyFatoorah" id="mimic-providers">Pick one under Mimic PG Response on the hosted pay page.</Attribute><Attribute name="gateway_response" id="mimic-response-shape">Takes that payment provider's shape; the outcome is decided as usual.</Attribute></AttributeList></ReferenceCard>}>
+<EventRow id="mimic-provider-response" name="Mimic a payment provider's response shape" when="Pick a provider under Mimic PG Response on the pay page." action="Mimic" example={<ReferenceCard title="Mimic PG Response"><AttributeList><Attribute name="gateway_response" id="mimic-response-shape">Takes the shape of the provider you pick: KNET, MPGS, CyberSource, Ottu PG or MyFatoorah. The outcome is decided as usual.</Attribute></AttributeList></ReferenceCard>}>
 
 On the hosted pay page, pick **KNET**, **MPGS**, **CyberSource**, **Ottu PG** or **MyFatoorah** under **Mimic PG Response**. The stored `gateway_response` takes that payment provider's shape while the outcome is decided [as usual](#which-mechanism-wins).
 
 </EventRow>
-<EventRow id="otp-wallets" name="OTP wallets (STC Pay, UrPay, Taly)" when="Pick STC Pay, UrPay or Taly under Mimic PG Response." action="OTP" example={<ReferenceCard title="OTP page"><AttributeList><Attribute name="8888" id="otp-8888">Succeeds.</Attribute><Attribute name="Any other code" id="otp-other">Fails with "Incorrect OTP."</Attribute></AttributeList></ReferenceCard>}>
+<EventRow id="otp-wallets" name="OTP wallets (STC Pay, UrPay, Taly)" when="Pick STC Pay, UrPay or Taly under Mimic PG Response." action="OTP" example={<ReferenceCard title="OTP page"><ul><li><code>8888</code> succeeds.</li><li>Any other code fails with "Incorrect OTP."</li></ul></ReferenceCard>}>
 
 Under **Mimic PG Response**, pick **STC Pay**, **UrPay** or **Taly**. These carry no card: you are taken to an OTP page, where `8888` succeeds and any other code fails with `Incorrect OTP.` The stored `gateway_response` takes that wallet's shape.
 
 </EventRow>
-<EventRow id="failed-webhook-delivery" name="Failed webhook delivery" when="Point webhook_url at an endpoint that answers a non-2xx status or times out." action="Webhook" example={<ReferenceCard title="Failed webhook delivery"><AttributeList><Attribute name="webhook_url" id="webhook-endpoint">Answers a non-2xx status or times out.</Attribute><Attribute name="The payment" id="webhook-payment">Still succeeds.</Attribute><Attribute name="disclosure_url_error" id="webhook-error-field">Records the delivery failure.</Attribute></AttributeList></ReferenceCard>}>
+<EventRow id="failed-webhook-delivery" name="Failed webhook delivery" when="Point webhook_url at an endpoint that answers a non-2xx status or times out." action="Webhook" example={<ReferenceCard title="Failed webhook delivery"><AttributeList><Attribute name="webhook_url" id="webhook-endpoint">Answers a non-2xx status or times out; the payment still succeeds.</Attribute><Attribute name="disclosure_url_error" id="webhook-error-field">Records the delivery failure.</Attribute></AttributeList></ReferenceCard>}>
 
 Point `webhook_url` at an endpoint that answers a non-`2xx` status or times out; the payment still succeeds and the delivery failure is recorded in `disclosure_url_error`.
 
@@ -456,7 +458,7 @@ Get repeatable results from the Sandbox, and know where its simulation stops, so
 - A Sandbox MID can be configured on any Ottu server, production included, so you can rehearse a flow where it runs; the one exception is the automatic PSQ scheduler, described at [`expires_in_minutes`](#expires_in_minutes).
 - Pin the outcome in the session's `extra` instead of changing cards: [Know which setting decides the outcome](#which-mechanism-wins).
 - Enable the capability you test when you [create the MID](#provisioning-a-sandbox-mid): it is one call, and it beats discovering the gap halfway through a test run. Which capabilities are off until you turn them on is in [Setup](#setup).
-- Do not rely on the Sandbox for real 3-D Secure or the real inline form. The 3-D Secure challenge is an approve-or-deny page: it exercises your handling of an authenticated or abandoned payment, not an issuer's real ACS flow. The [inline card form](#inline-card-form) is a simulation too. Test issuer-specific 3-D Secure behaviour against a real payment provider's sandbox, and the real inline form with an Ottu PG connector in sandbox mode.
+- Do not rely on the Sandbox for real 3-D Secure or the real inline form. The 3-D Secure challenge is an approve-or-deny page: it exercises your handling of an authenticated or abandoned payment, not an issuer's real ACS flow. Test issuer-specific 3-D Secure behaviour against a real payment provider's sandbox; what the [inline card form](#inline-card-form) does not cover is described there.
 
 ## FAQ
 
@@ -474,7 +476,7 @@ Get repeatable results from the Sandbox, and know where its simulation stops, so
     The capability is probably not enabled on the MID. Which ones are off until you turn them on, and the fields that set them when you create the MID, are in [Setup](#setup).
   </FAQItem>
   <FAQItem question="Can I simulate a failed recurring (MIT) charge?">
-    Yes, two ways. Run the first (CIT) payment with one of the MIT-failure cards, `411111111111114` (issuer decline), `411111111111115` (expired) or `411111111111116` (insufficient funds): they enroll and save like the Success card, but the saved token declines when later charged. Or keep the Success card and create the charging session with `"extra": {"sandbox_result": "failed"}` ([Choose the outcome of a recurring charge](#recurring-charge-outcome)). See also [Test cards](#test-cards) and [Recurring Payments](/developers/cards-and-tokens/recurring-payments/).
+    Yes, two ways: pin the charging session with `extra.sandbox_result` ([Choose the outcome of a recurring charge](#recurring-charge-outcome)), or enroll the card with one of the MIT-failure cards ([Test cards](#test-cards)). See also [Recurring Payments](/developers/cards-and-tokens/recurring-payments/).
   </FAQItem>
   <FAQItem question="Why does the Checkout SDK show a card form on my page instead of redirecting to the Sandbox pay page?">
     That MID has the **Mimic Jazz SDK card form** option on; it is the Sandbox's own simulation, not the Jazz SDK. [Show an inline card form in the Checkout SDK](#inline-card-form) says what it does and does not do.
