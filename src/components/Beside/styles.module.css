@@ -15,8 +15,10 @@
   }
 }
 
-/* Mode 2: text left, every <Visual> right. */
+/* Mode 2: text left, every <Visual> right. It starts below a screenshot
+   floated by an earlier <Beside image>, instead of squeezing beside it. */
 .columns {
+  clear: both;
   margin-bottom: var(--ifm-leading);
 }
 
