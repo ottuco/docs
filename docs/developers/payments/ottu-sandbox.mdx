@@ -198,7 +198,7 @@ Some outcomes are not decided by a card: a PSQ, a capture, a void and a refund h
 <AttributeList>
 <Attribute name="sandbox_inquiry_result" type="success · failed · error" defaultValue="success">The outcome a PSQ applies, on any flow a PSQ resolves (an unattended or timed-out session). A manual [PSQ](/developers/payments/psq/) honours it too; `expires_in_minutes` only controls the automatic one.</Attribute>
 <Attribute name="sandbox_result" type="success · failed · error · timeout">The final status of a card payment (hosted page, saved card, auto-debit), of a capture, void or refund, or of a wallet payment; on a card payment, [one order decides](#which-mechanism-wins) between it and the test card. `failed` and `error` are a decline from the payment provider. `timeout` (capture, void and refund only) is a payment provider that never answers, so the outcome is unknown; elsewhere it is ignored (a wallet payment then succeeds). Absent, an operation or a wallet payment succeeds.</Attribute>
-<Attribute name="expires_in_minutes" type="integer">Pairs with `sandbox_inquiry_result`: arms an automatic PSQ that applies the outcome after that many minutes. It works on non-production servers only: on a production-flagged server the session never auto-resolves, so run the [PSQ](/developers/payments/psq/) yourself; it honours the same `sandbox_inquiry_result`.</Attribute>
+<Attribute name="expires_in_minutes" type="integer">Pairs with `sandbox_inquiry_result`: arms an automatic PSQ that applies the outcome after that many minutes. It works on non-production servers only: on a production-flagged server the session never auto-resolves, so run the [PSQ](/developers/payments/psq/) yourself.</Attribute>
 </AttributeList>
 
 A declined refund is kept as a rejected refund: [Operations](/developers/operations/) answers `200` with `status` `refund_rejected`. A declined capture or void answers `422` [`operation_declined`](/errors#operation_declined). With `"sandbox_result": "timeout"` it answers `504` [`gateway_timeout`](/errors#gateway_timeout), and the same `Idempotency-Key` replays that stored answer. A `sandbox_result` on the session's `extra` applies to every capture, void and refund on it, unless the operation's own `extra` sets another.
@@ -370,9 +370,9 @@ Pay with `411111111111111` (success), `411111111111112` (failed) or `41111111111
 **Learn more:** [Checkout API](/developers/payments/checkout-api/)
 
 </EventRow>
-<EventRow id="save-a-card" name="Save a card (tokenization, CIT)" when="Pay with a Success card and tick Save card on the hosted pay page." action="Save card" example={<JsonCard title="The first (CIT) session" lines={checkoutLines} json={citSession} keys={["customer_id", "payment_type"]} caption="Pay it with 411111111111111 and tick Save card." />}>
+<EventRow id="save-a-card" name="Save a card (tokenization, CIT)" when="Pay with a Success card and tick Save card on the hosted pay page of a MID without the inline card form." action="Save card" example={<JsonCard title="The first (CIT) session" lines={checkoutLines} json={citSession} keys={["customer_id", "payment_type"]} caption="Pay it with 411111111111111 and tick Save card." />}>
 
-Create a session with a `customer_id` and pay with a Success card, ticking **Save card** on the hosted pay page.
+Create a session with a `customer_id` and pay with a Success card, ticking **Save card** on the hosted pay page of a MID without the [inline card form](#inline-card-form).
 
 **Learn more:** [Tokenization](/developers/cards-and-tokens/tokenization/)
 
