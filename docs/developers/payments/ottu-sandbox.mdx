@@ -72,7 +72,7 @@ The Ottu Sandbox is Ottu's built-in simulated [connector](/glossary/#term-connec
 - Trigger a success, a decline or a payment provider error on demand, to test each of your code paths.
 - Walk a stakeholder through a complete payment, refund or recurring flow in a demo or UAT, with no financial risk.
 - Drive predictable results from an automated test suite; the [`extra`](#the-extra-object) pins are made for this, card payments included.
-- Rehearse the full [tokenization](/glossary/#term-tokenization) and recurring lifecycle, CIT to MIT: save a card, then [auto-debit](/glossary/#term-auto-debit) it.
+- Rehearse the full [tokenization](/glossary/#term-tokenization) and recurring lifecycle, from the first payment the customer makes (CIT) to the charge you start yourself (MIT): save a card, then [auto-debit](/glossary/#term-auto-debit) it.
 - Mimic a real payment provider's response payload (KNET, MPGS, CyberSource and others) to validate your webhook parsing and reconciliation without calling the live payment provider.
 
 <Visual>
@@ -81,7 +81,7 @@ The Ottu Sandbox is Ottu's built-in simulated [connector](/glossary/#term-connec
 
 <ReferenceCard title="Test cards">
 
-On the hosted Sandbox pay page, in the [inline card form](#inline-card-form) and as token values, these cards drive the outcome. Any expiry and CVV work; the numbers are not real PANs, are not Luhn-checked and never reach a bank.
+On the hosted Sandbox pay page, in the [inline card form](#inline-card-form) and as token values, these cards drive the outcome. Any expiry and CVV work; the numbers are not real card numbers, are not Luhn-checked and never reach a bank.
 
 <AttributeList>
 <Attribute name="411111111111111" type="Success" id="card-411111111111111">Payment succeeds.</Attribute>
@@ -117,7 +117,7 @@ Tokenization, auto-debit and authorize/void are off on a MID you create until yo
 
 ### Provisioning a Sandbox MID {#provisioning-a-sandbox-mid}
 
-`POST /b/pbl/v2/osb/create/` provisions a Sandbox MID with its full configuration in one call, so you stand up a test environment without the admin. Every field, with its type, allowed values, constraints and defaults, is in the [API Reference](#api-reference). The MID is always a sandbox MID: `type` is not a request field, and a production MID can never be minted here. The `code` it returns is the `pg_code` you pass to the Checkout API; omit it and it is derived from `name_en`, capped at 16 characters. Three things the schema does not show:
+`POST /b/pbl/v2/osb/create/` provisions a Sandbox MID with its full configuration in one call, so you stand up a test environment without the admin. Every field, with its type, allowed values, constraints and defaults, is in the [API Reference](#api-reference). The MID is always a sandbox MID: `type` is not a request field, and a production MID can never be minted here. The `code` it returns is the `pg_code` you pass to the Checkout API; omit it and it is derived from `name_en`, capped at 16 characters. Four things the schema does not show:
 
 #### Use a private key or a JWT {#provisioning-auth}
 
@@ -134,6 +134,8 @@ Currencies are per installation, so this is the only reliable way to know what `
 #### Pass plugins, or the MID is invisible {#provisioning-plugins}
 
 `plugins` is optional, but a MID created without it appears nowhere: not in the Checkout SDK, the dashboard or the [Payment Methods API](/developers/payments/payment-methods). Pass the plugins you use, for example `["e_commerce", "payment_request"]`.
+
+#### Know the creation limit {#provisioning-limit}
 
 The limit of 5 creations per hour is counted per caller (per user or per key), and only successful creations count, so a run of `400`s while you shape the payload does not lock you out.
 
@@ -463,13 +465,13 @@ Get repeatable results from the Sandbox, and know where its simulation stops, so
     No. This page is about the Ottu Sandbox simulator connector, a built-in connector that fakes payment outcomes. The [Sandbox & Test Cards](/developers/payments/sandbox) page lists test card numbers for the real payment providers' own sandboxes (KNET, MPGS and the others).
   </FAQItem>
   <FAQItem question="Does the Sandbox charge real money?">
-    Never. It processes nothing externally: every outcome is simulated inside Ottu, and the card numbers are not real PANs.
+    Never. It processes nothing externally: every outcome is simulated inside Ottu, and the card numbers are not real card numbers.
   </FAQItem>
   <FAQItem question="How do I get a successful payment versus a decline?">
     Use the test card or token: `411111111111111` succeeds, `411111111111112` declines, `411111111111113` errors ([Test cards](#test-cards)). To keep one card and still get every outcome, set `sandbox_result` in the session's [`extra`](#the-extra-object) ([Know which setting decides the outcome](#which-mechanism-wins)). For an unattended flow, set `sandbox_inquiry_result` in `extra` instead.
   </FAQItem>
   <FAQItem question="Why does my Sandbox refund or auto-debit get rejected?">
-    The capability is probably not enabled on the MID ([Setup](#setup)). Refund needs `refund` in `operations`, auto-debit needs `auto_debit_enabled`, and saving cards needs `is_tokenizable`. Set them when you [create the MID](#provisioning-a-sandbox-mid), or ask Ottu to enable them on an existing one.
+    The capability is probably not enabled on the MID. Which ones are off until you turn them on, and the fields that set them when you create the MID, are in [Setup](#setup).
   </FAQItem>
   <FAQItem question="Can I simulate a failed recurring (MIT) charge?">
     Yes, two ways. Run the first (CIT) payment with one of the MIT-failure cards, `411111111111114` (issuer decline), `411111111111115` (expired) or `411111111111116` (insufficient funds): they enroll and save like the Success card, but the saved token declines when later charged. Or keep the Success card and create the charging session with `"extra": {"sandbox_result": "failed"}` ([Choose the outcome of a recurring charge](#recurring-charge-outcome)). See also [Test cards](#test-cards) and [Recurring Payments](/developers/cards-and-tokens/recurring-payments/).
