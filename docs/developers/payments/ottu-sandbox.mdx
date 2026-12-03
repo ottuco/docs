@@ -48,7 +48,7 @@ export const declinedCapture = { session_id: "{session_id}", amount: "{amount}",
 
 <Beside>
 
-The Ottu Sandbox is Ottu's built-in simulated [connector](/glossary/#term-connector): it runs every payment scenario end to end (success, failure, refunds, saved cards, recurring charges, authorizations, captures, voids and Apple, Google and Samsung Pay) without a live payment provider, a real bank or real money. It has its own [`pg_code`](/developers/payments/payment-methods), you create sessions against it through the [Checkout API](/developers/payments/checkout-api/), and you decide the outcome in advance, with a test card or with a pin in the session's `extra`. For your team it is a flight simulator for payments: rehearse a customer paying, a declined card, a refund or a renewal as often as you like before a real transaction is processed. The test cards of the real payment providers' own [sandboxes](/glossary/#term-sandbox) (KNET, MPGS, Checkout.com and the others) are on [Sandbox & Test Cards](/developers/payments/sandbox).
+The Ottu Sandbox is Ottu's built-in simulated [connector](/glossary/#term-connector): it runs every payment scenario end to end (success, failure, refunds, saved cards, recurring charges, authorizations, captures, voids and Apple Pay, Google Pay and Samsung Wallet) without a live payment provider, a real bank or real money. It has its own [`pg_code`](/developers/payments/payment-methods), you create sessions against it through the [Checkout API](/developers/payments/checkout-api/), and you decide the outcome in advance, with a test card or with a pin in the session's `extra`. The test cards of the real payment providers' own [sandboxes](/glossary/#term-sandbox) (KNET, MPGS, Checkout.com and the others) are on [Sandbox & Test Cards](/developers/payments/sandbox).
 
 <Visual>
 
@@ -168,13 +168,12 @@ With the Ottu Sandbox you choose the result of a payment in advance. Every test 
 
 - The test card or token: the card number the customer enters, or the token you charge, on the hosted pay page, when saving a card and on auto-debit (CIT and MIT). The numbers are in [Test cards](#test-cards).
 - `extra.sandbox_inquiry_result`: for any flow a [PSQ](/developers/payments/psq/) resolves; see [the extra object](#the-extra-object).
-- `extra.sandbox_result`: for card payments, capture, void, refund and Apple, Google and Samsung Pay; see [the extra object](#the-extra-object).
+- `extra.sandbox_result`: for card payments, capture, void, refund and Apple Pay, Google Pay and Samsung Wallet; see [the extra object](#the-extra-object).
 
 <Visual>
 
 <JsonCard
   title="Create a session against the Sandbox connector"
-  lines={["POST /b/checkout/v1/pymt-txn/", "Authorization: Api-Key {private_key}", "Content-Type: application/json"]}
   json={{
     type: "e_commerce",
     pg_codes: ["{sandbox_pg_code}"],
@@ -193,7 +192,7 @@ With the Ottu Sandbox you choose the result of a payment in advance. Every test 
 
 ### The extra object {#the-extra-object}
 
-Some outcomes are not decided by a card: a PSQ, a capture, a void and a refund have no card in play, and a wallet payment (Apple, Google or Samsung Pay) is made with a test card but takes its status from `extra`. Set that outcome with a key in the Checkout [`extra`](/developers/getting-started/api-fundamentals#custom-data) object when you create the session, or in an operation request's `extra`.
+Some outcomes are not decided by a card: a PSQ, a capture, a void and a refund have no card in play, and a wallet payment (Apple Pay, Google Pay or Samsung Wallet) is made with a test card but takes its status from `extra`. Set that outcome with a key in the Checkout [`extra`](/developers/getting-started/api-fundamentals#custom-data) object when you create the session, or in an operation request's `extra`.
 
 <AttributeList>
 <Attribute name="sandbox_inquiry_result" type="success · failed · error" defaultValue="success">The outcome a PSQ applies, on any flow a PSQ resolves (an unattended or timed-out session). A manual [PSQ](/developers/payments/psq/) honours it too; `expires_in_minutes` only controls the automatic one.</Attribute>
@@ -207,7 +206,6 @@ A declined refund is kept as a rejected refund: [Operations](/developers/operati
 
 <JsonCard
   title="Pin an unattended session to fail after 5 minutes"
-  lines={["POST /b/checkout/v1/pymt-txn/", "Authorization: Api-Key {private_key}", "Content-Type: application/json"]}
   json={{
     type: "e_commerce",
     pg_codes: ["{sandbox_pg_code}"],
@@ -250,7 +248,6 @@ Any other `sandbox_result` value is ignored on these paths, and a `success` pin 
 
 <JsonCard
   title="The pin beats the card"
-  lines={["POST /b/checkout/v1/pymt-txn/", "Authorization: Api-Key {private_key}", "Content-Type: application/json"]}
   json={{
     type: "e_commerce",
     pg_codes: ["{sandbox_pg_code}"],
@@ -280,7 +277,6 @@ To rehearse a declined renewal with the card you already saved, pin the charging
 
 <JsonCard
   title="The renewal session, pinned to fail"
-  lines={checkoutLines}
   json={{ ...citSession, extra: { sandbox_result: "failed" } }}
   keys={["extra.sandbox_result"]}
   caption="Same pg_codes, customer_id and agreement as the first payment."
@@ -328,7 +324,6 @@ The form has no **Save card** option: enroll a card for recurring tests on the h
 
 <JsonCard
   title="Provision the MID with the inline card form"
-  lines={["POST /b/pbl/v2/osb/create/", "Authorization: Api-Key {private_key}", "Content-Type: application/json"]}
   json={{
     name_en: "Ottu Sandbox",
     tags: ["e_commerce"],
@@ -363,28 +358,28 @@ The Sandbox exercises the same APIs as production, so anything you build with Ot
 A decline on a session created through the Checkout API shows `attempted`, not `failed`: sessions allow several attempts by default, so the customer can retry, and the transaction goes straight to `failed` or `canceled` only when `can_have_multiple_attempts` is off on the MID ([Payment States](/developers/reference/payment-states#multi-attempt-logic)).
 
 <EventGroup>
-<EventRow id="success-failure-error" name="Success, failure or error" when="Pay with a test card on the hosted page, or pin the session." action="Test card" example={<JsonCard title="Pin the session to fail" lines={checkoutLines} json={pinnedFailed} keys={["extra.sandbox_result"]} caption="Whatever card the customer enters, this payment fails." />}>
+<EventRow id="success-failure-error" name="Success, failure or error" when="Pay with a test card on the hosted page, or pin the session." action="Test card" example={<JsonCard title="Pin the session to fail" json={pinnedFailed} keys={["extra.sandbox_result"]} caption="Whatever card the customer enters, this payment fails." />}>
 
 Pay with `411111111111111` (success), `411111111111112` (failed) or `411111111111113` (error) on the hosted page, or set [`extra.sandbox_result`](#which-mechanism-wins) on the session to pin the outcome whatever card is used. For an unattended flow, set [`extra.sandbox_inquiry_result`](#the-extra-object) instead of using a card.
 
 **Learn more:** [Checkout API](/developers/payments/checkout-api/)
 
 </EventRow>
-<EventRow id="save-a-card" name="Save a card (tokenization, CIT)" when="Pay with a Success card and tick Save card on the hosted pay page of a MID without the inline card form." action="Save card" example={<JsonCard title="The first (CIT) session" lines={checkoutLines} json={citSession} keys={["customer_id", "payment_type"]} caption="Pay it with 411111111111111 and tick Save card." />}>
+<EventRow id="save-a-card" name="Save a card (tokenization, CIT)" when="Pay with a Success card and tick Save card on the hosted pay page of a MID without the inline card form." action="Save card" example={<JsonCard title="The first (CIT) session" json={citSession} keys={["customer_id", "payment_type"]} caption="Pay it with 411111111111111 and tick Save card." />}>
 
 Create a session with a `customer_id` and pay with a Success card, ticking **Save card** on the hosted pay page of a MID without the [inline card form](#inline-card-form).
 
 **Learn more:** [Tokenization](/developers/cards-and-tokens/tokenization/)
 
 </EventRow>
-<EventRow id="recurring" name="Recurring charge (auto-debit, MIT)" when="Charge the saved token through the Auto-Debit API." action="Saved token" example={<JsonCard title="Charge the saved token" lines={autoDebitLines} json={autoDebitRequest} keys={["token"]} caption="411111111111114, 411111111111115 and 411111111111116 decline when charged." />}>
+<EventRow id="recurring" name="Recurring charge (auto-debit, MIT)" when="Charge the saved token through the Auto-Debit API." action="Saved token" example={<JsonCard title="Charge the saved token" json={autoDebitRequest} keys={["token"]} caption="411111111111114, 411111111111115 and 411111111111116 decline when charged." />}>
 
 Charge a saved token through the Auto-Debit API. To rehearse a declined renewal, [pin the charging session](#recurring-charge-outcome) or enroll the card with one of the [MIT-failure cards](#test-cards).
 
 **Learn more:** [Recurring Payments](/developers/cards-and-tokens/recurring-payments/)
 
 </EventRow>
-<EventRow id="refund" name="Refund, full or partial" when="Run the refund operation on a paid transaction." action="Operation" example={<JsonCard title="A refund the payment provider declines" lines={refundLines} json={declinedRefund} keys={["extra.sandbox_result"]} caption="Answers 200 with status refund_rejected." />}>
+<EventRow id="refund" name="Refund, full or partial" when="Run the refund operation on a paid transaction." action="Operation" example={<JsonCard title="A refund the payment provider declines" json={declinedRefund} keys={["extra.sandbox_result"]} caption="Answers 200 with status refund_rejected." />}>
 
 Run the `refund` operation on a `paid` transaction. Refunds succeed by default; simulate a declined refund or a payment provider timeout with [`extra.sandbox_result`](#the-extra-object). Over-refunding is rejected, not clamped.
 
@@ -398,7 +393,7 @@ Use a MID whose `operation` is `authorize`, then capture or void through Operati
 **Learn more:** [Operations](/developers/operations/)
 
 </EventRow>
-<EventRow id="wallet-payments" name="Wallet payments (Apple, Google and Samsung Pay)" when="Complete the wallet sheet with a Sandbox test card." action="Wallet sheet" example={<JsonCard title="A wallet payment forced to error" lines={checkoutLines} json={pinnedError} keys={["extra.sandbox_result"]} caption="The status comes from the pin, whichever card is in the wallet sheet." />}>
+<EventRow id="wallet-payments" name="Wallet payments (Apple Pay, Google Pay and Samsung Wallet)" when="Complete the wallet sheet with a Sandbox test card." action="Wallet sheet" example={<JsonCard title="A wallet payment forced to error" json={pinnedError} keys={["extra.sandbox_result"]} caption="The status comes from the pin, whichever card is in the wallet sheet." />}>
 
 Complete the wallet sheet with a Sandbox test card; the payment succeeds by default. Set [`extra.sandbox_result`](#the-extra-object) on the session to force a decline or an error whichever card was used.
 
@@ -422,9 +417,9 @@ On the hosted pay page, pick **KNET**, **MPGS**, **CyberSource**, **Ottu PG** or
 Under **Mimic PG Response**, pick **STC Pay**, **UrPay** or **Taly**. These carry no card: you are taken to an OTP page, where `8888` succeeds and any other code fails with `Incorrect OTP.` The stored `gateway_response` takes that wallet's shape.
 
 </EventRow>
-<EventRow id="failed-webhook-delivery" name="Failed webhook delivery" when="Point webhook_url at an endpoint that answers a non-2xx status or times out." action="Webhook" example={<ReferenceCard title="Failed webhook delivery"><AttributeList><Attribute name="webhook_url" id="webhook-endpoint">Answers a non-2xx status or times out; the payment still succeeds.</Attribute><Attribute name="disclosure_url_error" id="webhook-error-field">Records the delivery failure.</Attribute></AttributeList></ReferenceCard>}>
+<EventRow id="failed-webhook-delivery" name="Failed webhook delivery" when="Point webhook_url at an endpoint that answers a non-2xx status or times out." action="Webhook" example={<ReferenceCard title="Failed webhook delivery"><AttributeList><Attribute name="webhook_url" id="webhook-endpoint">Answers a non-2xx status or times out; the payment still succeeds.</Attribute><Attribute name="Email list" id="webhook-error-field">Gets an email when every retry has failed.</Attribute></AttributeList></ReferenceCard>}>
 
-Point `webhook_url` at an endpoint that answers a non-`2xx` status or times out; the payment still succeeds and the delivery failure is recorded in `disclosure_url_error`.
+Point `webhook_url` at an endpoint that answers a non-`2xx` status or times out; the payment still succeeds. Ottu retries on its [schedule](/developers/webhooks#retry-schedule), then emails the Email list: [Get told when deliveries fail](/developers/webhooks#failure-email).
 
 **Learn more:** [Webhooks](/developers/webhooks/)
 
@@ -455,7 +450,6 @@ The one Sandbox-specific endpoint: it provisions a Sandbox MID with its full con
 
 Get repeatable results from the Sandbox, and know where its simulation stops, so you do not plan production behaviour around something it cannot model.
 
-- A Sandbox MID can be configured on any Ottu server, production included, so you can rehearse a flow where it runs; the one exception is the automatic PSQ scheduler, described at [`expires_in_minutes`](#expires_in_minutes).
 - Pin the outcome in the session's `extra` instead of changing cards: [Know which setting decides the outcome](#which-mechanism-wins).
 - Enable the capability you test when you [create the MID](#provisioning-a-sandbox-mid): it is one call, and it beats discovering the gap halfway through a test run. Which capabilities are off until you turn them on is in [Setup](#setup).
 - Do not rely on the Sandbox for real 3-D Secure or the real inline form. The 3-D Secure challenge is an approve-or-deny page: it exercises your handling of an authenticated or abandoned payment, not an issuer's real ACS flow. Test issuer-specific 3-D Secure behaviour against a real payment provider's sandbox; what the [inline card form](#inline-card-form) does not cover is described there.
@@ -470,7 +464,7 @@ Get repeatable results from the Sandbox, and know where its simulation stops, so
     Never. It processes nothing externally: every outcome is simulated inside Ottu, and the card numbers are not real card numbers.
   </FAQItem>
   <FAQItem question="How do I get a successful payment versus a decline?">
-    Use the test card or token: `411111111111111` succeeds, `411111111111112` declines, `411111111111113` errors ([Test cards](#test-cards)). To keep one card and still get every outcome, set `sandbox_result` in the session's [`extra`](#the-extra-object) ([Know which setting decides the outcome](#which-mechanism-wins)). For an unattended flow, set `sandbox_inquiry_result` in `extra` instead.
+    Use a [test card](#test-cards). To keep one card and still get every outcome, set `sandbox_result` in the session's [`extra`](#the-extra-object) ([Know which setting decides the outcome](#which-mechanism-wins)). For an unattended flow, set `sandbox_inquiry_result` in `extra` instead.
   </FAQItem>
   <FAQItem question="Why does my Sandbox refund or auto-debit get rejected?">
     The capability is probably not enabled on the MID. Which ones are off until you turn them on, and the fields that set them when you create the MID, are in [Setup](#setup).

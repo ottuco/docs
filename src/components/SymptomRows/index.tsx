@@ -29,7 +29,7 @@
 //   </SymptomList>
 //
 // The "Start here" box goes to a sticky right column at the page's split
-// (--beside-columns). Pass it as a `<StartHere>` child (Markdown works inside)
+// (--doc-split, src/css/split.css). Pass it as a `<StartHere>` child (Markdown works inside)
 // or as `aside={…}`. Without either, the list takes the full width.
 import React from "react";
 import Icon from "@mdi/react";

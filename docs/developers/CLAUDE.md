@@ -61,7 +61,7 @@ docs/developers/
 │   │                               #   reconciliation, testing, troubleshooting), API Reference (the event object, every event)
 │   ├── pg-params.md                # The normalized gateway fields (connector.params); listed under Reference
 │   ├── verify-signatures.md        # The Ottu-Signature header, code in eight languages, test vectors, Sign API; under Reference
-│   ├── migrate-to-v3.md            # For an integration on the old webhooks: steps and field map (not in the menu: linked from What's Next and the old docs)
+│   ├── migrate-to-v3.md            # For an integration on the old webhooks: steps and field map (in the Webhooks menu; also linked from What's Next and the old docs)
 │   ├── legacy.mdx                  # Target of the "Looking for the old docs?" note (not in the menu)
 │   ├── payment-events.mdx          # OLD (format 2) payment webhook body, obsolete note on top
 │   ├── operation-events.md         # OLD (format 2) operation webhook body, obsolete note on top

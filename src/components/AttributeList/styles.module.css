@@ -42,5 +42,5 @@
 
 .copied {
   font-size: 0.8125rem;
-  color: var(--ifm-color-success, #1a7f37);
+  color: var(--ifm-color-primary-dark);
 }

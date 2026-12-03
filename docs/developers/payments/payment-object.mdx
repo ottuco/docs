@@ -41,9 +41,7 @@ A successful or rejected attempt carries one of these texts in `data.message`, i
 
 ## Where you meet it {#where}
 
-- **[Webhooks](/developers/webhooks#envelope):** the `data` of every `payment.*` event. A `subscription.*` event carries a [subscription](/developers/webhooks/reference#subscription-data) instead.
-- **[Payment Status Query](/developers/payments/psq):** the payment as it is now, with every attempt.
-- **[Operations](/developers/operations):** the answer of a refund, capture or void is the payment event of that operation.
+A `subscription.*` event carries a [subscription](/developers/webhooks/reference#subscription-data) in `data` instead of the payment.
 
 <Visual>
 
@@ -56,3 +54,9 @@ A successful or rejected attempt carries one of these texts in `data.message`, i
 </Visual>
 
 </Beside>
+
+## What's Next?
+
+- [Webhook events](/developers/webhooks/reference#catalogue): every event that carries this object.
+- [Payment Status Query](/developers/payments/psq): the payment as it is now.
+- [Operations](/developers/operations): refund, capture and void.

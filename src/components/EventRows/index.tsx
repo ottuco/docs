@@ -16,7 +16,7 @@
 //   </EventList>
 //
 // `example` (or a Beside `<Visual>` child of EventList) goes to a sticky
-// right column at the page's split (--beside-columns); without one the list
+// right column at the page's split (--doc-split, src/css/split.css); without one the list
 // takes the full width.
 //
 // `action`: a short tag, one calm style for all (what to do, not a status).
