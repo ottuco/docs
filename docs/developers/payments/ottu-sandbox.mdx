@@ -147,7 +147,7 @@ Some outcomes aren't decided by a card. Background PSQs, captures, voids, and re
 | `extra` key | Values | Applies to | Effect |
 | --- | --- | --- | --- |
 | `sandbox_inquiry_result` | `success` · `failed` · `error` | Any flow resolved by a status [**PSQ**](/developers/payments/psq/) (unattended / timed-out sessions) | The outcome a background or manual PSQ applies. Defaults to `success`. |
-| `sandbox_result` | `success` · `failed` · `error` · `timeout` | **Card payments** (hosted page, saved card, auto-debit), **capture**, **void**, **refund**, and **wallet** payments | The final status of that payment or operation, taking precedence over the test card — see [Which mechanism wins](#which-mechanism-wins). `failed` and `error` are a decline from the payment provider; `timeout` (capture, void and refund only) is a payment provider that never answers, so the outcome is unknown; elsewhere it is ignored. Without a recognised value, a card payment follows the test card; capture, void, refund and wallet payments succeed. |
+| `sandbox_result` | `success` · `failed` · `error` · `timeout` | **Card payments** (hosted page, saved card, auto-debit), **capture**, **void**, **refund**, and **wallet** payments | The final status of that payment or operation, taking precedence over the test card — see [Which mechanism wins](#which-mechanism-wins). `failed` and `error` are a decline from the payment provider; `timeout` (capture, void and refund only) is a payment provider that never answers, so the outcome is unknown; elsewhere it is ignored. |
 | `expires_in_minutes` | integer | Pairs with `sandbox_inquiry_result` | Arms an automatic PSQ to apply the outcome after N minutes (**non-production only**). |
 
 ```json title="POST /b/checkout/v1/pymt-txn/ — pin an unattended session to fail after 5 minutes"
@@ -184,16 +184,38 @@ On a card payment — the hosted pay page, a saved card on the checkout page, or
 
 ### Choose the outcome of a recurring charge {#recurring-charge-outcome}
 
-To rehearse a declined renewal with the card you already saved, pin the charging session: create the second session for the renewal with `"extra": {"sandbox_result": "failed"}` and post it to the Auto-Debit API with the saved token. The pin goes on the charging session, not on the session that enrolled the card. `error` answers the same `400` with `"detail": "Simulated error"`, and `success` charges even `…114`, `…115` and `…116`. Precedence is the usual one ([Which mechanism wins](#which-mechanism-wins)); the token lifecycle is in [Recurring Payments](/developers/cards-and-tokens/recurring-payments/).
+To rehearse a declined renewal with the card you already saved, pin the charging session: create the second session for the renewal with the same `pg_codes`, `customer_id` and `agreement.id` as the first payment, add `"extra": {"sandbox_result": "failed"}`, and charge the saved token. The pin goes on the charging session, not on the session that enrolled the card. `error` answers the same `400` with `"detail": "Simulated error"` and the same `result` and `error_code`, and `success` charges even `…114`, `…115` and `…116`. Precedence is the usual one ([Which mechanism wins](#which-mechanism-wins)); the token lifecycle is in [Recurring Payments](/developers/cards-and-tokens/recurring-payments/).
 
-```json title="POST /b/pbl/v2/auto-debit/ — charge the saved token on the pinned session"
+```json title="POST /b/checkout/v1/pymt-txn/ — the renewal session, pinned to fail"
 {
-  "session_id": "{session_id}",
-  "token": "411111111111111"
+  "type": "e_commerce",
+  "pg_codes": ["{sandbox_pg_code}"],
+  "amount": "{amount}",
+  "currency_code": "{currency_code}",
+  "customer_id": "{customer_id}",
+  "payment_type": "auto_debit",
+  "agreement": {
+    "id": "{agreement_id}",
+    "type": "unscheduled",
+    "frequency": "irregular"
+  },
+  "extra": {
+    "sandbox_result": "failed"
+  }
 }
 ```
 
-```json title="POST /b/pbl/v2/auto-debit/ — 400 response, the decline your renewal code handles"
+Charge it from your server with your [private API key](/developers/getting-started/authentication/#api-key-auth); the public key is refused.
+
+<CodeBlock language="bash" title="POST /b/pbl/v2/payment/auto-debit/ — charge the saved token on the pinned session">{`curl --location '${OTTU_CONNECT_BASE_URL}/b/pbl/v2/payment/auto-debit/' \\
+  --header 'Authorization: Api-Key {private_api_key}' \\
+  --header 'Content-Type: application/json' \\
+  --data-raw '{
+    "session_id": "{session_id}",
+    "token": "411111111111111"
+  }'`}</CodeBlock>
+
+```json title="400 response — the decline your renewal code handles"
 {
   "detail": "Simulated decline",
   "result": "failed",
@@ -213,7 +235,7 @@ The Sandbox exercises the **same APIs as production**, so anything you build wit
 | **Refund (full & partial)** | Run the `refund` operation on a `paid` transaction. Refunds succeed by default; simulate a declined refund or a payment provider timeout with [`extra.sandbox_result`](#the-extra-object). Over-refunding is rejected, not clamped. | [Operations](/developers/operations/) |
 | **Authorize, capture & void** | Use a MID whose Operation is `authorize`, then capture or void via Operations. Simulate a declined capture/void, or a payment provider timeout, with [`extra.sandbox_result`](#the-extra-object). | [Operations](/developers/operations/) |
 | **Wallet payments (Apple / Google / Samsung Pay)** | Complete the wallet sheet with a Sandbox test card — the payment succeeds by default. Set [`extra.sandbox_result`](#the-extra-object) on the session to force a decline or error whichever card was used. | [Native Payments](/developers/payments/native-payments/) |
-| **3-D Secure challenge** | On the hosted pay page, tick **Simulate 3-D Secure challenge** before paying. You land on a challenge page: **Approve** hands the outcome to the [pin or the test card](#which-mechanism-wins) as usual; **Deny** fails the payment with `3-D Secure authentication was not completed`, whatever card or pin you used. | [Checkout API](/developers/payments/checkout-api/) |
+| **3-D Secure challenge** | On the hosted pay page, tick **Simulate 3-D Secure challenge** before paying. You land on a challenge page: **Approve** hands the outcome to the [pin or the test card](#which-mechanism-wins) as usual; **Deny** fails the payment with `3-D Secure authentication was not completed`, whatever card or pin you used. The same tick appears inside the [inline card form](#inline-card-form). | [Checkout API](/developers/payments/checkout-api/) |
 | **Mimic a real payment provider's response shape** | On the hosted pay page, pick **KNET / MPGS / CyberSource / Ottu PG / MyFatoorah** under **"Mimic PG Response"**. The stored `gateway_response` takes that payment provider's shape while the outcome is decided [as usual](#which-mechanism-wins). | — |
 | **OTP wallets (STC Pay, UrPay, Taly)** | Under **"Mimic PG Response"**, pick **STC Pay**, **UrPay** or **Taly**. These carry no card: you are taken to an OTP page, where `8888` succeeds and any other code fails with `Incorrect OTP.` The stored `gateway_response` takes that wallet's shape. | — |
 | **Failed webhook delivery** | Point `webhook_url` at an endpoint that returns a non-`2xx` status or times out; the payment still succeeds and the delivery failure is recorded in `disclosure_url_error`. | [Webhooks](/developers/webhooks/payment-events) |
@@ -226,9 +248,11 @@ Sessions created via the Checkout API support **multiple attempts** by default, 
 
 To have the Checkout SDK render a card form on your page instead of redirecting to the hosted Sandbox pay page, provision the MID with the **Mimic Jazz SDK card form** option: `"form_fields": {"use_as_jazz_sdk": true}` on the [provisioning call](#provisioning-a-sandbox-mid). The value must be a JSON boolean; anything else is rejected with `400` `{"form_fields": ["'use_as_jazz_sdk' must be true or false."]}`.
 
-When the customer selects the Sandbox method and presses Pay, the SDK shows a compact form inline — card number, expiry (MM/YY), CVV, a **Simulate 3-D Secure challenge** tick and shortcuts to the test cards — and the result reaches your page through the SDK's success, cancel and error handlers. Your SDK integration needs no extra code: the form comes through the `redirect` form of payment, so if you pass [`formsOfPayment`](/developers/payments/checkout-sdk/web#formsofpayment-array) explicitly it must include `"redirect"` (`"jazz"` is not needed). With the option off, the SDK redirects to the hosted pay page.
+When the customer selects the Sandbox method and presses Pay, the SDK shows a compact form inline — card number, expiry (MM/YY), CVV, a **Simulate 3-D Secure challenge** tick and shortcuts to the test cards — and the result reaches your page through the SDK's success, cancel and error handlers. Your SDK integration needs no extra code: the form comes through the `redirect` form of payment, so if you pass [`formsOfPayment`](/developers/payments/checkout-sdk/web#formsofpayment-array) explicitly it must include `"redirect"` (`"jazz"` selects the real Jazz SDK and has no effect here). With the option off, the SDK redirects to the hosted pay page.
 
-It is a simulation, not the Jazz SDK. Expiry and CVV are only format-checked in the browser and are never sent to Ottu; the card number alone decides, subject to [Which mechanism wins](#which-mechanism-wins), and **Deny** on the 3-D Secure challenge fails the payment whatever the card or pin says. The form has no **Save card** option: enroll a card for recurring tests on the hosted pay page of a MID with the option off. For the real inline card form — BIN checks, card brand validation, saved-card CVV — use an **Ottu PG** connector in sandbox mode with the Checkout SDK's [Onsite Checkout](/developers/payments/checkout-sdk/web#onsite-checkout).
+It is a simulation, not the Jazz SDK. Expiry and CVV are only format-checked in the browser and are never sent to Ottu; the card number alone decides, subject to [Which mechanism wins](#which-mechanism-wins), and **Deny** on the 3-D Secure challenge fails the payment whatever the card or pin says.
+
+The form has no **Save card** option: enroll a card for recurring tests on the hosted pay page of a MID with the option off. For the real inline card form — BIN checks, card brand validation, saved-card CVV — use an **Ottu PG** connector in sandbox mode with the Checkout SDK's [Onsite Checkout](/developers/payments/checkout-sdk/web#onsite-checkout).
 
 ## API Reference
 
