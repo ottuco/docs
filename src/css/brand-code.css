@@ -15,6 +15,7 @@
 /* SCOPE (light) */
 html:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
@@ -44,6 +45,7 @@ html:is(
 /* SCOPE (dark) */
 html[data-theme="dark"]:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
@@ -67,6 +69,7 @@ html[data-theme="dark"]:is(
 /* SCOPE (code area) */
 html:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
@@ -107,6 +110,7 @@ html:is(
    pages above. */
 html:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
@@ -119,6 +123,7 @@ html:is(
 
 html[data-theme="dark"]:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],

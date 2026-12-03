@@ -6,6 +6,7 @@
    another page, add its doc id to the list. */
 html:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
     [class~="docs-doc-id-developers/webhooks/reference"],
@@ -21,6 +22,7 @@ html:is(
    heading's own top margin would push it below the image. */
 html:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
     [class~="docs-doc-id-developers/webhooks/reference"],

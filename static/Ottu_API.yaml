@@ -1743,24 +1743,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OttuSandboxMID"
+              examples:
+                ProvisionedMID:
+                  value:
+                    id: 142
+                    gateway_name: ottu_sandbox
+                    code: ottu-sandbox
+                    name_en: Ottu Sandbox
+                    name_ar: ''
+                    description: ''
+                    is_active: true
+                    type: sandbox
+                    operation: purchase
+                    operations: []
+                    currency_code: USD
+                    extra_currency_codes: []
+                    payment_method_type: ''
+                    bank_code: ''
+                    plugins:
+                      - e_commerce
+                    tags:
+                      - e_commerce
+                    displayable: true
+                    can_have_multiple_attempts: true
+                    is_tokenizable: false
+                    auto_debit_enabled: false
+                    form_fields:
+                      name:
+                        display: true
+                        required: true
+                    created: '2026-12-02T09:20:00Z'
+                  summary: Provisioned MID
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/OttuSandboxMIDErrors"
+              examples:
+                UseAsJazzSdkIsNotABoolean:
+                  value:
+                    form_fields:
+                      - "'use_as_jazz_sdk' must be true or false."
+                  summary: use_as_jazz_sdk is not a boolean
           description: ''
         '401':
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/GenericErrorMessage"
+              examples:
+                MissingCredentials:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: Missing credentials
           description: ''
         '429':
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/GenericErrorMessage"
+              examples:
+                HourlyLimitReached:
+                  value:
+                    detail: Request was throttled. Expected available in 3474 seconds.
+                  summary: Hourly limit reached
           description: ''
   /b/pbl/v2/payment-methods/:
     post:
