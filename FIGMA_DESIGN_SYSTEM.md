@@ -232,7 +232,7 @@ No Storybook. No shared component library. Components are documentation-specific
 | Diagrams | @docusaurus/theme-mermaid | ^3.8.1 |
 | Package Manager | npm | — |
 | Bundler | Webpack (via Docusaurus) | — |
-| Code themes | GitHub (light), Dracula (dark) | — |
+| Code theme | Charcoal and orange on the light grey code box, with dark-mode values: `src/css/brand-code.css` | — |
 
 ---
 

@@ -5,6 +5,7 @@ toc_min_heading_level: 2
 toc_max_heading_level: 3
 hide_table_of_contents: true
 reading_time: true
+agent_prompt: autopay
 ---
 
 
@@ -17,31 +18,24 @@ import FAQ, { FAQItem } from "@site/src/components/FAQ";
 import { OTTU_CONNECT_BASE_URL } from "@site/src/constants/api";
 import ApiReference from "@site/src/components/ApiReference";
 import ApiShortcuts from "@site/src/components/ApiReference/Shortcuts";
-import { autopayEvents, AUTOPAY_EVENTS_NOTE } from "@site/src/data/autopay-webhook-events";
+import { autopayEvents } from "@site/src/data/autopay-webhook-events";
 import ApiExecuteGroup from "@site/src/components/ApiExecute/Group";
-import Beside from "@site/src/components/Beside";
 import TextBeside from "@site/src/components/TextBeside";
+import { ZoomImage } from "@site/src/components/Lightbox";
 import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
-import AgentPrompt from "@site/src/components/AgentPrompt";
-import "./autopay.css";
 
-{/* autopay.css scopes its rules by this page's doc id
-    (developers/payments/autopay/index): moving or renaming the page needs
-    the selectors there updated. */}
 
 # AutoPay
 
 {/* The Endpoints / Events box fills the right half beside the page's opening section, like the top of https://docs.stripe.com/api/payment_intents (#161111 R11, Dacian: "on top"). */}
 
-<ApiShortcuts events={autopayEvents} eventsNote={AUTOPAY_EVENTS_NOTE}>
+<ApiShortcuts events={autopayEvents}>
 
 AutoPay is Ottu's managed subscriptions feature. You make one [Checkout API](../checkout-api) call with `payment_type: "auto_pay"`, and Ottu runs the rest: each [billing cycle](/glossary/#term-billing-cycle), the retries, the [dunning](/glossary/#term-dunning) emails and your customer's self-service page.
 
 Every call on this page uses the standard [Ottu API key](/developers/getting-started/authentication) and targets <code>{OTTU_CONNECT_BASE_URL}</code>. Swap in your own merchant domain when you integrate. Your integration is six steps: see [Workflow](#workflow). To start, [create a subscription](/developers/payments/autopay/?autopay-api=create#create-api). The [Live Demo](#live-demo) runs the steps on the sandbox.
 
 Related guide: [AutoPay for merchants](/business/autopay/), with what your customer sees and what it does for the business.
-
-<AgentPrompt topic="autopay" />
 
 </ApiShortcuts>
 
@@ -159,25 +153,28 @@ After the first payment, Ottu runs the subscription. Each topic below has the ru
 
 #### First payment and activation {#first-payment-and-activation}
 
+<TextBeside visual={
+  <Tabs groupId="autopay-checkout" queryString className="tabs-follow">
+    <TabItem value="ottu-page" label="Ottu's checkout page">
+      <ZoomImage src="/img/developers/autopay/first-charge-checkout.png" alt="Ottu's checkout page for the first AutoPay charge, with the card form and the amount due" />
+    </TabItem>
+    <TabItem value="your-page" label="Your own page">
+      <ZoomImage src="/img/developers/autopay/first-charge-sdk.png" alt="A merchant's subscribe page with the Checkout SDK embedded: the plan and amount, then the card form and the Pay button" />
+    </TabItem>
+  </Tabs>
+}>
+
 Your customer pays the first charge in Ottu's checkout, and Ottu saves the card for the later charges. Choose where the checkout appears:
 
 <Tabs groupId="autopay-checkout" queryString>
 <TabItem value="ottu-page" label="Ottu's checkout page">
 
-<Beside image="/img/developers/autopay/first-charge-checkout.png" alt="Ottu's checkout page for the first AutoPay charge, with the card form and the amount due">
-
 Redirect your customer to the `checkout_url` from the [Create response](/developers/payments/autopay/?autopay-api=create#create-api). Ottu hosts the page.
-
-</Beside>
 
 </TabItem>
 <TabItem value="your-page" label="Your own page">
 
-<Beside image="/img/developers/autopay/first-charge-sdk.png" alt="A merchant's subscribe page with the Checkout SDK embedded: the plan and amount, then the card form and the Pay button">
-
 Your customer pays inside your page, with no redirect. Pass the `session_id` from the [Create response](/developers/payments/autopay/?autopay-api=create#create-api) to the [Checkout SDK](/developers/payments/checkout-sdk/). Set it up for [Web](/developers/payments/checkout-sdk/web), [iOS](/developers/payments/checkout-sdk/ios), [Android](/developers/payments/checkout-sdk/android) or [Flutter](/developers/payments/checkout-sdk/flutter).
-
-</Beside>
 
 </TabItem>
 </Tabs>
@@ -195,6 +192,8 @@ The rules below apply to a regular subscription and to a free trial.
 - **Setup can fail.** The subscription becomes `setup_failed` when the customer cancels the checkout, when Ottu cannot confirm a payment within 24 hours, or when the payment succeeds but Ottu cannot save the card. Ottu does not retry it: create a new subscription. If the first payment succeeded, refund it, because Ottu does not refund it automatically, and contact Ottu support with the subscription ID.
 
 **Next:** read how [Ottu retries a failed renewal](#retries-and-dunning).
+
+</TextBeside>
 
 #### Retries & Dunning {#retries-and-dunning}
 
@@ -252,15 +251,15 @@ Ottu emails and texts your customer. Two fields control it: `notification_prefer
 
 #### Customer Self-Service Page {#customer-self-service-page}
 
-<Beside image="/img/developers/autopay/self-service-page.png" alt="The customer's self-service page: subscription summary, saved card and payment history">
+<TextBeside visual={<ZoomImage src="/img/developers/autopay/self-service-page.png" alt="The customer's self-service page: subscription summary, saved card and payment history" />}>
 
 Ottu emails your customer when you create the subscription. The email's footer links to this page, so you do not have to send the link yourself. To read it, call [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference) and take `page_url`. It is a credential: anyone holding it can act on the subscription. What your customer can do there: [The self-service page](/business/autopay/#the-self-service-page). The rules for a customer's cancellation are in [Cancel a subscription](/developers/payments/autopay/?autopay-api=cancel#api-reference).
 
 Ottu hosts this page. There is no Checkout SDK version of it, so you cannot show it inside your own page or app.
 
-</Beside>
-
 **Next:** see how each charge result shows in [Payment outcomes](#payment-outcomes).
+
+</TextBeside>
 
 #### Payment outcomes {#payment-outcomes}
 

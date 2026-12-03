@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import useBaseUrl from "@docusaurus/useBaseUrl";
+import Lightbox, { ZoomButton } from "@site/src/components/Lightbox";
 import styles from "./styles.module.css";
 
 export interface StepProps {
@@ -72,8 +72,7 @@ function Shot({
       setSize({ w: el.naturalWidth / density, ratio: el.naturalWidth / el.naturalHeight });
   };
   useEffect(measure, []);
-  const ring = parseSpot(spot);
-  if (spot && !ring && process.env.NODE_ENV !== "production") {
+  if (spot && !parseSpot(spot) && process.env.NODE_ENV !== "production") {
     console.warn(`StepShow: spot "${spot}" on ${src} is not "left,top,width,height"; no ring drawn.`);
   }
   const tall = !fitWhole && size !== undefined && size.ratio < TALL;
@@ -90,84 +89,16 @@ function Shot({
           full-size inner box, not in the (possibly cut) outer one. */}
       <span className={styles.shotInner}>
         <img ref={img} src={useBaseUrl(src)} alt={alt} loading="lazy" onLoad={measure} />
-        {ring && <span className={styles.spot} style={{ left: ring[0], top: ring[1], width: ring[2], height: ring[3] }} />}
+        <Ring spot={spot} />
       </span>
     </span>
   );
 }
 
-/**
- * The screenshot shown large over the page (like StepGuide's). Rendered into
- * <body>: the stage is sticky and its figures are transformed, which would
- * pin a fixed overlay to the stage instead of the window. Closes on Escape,
- * the close button or a click outside the screenshot; the page behind it
- * does not scroll while it is open, and focus returns to the screenshot.
- */
-function Lightbox({
-  src,
-  alt,
-  spot,
-  label,
-  onClose,
-}: {
-  src: string;
-  alt: string;
-  spot?: string;
-  label: string;
-  onClose: () => void;
-}) {
-  const close = useRef<HTMLButtonElement>(null);
-  const url = useBaseUrl(src);
+/** The ring around a step's control, placed in percent of the screenshot. */
+function Ring({ spot }: { spot?: string }) {
   const ring = parseSpot(spot);
-  useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    close.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      // Focus stays in the dialog: its close button is the only control.
-      if (e.key === "Tab") {
-        e.preventDefault();
-        close.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-      back?.focus({ preventScroll: true });
-    };
-  }, [onClose]);
-  return createPortal(
-    <div className={styles.lightbox} role="dialog" aria-modal="true" aria-label={alt} onClick={onClose}>
-      <button ref={close} type="button" className={styles.lightboxClose} onClick={onClose} aria-label="Close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-      <span className={styles.lightboxShot} onClick={(e) => e.stopPropagation()}>
-        <img src={url} alt={alt} />
-        {ring && <span className={styles.spot} style={{ left: ring[0], top: ring[1], width: ring[2], height: ring[3] }} />}
-      </span>
-      <div className={styles.lightboxLabel}>{label}</div>
-    </div>,
-    document.body,
-  );
-}
-
-function ZoomHint() {
-  return (
-    <span className={styles.zoomHint} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        <line x1="11" y1="8" x2="11" y2="14" />
-        <line x1="8" y1="11" x2="14" y2="11" />
-      </svg>
-    </span>
-  );
+  return ring && <span className={styles.spot} style={{ left: ring[0], top: ring[1], width: ring[2], height: ring[3] }} />;
 }
 
 /**
@@ -228,15 +159,9 @@ export default function StepShow({ children }: { children: React.ReactNode }): R
             <div className={styles.body}>{s.props.children}</div>
             {s.props.image && (
               <div className={styles.inlineShot}>
-                <button
-                  type="button"
-                  className={styles.zoomable}
-                  aria-label={`Enlarge screenshot: ${s.props.alt ?? ""}`}
-                  onClick={() => setZoomed(i)}
-                >
+                <ZoomButton alt={s.props.alt ?? ""} onClick={() => setZoomed(i)}>
                   <Shot src={s.props.image} alt={s.props.alt ?? ""} spot={s.props.spot} density={s.props.density} fitWhole={s.props.fitWhole} />
-                  <ZoomHint />
-                </button>
+                </ZoomButton>
               </div>
             )}
           </li>
@@ -247,15 +172,9 @@ export default function StepShow({ children }: { children: React.ReactNode }): R
           {steps.map((s, i) =>
             s.props.image ? (
               <figure key={i} className={i === shown ? styles.shown : undefined}>
-                <button
-                  type="button"
-                  className={styles.zoomable}
-                  aria-label={`Enlarge screenshot: ${s.props.alt ?? ""}`}
-                  onClick={() => setZoomed(active)}
-                >
+                <ZoomButton alt={s.props.alt ?? ""} onClick={() => setZoomed(active)}>
                   <Shot src={s.props.image} alt="" spot={s.props.spot} density={s.props.density} fitWhole={s.props.fitWhole} />
-                  <ZoomHint />
-                </button>
+                </ZoomButton>
               </figure>
             ) : null,
           )}
@@ -268,10 +187,11 @@ export default function StepShow({ children }: { children: React.ReactNode }): R
         <Lightbox
           src={steps[shotFor(zoomed)].props.image as string}
           alt={steps[shotFor(zoomed)].props.alt ?? ""}
-          spot={steps[shotFor(zoomed)].props.spot}
           label={`Step ${zoomed + 1} of ${steps.length}`}
           onClose={closeZoom}
-        />
+        >
+          <Ring spot={steps[shotFor(zoomed)].props.spot} />
+        </Lightbox>
       )}
     </div>
   );

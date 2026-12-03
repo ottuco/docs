@@ -12,6 +12,14 @@ export const LANGUAGES: { value: Language; label: string }[] = [
   { value: "php", label: "PHP" },
 ];
 
+/** The highlighter's name for each language (ApiPanel). */
+export const SNIPPET_LANGUAGE: Record<Language, string> = {
+  curl: "bash",
+  python: "python",
+  node: "javascript",
+  php: "php",
+};
+
 /** A request as ApiExecute builds and sends it. */
 export type SnippetRequest = {
   method: "GET" | "POST";

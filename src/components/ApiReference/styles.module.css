@@ -2,8 +2,9 @@
    panel on the right. One column below 997px (Docusaurus' mobile breakpoint). */
 .reference {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  gap: 32px;
+  /* Developer pages: 55 / 45 (src/css/split.css). */
+  grid-template-columns: var(--doc-split, minmax(0, 1fr) minmax(0, 0.9fr));
+  gap: var(--doc-split-gap, 32px);
   align-items: start;
   margin: 16px 0 32px;
 }
@@ -240,9 +241,28 @@
   color: var(--ifm-color-primary);
 }
 
-.shortcutsList {
+/* Both tabs share one grid cell, so the box is as tall as the longer one and
+   never jumps when the reader switches; past the cap it scrolls inside
+   (#161111 R21). The cap fits seven endpoints. */
+.shortcutsPanels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shortcutsPanels > .shortcutsList {
+  grid-area: 1 / 1;
   margin: 0;
+}
+
+.shortcutsList[data-hidden] {
+  visibility: hidden;
+}
+
+.shortcutsList {
+  box-sizing: border-box;
+  max-height: 408px;
   padding: 6px 0;
+  overflow-y: auto;
   list-style: none;
 }
 
@@ -256,26 +276,33 @@
   list-style: none;
 }
 
+.shortcutsBox .eventList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* Beats the docs' `.markdown li + li` spacing, which would push every
    entry but the first down. */
-.shortcutsBox .shortcutsGrid > li {
+.shortcutsBox :is(.shortcutsGrid, .eventList) > li {
   margin: 0;
   min-width: 0;
 }
 
-.eventGroup + .eventGroup {
-  margin-top: 4px;
-  border-top: 1px solid var(--ifm-color-emphasis-200);
-}
-
-/* `.shortcutsBox` in front: the docs' heading and paragraph styles would
-   win otherwise. */
+/* `.shortcutsBox` in front: the docs' heading styles would win otherwise. */
 .shortcutsBox .eventGroupTitle {
+  position: sticky;
+  top: -6px; /* the list's own padding */
   margin: 0;
-  padding: 10px 16px 2px;
-  font-size: 12.5px;
+  padding: 8px 16px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ifm-color-emphasis-700);
+  background: var(--ifm-color-emphasis-100);
+}
+
+.eventGroup:first-child .eventGroupTitle {
+  margin-top: -6px;
 }
 
 .shortcutsList > li {
@@ -341,26 +368,37 @@
   color: inherit;
 }
 
-.event {
+/* One event per line: its name, then what it says. The line wraps only where
+   the column is too narrow for both. */
+.shortcutsBox .event {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 16px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding: 7px 16px;
+  color: inherit;
 }
 
-.eventName code {
-  font-size: 12.5px;
+.shortcutsBox .event:hover {
+  color: inherit;
+  text-decoration: none;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.shortcutsBox .event code {
+  padding: 0;
+  border: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ifm-heading-color);
+  background: none;
+}
+
+.shortcutsBox .event:hover code {
+  color: var(--ifm-color-primary);
 }
 
 .eventMeaning {
-  font-size: 13px;
-  color: var(--ifm-color-emphasis-800);
-}
-
-.shortcutsBox .eventsNote {
-  margin: 0;
-  padding: 8px 16px;
   font-size: 12.5px;
-  color: var(--ifm-color-emphasis-700);
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  color: var(--ifm-color-emphasis-800);
 }

@@ -3,7 +3,9 @@
   margin: 16px 0;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(142, 142, 147, 0.12);
+  /* Code colours: src/css/brand-code.css. */
+  border: 1px solid var(--ottu-code-line);
+  background: var(--ottu-code-background);
 }
 
 .apiPanelHeader {
@@ -15,17 +17,16 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: #99a1af;
-  /* A page can set its own (AutoPay: Ottu dark, in its autopay.css). */
-  background: var(--api-panel-head-bg, #302f37);
+  color: var(--ottu-code-comment);
+  border-bottom: 1px solid var(--ottu-code-line);
 }
 
 .apiPanelCopy {
   padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--ottu-code-line);
   border-radius: 4px;
   background: transparent;
-  color: #99a1af;
+  color: var(--ottu-code-comment);
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
@@ -35,23 +36,24 @@
 }
 
 .apiPanelCopy:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #e5e7eb;
+  background: var(--ottu-code-line);
+  color: var(--ottu-code-plain);
 }
 
 .apiPanelBody {
-  padding: 16px;
-  background: var(--ifm-background-surface-color);
+  padding: 12px 16px;
   max-height: 320px;
   overflow-y: auto;
 }
 
 .apiPanelBody pre {
   margin: 0;
-  background: var(--ifm-code-background);
+  padding: 0;
+  border-radius: 0;
+  background: none;
   font-size: 12.5px;
   line-height: 1.6;
-  color: var(--ifm-code-color);
+  color: var(--ottu-code-plain);
   white-space: pre-wrap;
   word-break: break-word;
   font-family: "Consolas", "Monaco", "Courier New", monospace;
@@ -66,6 +68,6 @@
 
 /* A line that holds an extracted value, as a diff marks an added line. */
 .apiPanelBody pre.markedPre > span.markedLine {
-  background: var(--ottu-extracted-bg);
-  box-shadow: inset 3px 0 0 var(--ottu-extracted-text);
+  background: var(--ottu-code-mark);
+  box-shadow: inset 3px 0 0 var(--ottu-code-mark-line);
 }

@@ -1,60 +1,48 @@
-// Text on the left, one visual on the right: the layout Beside uses, as a
-// building block for components that hold their own visual (EventList's
-// example, CasePicker's event, SymptomList's "Start here" box).
+// Text on the left, its visual on the right, 55 / 45 (#161111 R23). Whichever
+// column is shorter stays in view and follows the reader both ways, so neither
+// side shows a white block. Below 1200px the columns stack. Not tied to any
+// page: the split comes from src/css/split.css.
 //
 //   <SplitColumns aside={<ApiPanel label="Example" data={…} />}>
 //     The text.
 //   </SplitColumns>
 //
-// Desktop (>= 997px): the columns read --beside-columns (50/50 by default;
-// 55/45 on the pages in src/css/split-55-45.css), and the right column is
-// sticky under the navbar while it fits the window (a taller one scrolls with
-// the page, as in Beside). Narrow screens: one column, the visual after the
-// text. Without `aside` the text takes the full width.
-import React, { useEffect, useRef, useState } from "react";
+// In MDX, use <ReferenceAside> (text + cards) or <TextBeside> (text + one
+// visual): both are built on it, like any component that holds its own visual.
+import React, { useRef } from "react";
+import { useFollowScroll } from "./useFollowScroll";
 import styles from "./styles.module.css";
 
-// Room the sticky column keeps under the navbar and above the window's bottom.
-const MARGIN = 16;
-
-export default function SplitColumns({
-  aside,
-  className,
-  children,
-}: {
-  /** The right column. Leave it out for a full-width block. */
+type Props = {
+  /** The right column. Left out, the text takes the full width. */
   aside?: React.ReactNode;
+  /** When stacked, show the aside before the text. */
+  asideFirst?: boolean;
   className?: string;
+  /** The left column. */
   children: React.ReactNode;
-}): React.JSX.Element {
-  const column = useRef<HTMLDivElement>(null);
-  const [sticky, setSticky] = useState(true);
-  const hasAside = aside !== undefined && aside !== null && aside !== false;
+};
 
-  useEffect(() => {
-    const el = column.current;
-    if (!el) return;
-    const measure = () => {
-      const navbar = document.querySelector<HTMLElement>(".navbar")?.offsetHeight ?? 60;
-      setSticky(el.offsetHeight <= window.innerHeight - navbar - 2 * MARGIN);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    window.addEventListener("resize", measure);
-    measure();
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [hasAside]);
-
-  if (!hasAside) return <div className={className}>{children}</div>;
+function Columns({ aside, asideFirst, className = "", children }: Props): React.JSX.Element {
+  const left = useRef<HTMLDivElement>(null);
+  const right = useRef<HTMLElement>(null);
+  useFollowScroll(left);
+  useFollowScroll(right);
   return (
-    <div className={`${styles.columns} ${className ?? ""}`}>
-      <div className={styles.text}>{children}</div>
-      <div ref={column} className={`${styles.aside} ${sticky ? styles.sticky : ""}`}>
-        {aside}
+    <div className={`${styles.wrap} ${asideFirst ? styles.asideFirst : ""} ${className}`}>
+      <div ref={left} className={styles.text}>
+        {children}
       </div>
+      <aside ref={right} className={styles.aside}>
+        {aside}
+      </aside>
     </div>
   );
+}
+
+export default function SplitColumns(props: Props): React.JSX.Element {
+  const { aside, className, children } = props;
+  if (aside === undefined || aside === null || aside === false)
+    return <div className={className}>{children}</div>;
+  return <Columns {...props} />;
 }

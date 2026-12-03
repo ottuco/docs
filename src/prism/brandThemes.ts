@@ -1,11 +1,8 @@
-// The Prism themes of the site (github light, dracula dark), with every token
-// colour turned into a CSS variable whose fallback is today's exact colour:
-// `color: var(--ottu-code-<role>, #e3116c)`. Where no variable is set the code
-// looks exactly as before; src/css/brand-code.css sets the variables (Ottu
-// dark, Ottu orange, a grey for comments) for the pages that use the brand
-// palette.
-// The code box background is a variable too:
-// `var(--ottu-code-background, <the theme's own background>)`.
+// The Prism themes of the site, with every token colour turned into a CSS
+// variable: `color: var(--ottu-code-<role>, #e3116c)`. src/css/brand-code.css
+// sets the variables (Ottu's code palette), so the fallbacks, the colours of
+// the theme each one starts from, never show.
+// The code box background is a variable too.
 //
 // Roles:
 //   plain   - text, punctuation, operators (and the theme's plain colour)
@@ -15,7 +12,7 @@
 //             attribute names, selectors
 //   comment - comments
 // A theme entry whose types fall in several roles is split into one entry
-// per role, so every type keeps its own colour where the variables are unset.
+// per role, so each type takes the colour of its role.
 // Each role also gets a font-style variable (`--ottu-code-<role>-style`):
 // the brand palette sets italic only for comments.
 import { themes } from "prism-react-renderer";

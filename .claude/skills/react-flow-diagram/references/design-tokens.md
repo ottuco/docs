@@ -1,7 +1,8 @@
 # Design tokens
 
-The diagram look comes from the Ottu design system. The values live in
-**one place**:
+The diagram look started from the Ottu design system; the colours now follow
+the docs palette (#160903), and the text and greys are the site's own variables
+(`src/css/custom.css`). The values live in **one place**:
 `src/components/FlowDiagram/styles.module.css`, as `--o-*` CSS variables on
 `.canvas`, with a `html[data-theme="dark"]` block for dark mode.
 
@@ -13,17 +14,17 @@ every diagram, change the variable.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--o-bg` | `#FFFFFF` (Background) | `#1E1E22` | card fill, label pills |
-| `--o-page` | `#FAFAFA` (Page Background) | `#141417` | canvas background |
-| `--o-text` | `#1A1A1A` (Basic Text) | `#F2F2F2` | card titles |
-| `--o-text-2` | `#4A4A4A` (Secondary Text) | `#B8B8B8` | card subtitles, lane heads, edge labels |
-| `--o-border` | `#DADADA` (Border) | `#3A3A40` | card and canvas borders, lifelines, lane lines |
-| `--o-primary` | `#F77D1A` (Primary) | `#F77D1A` | `accent` cards, `request` arrows, step numbers, chips on hover |
+| `--o-bg` | `#FFFFFF` (site background) | `#171A21` (site surface) | card fill, label pills |
+| `--o-page` | `#FAFAFA` (site surface) | `#0F1117` (site background) | canvas background |
+| `--o-text` | `#302F37` (headings) | `#FFFFFF` | card titles |
+| `--o-text-2` | `#4A4A4A` (secondary text) | `#D1D5DC` | card subtitles, lane heads, edge labels |
+| `--o-border` | `#DADADA` (emphasis 400) | `#364153` | card and canvas borders, lifelines, lane lines |
+| `--o-primary` | `#F27E20` (the docs orange) | `#F27E20` | `accent` cards, `request` arrows, step numbers, chips on hover |
 | `--o-blue` | `#0B82BE` | `#4FB3E6` | `info` cards, `reply` arrows (dashed) |
-| `--o-success` | `#007E33` (Success) | `#3CCF7A` | `success` cards |
-| `--o-error` | `#B00020` (Error) | `#FF5C74` | `danger` cards |
-| `--o-edge` | `#9A9A9A` | `#6F6F78` | `plain` arrows |
-| `--o-dot` | `#E4E4E4` | `#2A2A30` | dotted background (Flow only) |
+| `--o-success` | `#0D542B` | `#7BF1A8` | `success` cards |
+| `--o-error` | `#ED2833` (Ottu Red) | `#FF5C74` | `danger` cards |
+| `--o-edge` | `#8E8E93` (emphasis 600) | `#99A1AF` | `plain` arrows |
+| `--o-dot` | `#E5E5E5` (emphasis 300) | `#1E2939` | dotted background (Flow only) |
 
 The design system's purple Accent (`#8E44AD`) and grey Secondary Button
 (`#D2D2D2`) are not used in diagrams.

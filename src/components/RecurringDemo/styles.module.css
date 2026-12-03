@@ -844,8 +844,8 @@
   padding: 14px;
   font-size: 11px;
   line-height: 1.5;
-  color: #e5e7eb;
-  background: #0f0f1a;
+  color: var(--ottu-code-plain);
+  background: var(--ottu-code-background);
   white-space: pre-wrap;
   word-break: break-word;
   max-height: 250px;

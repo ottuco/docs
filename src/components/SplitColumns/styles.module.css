@@ -1,14 +1,16 @@
-/* The same grid as Beside's columns (src/components/Beside/styles.module.css). */
-.columns {
-  margin-bottom: var(--ifm-leading);
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 8px 0 24px;
 }
 
+.asideFirst {
+  flex-direction: column-reverse;
+}
+
+.text,
 .aside {
-  margin-top: var(--ifm-leading);
-  min-width: 0;
-}
-
-.text {
   min-width: 0;
 }
 
@@ -22,33 +24,32 @@
   margin-bottom: 0;
 }
 
-/* Code in the right column soft-wraps, as in Beside. */
+.aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+
+/* Code on the right soft-wraps, so no line is cut off in the narrow column. */
 .aside pre code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 997px) {
-  .columns {
+/* Side by side only from 1200px: below that the right column is narrower than
+   the visuals need. */
+@media (min-width: 1200px) {
+  .wrap {
     display: grid;
-    grid-template-columns: var(--beside-columns, minmax(0, 1fr) minmax(0, 1fr));
-    column-gap: 2rem;
+    grid-template-columns: var(--doc-split, minmax(0, 55fr) minmax(0, 45fr));
+    gap: var(--doc-split-gap, 40px);
     align-items: start;
   }
 
+  .text,
   .aside {
-    margin-top: 0;
-  }
-
-  /* Set only while the column fits the window (measured in index.tsx). */
-  .sticky {
     position: sticky;
-    top: calc(var(--ifm-navbar-height) + 1rem);
+    top: calc(var(--ifm-navbar-height, 60px) + 16px);
   }
-}
-
-/* A section heading that opens the left column sits level with the right
-   column: drop its top margin. */
-.text > :first-child {
-  margin-top: 0;
 }

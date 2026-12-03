@@ -1,0 +1,41 @@
+/* The docs' one split, for every developer page: text 55%, visual 45%.
+   SplitColumns (ReferenceAside, TextBeside, ApiShortcuts, EventList, CasePicker,
+   SymptomList), Beside, EventObject, StepShow and
+   ApiReference read it, so a page needs no CSS of its own. Business pages keep
+   each component's own default. How to use the parts: src/components/README.md. */
+html[class*="docs-doc-id-developers/"] {
+  --doc-split: minmax(0, 55fr) minmax(0, 45fr);
+  --doc-split-gap: 40px;
+  /* The webhook components' name for the same split. */
+  --beside-columns: var(--doc-split);
+}
+
+/* Reading width: on these pages, prose outside a split takes the left column's
+   width on desktop; diagrams, tables, code and the API reference stay full
+   width. To use it on another page, add its doc id to the list. A page that
+   renders through the OpenAPI theme's ApiItem nests its content in
+   .row > .col.markdown. */
+@media (min-width: 997px) {
+  html:is([class~="docs-doc-id-developers/payments/autopay/index"])
+    :is(.theme-doc-markdown, .theme-doc-markdown > .row > .col.markdown)
+    > :is(p, ul, ol, blockquote, .theme-admonition) {
+    max-width: calc((100% - var(--doc-split-gap)) * 0.55);
+  }
+}
+
+/* A section that floats its image (<Beside image>) puts the image before the
+   heading in the page: the heading's own top margin would push it below the
+   image. */
+html[class*="docs-doc-id-developers/"] [class*="float-beside"] + :is(h2, h3) {
+  margin-top: 0;
+}
+
+/* A visual that follows tabs on the left: a second <Tabs> with the same
+   groupId and className="tabs-follow". It needs no tab row of its own. */
+.tabs.tabs-follow {
+  display: none;
+}
+
+.tabs-follow + div {
+  margin-top: 0 !important; /* Docusaurus' tab panel: .margin-top--md */
+}
