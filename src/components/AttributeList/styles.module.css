@@ -39,3 +39,8 @@
   font-size: 11.5px;
   color: var(--ifm-heading-color);
 }
+
+.copied {
+  font-size: 0.8125rem;
+  color: var(--ifm-color-success, #1a7f37);
+}

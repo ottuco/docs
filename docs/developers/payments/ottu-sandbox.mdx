@@ -81,20 +81,20 @@ The Ottu Sandbox is Ottu's built-in simulated [connector](/glossary/#term-connec
 
 <ReferenceCard title="Test cards">
 
-On the hosted Sandbox pay page, in the [inline card form](#inline-card-form) and as token values, these cards drive the outcome. Any expiry and CVV work; the numbers are not real card numbers, are not Luhn-checked and never reach a bank.
+On the hosted Sandbox pay page, in the [inline card form](#inline-card-form) and as token values, these cards drive the outcome (click a number to copy it). Any expiry and CVV work; the numbers are not real card numbers, are not Luhn-checked and never reach a bank.
 
 <AttributeList>
-<Attribute name="411111111111111" type="Success" id="card-411111111111111">Payment succeeds.</Attribute>
-<Attribute name="411111111111112" type="Failed" id="card-411111111111112">Payment declined.</Attribute>
-<Attribute name="411111111111113" type="Error" id="card-411111111111113">Payment provider error with the message `Simulated error`.</Attribute>
+<Attribute copy name="411111111111111" type="Success" id="card-411111111111111">Payment succeeds.</Attribute>
+<Attribute copy name="411111111111112" type="Failed" id="card-411111111111112">Payment declined.</Attribute>
+<Attribute copy name="411111111111113" type="Error" id="card-411111111111113">Payment provider error with the message `Simulated error`.</Attribute>
 </AttributeList>
 
 Three more cards enroll and save on the first (CIT) payment, then decline on every merchant-initiated charge of the saved token (MIT), through the Auto-Debit API or when the customer picks the saved card on the checkout page:
 
 <AttributeList>
-<Attribute name="411111111111114" type="Issuer declined on charge" id="card-411111111111114">Saves on the first payment; declined by the issuing bank on every merchant-initiated charge.</Attribute>
-<Attribute name="411111111111115" type="Expired card on charge" id="card-411111111111115">Saves on the first payment; card expired on every merchant-initiated charge.</Attribute>
-<Attribute name="411111111111116" type="Insufficient funds on charge" id="card-411111111111116">Saves on the first payment; insufficient funds on every merchant-initiated charge.</Attribute>
+<Attribute copy name="411111111111114" type="Issuer declined on charge" id="card-411111111111114">Saves on the first payment; declined by the issuing bank on every merchant-initiated charge.</Attribute>
+<Attribute copy name="411111111111115" type="Expired card on charge" id="card-411111111111115">Saves on the first payment; card expired on every merchant-initiated charge.</Attribute>
+<Attribute copy name="411111111111116" type="Insufficient funds on charge" id="card-411111111111116">Saves on the first payment; insufficient funds on every merchant-initiated charge.</Attribute>
 </AttributeList>
 
 A saved Sandbox card's token is the card number itself: charging `411111111111111` succeeds and `411111111111112` declines, unless the charging session carries a [`sandbox_result` pin](#which-mechanism-wins). Real payment providers issue opaque tokens; the Sandbox keeps it simple on purpose.

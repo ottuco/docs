@@ -29,6 +29,7 @@ export function Attribute({
   id,
   required = false,
   deprecated = false,
+  copy = false,
   children,
 }: {
   name: string;
@@ -40,6 +41,8 @@ export function Attribute({
   id?: string;
   required?: boolean;
   deprecated?: boolean;
+  /** Clicking the name copies it (a test card number); the link icon keeps the anchor. */
+  copy?: boolean;
   /** One sentence: what it is. */
   children?: React.ReactNode;
 }): React.JSX.Element {
@@ -52,12 +55,24 @@ export function Attribute({
       .replace(/^-|-$/g, "");
   // Register the anchor, so links to it pass Docusaurus' broken-anchor check.
   useBrokenLinks().collectAnchor(anchor);
+  const [copied, setCopied] = React.useState(false);
+  const copyName = (event: React.MouseEvent) => {
+    event.preventDefault();
+    navigator.clipboard?.writeText(name).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
   return (
     <li className={`${fieldStyles.field} ${styles.attribute}`} id={anchor}>
       <div className={fieldStyles.fieldHead}>
-        <a className={fieldStyles.fieldName} href={`#${anchor}`}>
+        <a
+          className={fieldStyles.fieldName}
+          href={`#${anchor}`}
+          {...(copy ? { onClick: copyName, title: "Click to copy" } : {})}
+        >
           {deprecated ? <s>{name}</s> : name}
         </a>
+        {copy && copied && <span className={styles.copied}>Copied</span>}
         {type && <span className={fieldStyles.fieldType}>{type}</span>}
         {required && <span className={fieldStyles.required}>required</span>}
         {deprecated && <span className={fieldStyles.badge}>deprecated</span>}
