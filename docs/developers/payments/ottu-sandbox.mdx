@@ -180,11 +180,13 @@ The same `sandbox_inquiry_result` value is also honored by **any** manual PSQ on
 
 ### Know which setting decides the outcome {#which-mechanism-wins}
 
-On a card payment — the hosted pay page, a saved card on the checkout page, or an auto-debit charge — the first of these that applies decides: a 3-D Secure **Deny** or a wrong OTP fails the payment whatever else is set; then a `sandbox_result` of `success`, `failed` or `error` on the session's `extra` overrides the card; otherwise the **test card / token** decides. Any other `sandbox_result` value is ignored on these paths, and a `success` pin pays any card number, even one that is not a test card. On a **wallet** payment the customer still pays with a test card, but the final status comes from `sandbox_result`. The two keys never overlap: `sandbox_inquiry_result` drives PSQs; `sandbox_result` drives card payments, capture, void, refund, and wallet payments.
+On a card payment — the hosted pay page, a saved card on the checkout page, or an auto-debit charge — the first of these that applies decides: a 3-D Secure **Deny** or a wrong OTP fails the payment whatever else is set; then a `sandbox_result` of `success`, `failed` or `error` on the session's `extra` overrides the card; otherwise the **test card / token** decides. Any other `sandbox_result` value is ignored on these paths, and a `success` pin pays any card number, even one that is not a test card.
+
+On a **wallet** payment the customer still pays with a test card, but the final status comes from `sandbox_result`. The two keys never overlap: `sandbox_inquiry_result` drives PSQs; `sandbox_result` drives card payments, capture, void, refund, and wallet payments.
 
 ### Choose the outcome of a recurring charge {#recurring-charge-outcome}
 
-To rehearse a declined renewal with the card you already saved, pin the charging session: create the second session for the renewal with the same `pg_codes`, `customer_id` and `agreement.id` as the first payment, add `"extra": {"sandbox_result": "failed"}`, and charge the saved token. The pin goes on the charging session, not on the session that enrolled the card. `error` answers the same `400` with `"detail": "Simulated error"` and the same `result` and `error_code`, and `success` charges even `…114`, `…115` and `…116`. Precedence is the usual one ([Which mechanism wins](#which-mechanism-wins)); the token lifecycle is in [Recurring Payments](/developers/cards-and-tokens/recurring-payments/).
+To rehearse a declined renewal with the card you already saved, pin the charging session: create the second session for the renewal with the same `pg_codes`, `customer_id` and `agreement` as the first payment, add `"extra": {"sandbox_result": "failed"}`, and charge the saved token. Saving the card needs `is_tokenizable` and `auto_debit_enabled` on the MID ([Provisioning a Sandbox MID](#provisioning-a-sandbox-mid)). The pin goes on the charging session, not on the session that enrolled the card. `error` answers the same `400` with `"detail": "Simulated error"`; `result` stays `failed` and `error_code` stays `gateway_declined`. `success` charges even `…114`, `…115` and `…116`. Precedence is the usual one ([Which mechanism wins](#which-mechanism-wins)); the token lifecycle is in [Recurring Payments](/developers/cards-and-tokens/recurring-payments/).
 
 ```json title="POST /b/checkout/v1/pymt-txn/ — the renewal session, pinned to fail"
 {
@@ -205,7 +207,7 @@ To rehearse a declined renewal with the card you already saved, pin the charging
 }
 ```
 
-Charge it from your server with your [private API key](/developers/getting-started/authentication/#api-key-auth); the public key is refused.
+Charge it from your server with your [private API key](/developers/getting-started/authentication/#api-key-auth), using the `session_id` from the response; the public key is refused.
 
 <CodeBlock language="bash" title="POST /b/pbl/v2/payment/auto-debit/ — charge the saved token on the pinned session">{`curl --location '${OTTU_CONNECT_BASE_URL}/b/pbl/v2/payment/auto-debit/' \\
   --header 'Authorization: Api-Key {private_api_key}' \\
@@ -271,7 +273,7 @@ The one Sandbox-specific endpoint is the provisioning call. Expand any field for
 Get repeatable results from the Sandbox — and know where its simulation stops, so you don't plan production behavior around something it cannot model.
 
 - **Any environment works — with one exception.** A Sandbox MID can be configured on any Ottu server, production included, so you can rehearse a flow where it actually runs. The only environment-dependent piece is the *automatic* PSQ scheduler (`sandbox_inquiry_result` + `expires_in_minutes`): on a production-flagged server those sessions never auto-resolve, so trigger the PSQ yourself with a [Payment Status Query](/developers/payments/psq/) — it honors the same `sandbox_inquiry_result` value.
-- **One pin covers every card path.** A `sandbox_result` on the session's `extra` decides a hosted, saved-card or auto-debit payment as well as capture, void, refund and wallet payments, so a test suite can keep one card and switch outcomes in the payload. `sandbox_inquiry_result` governs PSQs. The order of precedence, including the 3-D Secure challenge, is in [Which mechanism wins](#which-mechanism-wins).
+- **Keep one card, switch outcomes in the payload.** Set `sandbox_result` on the session's `extra` and one card covers every outcome in a test suite; precedence is in [Which mechanism wins](#which-mechanism-wins). `sandbox_inquiry_result` governs PSQs.
 - **Enable the capability you're testing.** MID capabilities default to off. Set `is_tokenizable`, `auto_debit_enabled`, `operation`, and `operations` when you [create the MID](#provisioning-a-sandbox-mid) — it is one call, and it beats discovering the gap halfway through a test run. Wallets are provisioned by Ottu. A call against a capability the MID doesn't have is rejected at validation, not simulated.
 - **Don't rely on the Sandbox for real 3DS.** The 3-D Secure challenge is a simple approve-or-deny page on the hosted checkout: it exercises your handling of an authenticated or abandoned payment, not an issuer's real ACS flow. Test issuer-specific 3DS behaviour against a real payment provider's sandbox.
 
