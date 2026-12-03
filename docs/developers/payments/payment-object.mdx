@@ -1,0 +1,58 @@
+---
+title: The Payment Object
+sidebar_label: Payment Object
+description: The payment as Ottu describes it everywhere - in webhook events, in the Payment Status Query and in Operations - with every key, the groups they fall in and the texts of data.message.
+hide_table_of_contents: true
+---
+
+import EventObject from "@site/src/components/EventObject";
+import Beside, { Visual } from "@site/src/components/Beside";
+import JsonCard from "@site/src/components/JsonCard";
+
+# The Payment Object
+
+One object describes a payment wherever Ottu returns it: as the `data` of a [payment event](/developers/webhooks#catalogue), as the answer of the [Payment Status Query](/developers/payments/psq) and as the answer of an [operation](/developers/operations). The keys are the same in every event, and every key is always present: what is empty is `null`, `{}` or `[]`.
+
+## The keys {#keys}
+
+The keys fall in three groups that never share a name:
+
+- **The payment**, the same in every event: `session_id`, `order_no`, `amount`, `currency`, `totals`, `customer`, the addresses, `agreement`, `wallets`, `extra`, `created_by`, `created_at`, `updated_at`.
+- **What happened:** `status`, `operation`, `processed_at`.
+- **The attempt:** `result`, `message`, `channel`, `form_of_payment`, `card`, `connector`.
+
+<EventObject part="data" title="The Payment object" single />
+
+`channel`, `form_of_payment` and `card` are filled only by a real payment provider attempt. An action Ottu records without a payment provider (an expiry, a cancel with no attempt, a cash acknowledgement) leaves them `null`. The payment provider's own fields are in [`connector.params`](/developers/webhooks/pg-params).
+
+<Beside>
+
+## `message` text {#messages}
+
+A successful or rejected attempt carries one of these texts in `data.message`, in the payment's own language (Arabic when the payment's `language` is `ar`, otherwise English). Show them to your users if you like, but branch your logic on `event` and `status`, never on the text.
+
+- **Purchase succeeded:** Payment successful · تمت عملية الدفع بنجاح
+- **Authorize succeeded:** Payment authorized · تم تفويض الدفع بنجاح
+- **Cash on delivery acknowledged:** Cash on delivery confirmed · تم تأكيد الدفع عند الاستلام
+- **Capture succeeded:** Capture successful · تم تحصيل المبلغ المفوَّض بنجاح
+- **Void succeeded:** Void successful · تم إلغاء التفويض بنجاح
+- **Refund succeeded:** Refund successful · تم استرداد المبلغ بنجاح
+- **Refund rejected:** Refund rejected by the gateway · رفضت بوابة الدفع عملية الاسترداد
+
+## Where you meet it {#where}
+
+- **[Webhooks](/developers/webhooks#envelope):** the `data` of every `payment.*` event. A `subscription.*` event carries a [subscription](/developers/webhooks/reference#subscription-data) instead.
+- **[Payment Status Query](/developers/payments/psq):** the payment as it is now, with every attempt.
+- **[Operations](/developers/operations):** the answer of a refund, capture or void is the payment event of that operation.
+
+<Visual>
+
+<JsonCard
+  title="data.message · in the payment's language"
+  json={{ language: "ar", status: "paid", result: "success", message: "تمت عملية الدفع بنجاح" }}
+  keys={["language", "message"]}
+/>
+
+</Visual>
+
+</Beside>

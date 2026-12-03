@@ -1,0 +1,8 @@
+/* A menu entry one level under the entry above it (the webhooks menu: Admin
+   setup and Settings under Setup, and so on). The menu stays flat in the
+   sidebar config, like AutoPay's; this indents the entries that belong to the
+   one above. */
+.menu__list-item.sidebar-sub-item > .menu__link {
+  padding-left: 1.6rem;
+  font-size: 0.94em;
+}

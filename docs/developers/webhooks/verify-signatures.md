@@ -11,8 +11,11 @@ import { OTTU_CONNECT_BASE_URL } from "@site/src/constants/api";
 import Beside, { Visual } from "@site/src/components/Beside";
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
+import JsonCard from "@site/src/components/JsonCard";
 
 # Verify Signatures
+
+<Beside>
 
 Ottu signs every [webhook](/developers/webhooks#api-reference) with HMAC-SHA256 and your HMAC key. Verifying the signature proves the request came from Ottu and was not changed on the way. Do it before you parse the body.
 
@@ -24,15 +27,13 @@ If the header is missing, treat the request as unsigned and reject it.
 
 ## The Ottu-Signature header {#ottu-signature-header}
 
-<Beside>
-
 Every delivery carries one header, on one line. The example is the header for the [test vector](#test-vectors) body. The parts are separated by commas: read them by name, not by position.
 
-#### `t` {#header-t}
+### `t` {#header-t}
 
 Unix time in **seconds** when this attempt was signed. Ottu signs every attempt again, so a retry has a new `t` and a new signature.
 
-#### `v2` {#header-v2}
+### `v2` {#header-v2}
 
 `HMAC-SHA256(key, "{t}." + raw body bytes)`, hex-encoded, lowercase.
 
@@ -46,9 +47,9 @@ Ottu-Signature: t=1792417440,v2=b230321937edb54b51b91f65d544aa8039e413f0a8e034e5
 
 </Beside>
 
-### Verify v2 {#verify-v2}
-
 <Beside>
+
+## Verify v2 {#verify-v2}
 
 1. Read the **raw request body** as bytes, before any JSON parsing.
 2. Split the header on `,`, then each part on the first `=`. Take `t` and `v2`.
@@ -60,7 +61,7 @@ Ottu-Signature: t=1792417440,v2=b230321937edb54b51b91f65d544aa8039e413f0a8e034e5
 `v2` covers the exact bytes Ottu sent. Parsing the JSON and dumping it again changes spacing, key order and the escaping of non-ASCII characters, and the signature then fails. Read the raw body first, verify, and only then parse it: `express.raw()` in Express, `request.get_data()` in Flask, `file_get_contents('php://input')` in PHP.
 :::
 
-More frameworks: [Raw-body recipes](/developers/webhooks#raw-body-recipes).
+More frameworks: [Raw-body recipes](#raw-body-recipes).
 
 <Visual>
 
@@ -422,11 +423,11 @@ end
 
 </Beside>
 
-### Test vectors {#test-vectors}
+<Beside>
+
+## Test vectors {#test-vectors}
 
 Prove your code with these published values before you receive live traffic. The body is UTF-8 and has non-ASCII characters on purpose.
-
-<Beside>
 
 Your code must **accept** this request. Pass `now=1792417440` (the `now` argument in the samples) so the old `t` of the vector is inside the 300-second window. With the real clock, the same header is correctly rejected as too old.
 
@@ -457,25 +458,298 @@ t=1792417440,v2=b230321937edb54b51b91f65d544aa8039e413f0a8e034e59acb9b13e11e7d4e
 
 </Beside>
 
+<Beside>
+
+### Run the test vector in your language {#run-test-vector}
+
+`verify_ottu_signature` is the helper from [Verify v2](#verify-v2). Run it on the vector above: the first call must pass and the second must fail. For the same check in `openssl`, see [Testing](/developers/webhooks#testing).
+
+<Visual>
+
+<Tabs groupId="language">
+<TabItem value="python" label="Python">
+
+```python title="Run your verifier on the test vector"
+body = '{"id":"evt_1","data":{"customer_first_name":"Zoë احمد"}}'.encode("utf-8")
+header = "t=1792417440,v2=b230321937edb54b51b91f65d544aa8039e413f0a8e034e59acb9b13e11e7d4e"
+
+# now= puts the vector's old t inside the 300 s window
+assert verify_ottu_signature(
+    body, header, "pu9MpX3yPR", now=1792417440
+)
+assert not verify_ottu_signature(
+    body, header, "wrongkey000", now=1792417440
+)
+```
+
+</TabItem>
+<TabItem value="node" label="Node.js">
+
+```javascript title="Run your verifier on the test vector"
+const body = Buffer.from(
+  '{"id":"evt_1","data":{"customer_first_name":"Zoë احمد"}}',
+  "utf8"
+);
+const header =
+  "t=1792417440,v2=b230321937edb54b51b91f65d544aa8039e413f0a8e034e59acb9b13e11e7d4e";
+
+// now = 1792417440 puts the vector's old t inside
+// the 300 s window
+console.assert(
+  verifyOttuSignature(
+    body, header, "pu9MpX3yPR", 300, 1792417440
+  ) === true
+);
+console.assert(
+  verifyOttuSignature(
+    body, header, "wrongkey000", 300, 1792417440
+  ) === false
+);
+```
+
+</TabItem>
+<TabItem value="php" label="PHP">
+
+```php title="Run your verifier on the test vector (save the file as UTF-8)"
+<?php
+$body =
+    '{"id":"evt_1","data":{"customer_first_name":"Zoë احمد"}}';
+$header =
+    't=1792417440,v2=b230321937edb54b51b91f65d544aa8039e413f0a8e034e59acb9b13e11e7d4e';
+
+// $now = 1792417440 puts the vector's old t inside
+// the 300 s window
+// bool(true)
+var_dump(verifyOttuSignature(
+    $body, $header, 'pu9MpX3yPR', 300, 1792417440
+));
+// bool(false)
+var_dump(verifyOttuSignature(
+    $body, $header, 'wrongkey000', 300, 1792417440
+));
+```
+
+</TabItem>
+</Tabs>
+
+</Visual>
+
+</Beside>
+
+## Raw-body recipes {#raw-body-recipes}
+
+<Beside>
+
+Each recipe gets the exact bytes Ottu sent and the `Ottu-Signature` header, then passes both to your verifier.
+
+Anything that touches the body before you do changes the bytes: body-parsing middleware, a logging layer that re-serialises JSON, a gateway mapping template. When the test vector passes but live events fail, log the length and the first bytes of the body your handler receives, and compare them with what Ottu sent.
+
+<Visual>
+
+<Tabs groupId="framework">
+<TabItem value="express" label="Express">
+
+```javascript title="express.raw on the route, before express.json app-wide"
+// Register the webhook route FIRST: once
+// express.json() has read the body, the raw bytes
+// are gone.
+app.post(
+  "/webhooks/ottu",
+  express.raw({ type: "*/*" }),
+  (req, res) => {
+    // req.body is a Buffer
+    const ok = verifyOttuSignature(
+      req.body,
+      req.get("Ottu-Signature") ?? "",
+      HMAC_KEY
+    );
+    if (!ok)
+      return res.status(401).send("invalid signature");
+    res.sendStatus(200);
+  });
+app.use(express.json()); // the rest of your app
+```
+
+</TabItem>
+<TabItem value="nextjs" label="Next.js">
+
+```javascript title="App Router: app/webhooks/ottu/route.js"
+export async function POST(request) {
+  // not request.json()
+  const raw = Buffer.from(await request.arrayBuffer());
+  const ok = verifyOttuSignature(
+    raw,
+    request.headers.get("ottu-signature") ?? "",
+    process.env.OTTU_HMAC_KEY
+  );
+  return new Response(null, {
+    status: ok ? 200 : 401
+  });
+}
+```
+
+```javascript title="Pages Router: pages/api/webhooks/ottu.js"
+// keep the raw stream
+export const config = { api: { bodyParser: false } };
+
+export default async function handler(req, res) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const ok = verifyOttuSignature(
+    Buffer.concat(chunks),
+    req.headers["ottu-signature"] ?? "",
+    process.env.OTTU_HMAC_KEY
+  );
+  res.status(ok ? 200 : 401).end();
+}
+```
+
+</TabItem>
+<TabItem value="django" label="Django">
+
+```python title="views.py"
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+@csrf_exempt  # Ottu sends no CSRF token
+@require_POST
+def ottu_webhook(request):
+    # request.body is bytes
+    ok = verify_ottu_signature(
+        request.body,
+        request.headers.get("Ottu-Signature", ""),
+        HMAC_KEY
+    )
+    return HttpResponse(status=200 if ok else 401)
+```
+
+</TabItem>
+<TabItem value="flask" label="Flask">
+
+```python title="app.py"
+@app.post("/webhooks/ottu")
+def ottu_webhook():
+    # bytes; read it before request.json
+    # or request.form
+    raw = request.get_data()
+    if not verify_ottu_signature(
+        raw,
+        request.headers.get("Ottu-Signature", ""),
+        HMAC_KEY
+    ):
+        return "invalid signature", 401
+    return "", 200
+```
+
+</TabItem>
+<TabItem value="fastapi" label="FastAPI">
+
+```python title="main.py"
+from fastapi import FastAPI, Request, Response
+
+app = FastAPI()
+
+@app.post("/webhooks/ottu")
+async def ottu_webhook(request: Request):
+    # bytes; do not declare a Pydantic body model
+    # on this route
+    raw = await request.body()
+    ok = verify_ottu_signature(
+        raw,
+        request.headers.get("ottu-signature", ""),
+        HMAC_KEY
+    )
+    return Response(status_code=200 if ok else 401)
+```
+
+</TabItem>
+<TabItem value="laravel" label="Laravel">
+
+```php title="routes/api.php (no CSRF), or exclude the path from CSRF if it lives in web.php"
+Route::post(
+    '/webhooks/ottu',
+    function (Illuminate\Http\Request $request) {
+        // the raw body,
+        // never json_encode($request->all())
+        $raw = $request->getContent();
+        $ok = verifyOttuSignature(
+            $raw,
+            $request->header('Ottu-Signature', ''),
+            config('services.ottu.hmac_key')
+        );
+        return response('', $ok ? 200 : 401);
+    });
+// web.php route? Add 'webhooks/ottu' to $except in
+// VerifyCsrfToken (Laravel 10), or
+// validateCsrfTokens(except: ['webhooks/ottu'])
+// in bootstrap/app.php (Laravel 11+).
+```
+
+</TabItem>
+<TabItem value="spring" label="Spring Boot">
+
+```java title="OttuWebhookController.java"
+@PostMapping("/webhooks/ottu")
+public ResponseEntity<Void> receive(
+    @RequestBody byte[] body,
+    @RequestHeader(value = "Ottu-Signature",
+        defaultValue = "") String signature)
+    throws Exception {
+  // byte[] is the exact bytes. Avoid a DTO here:
+  // Jackson parses the body and the bytes are lost.
+  // the Java sample on Verify Signatures
+  boolean ok = OttuSignature.verifyOttuSignature(
+      body, signature, hmacKey);
+  return ResponseEntity.status(ok ? 200 : 401).build();
+}
+```
+
+</TabItem>
+<TabItem value="lambda" label="AWS Lambda">
+
+```javascript title="Lambda behind API Gateway (proxy integration)"
+export const handler = async (event) => {
+  const raw = event.isBase64Encoded
+    ? Buffer.from(event.body, "base64")
+    : Buffer.from(event.body ?? "", "utf8");
+  const headers = event.headers ?? {};
+  // HTTP APIs lower-case header names
+  const signature = headers["ottu-signature"]
+    ?? headers["Ottu-Signature"] ?? "";
+  const ok = verifyOttuSignature(
+    raw, signature, process.env.OTTU_HMAC_KEY
+  );
+  return { statusCode: ok ? 200 : 401, body: "" };
+};
+```
+
+</TabItem>
+</Tabs>
+
+</Visual>
+
+</Beside>
+
 ## Sign API {#sign-api}
 
 <Beside>
 
 `POST /b/pbl/v2/sign/` signs a JSON payload you send, with your HMAC key. Post a payload to it and compare what it returns with what your own code computes for the same bytes. It uses the same [authentication](/developers/getting-started/authentication) as the operations endpoints, and the caller needs the permission to view the webhook configuration.
 
-#### `t` (query parameter) {#sign-api-t}
+### `t` (query parameter) {#sign-api-t}
 
 Integer, optional. The Unix time in seconds to sign with. It defaults to the current time. Pass a fixed `t` to reproduce a [test vector](#test-vectors).
 
-#### Request body {#sign-api-body}
+### Request body {#sign-api-body}
 
 The JSON payload to sign.
 
-#### `ottu_signature` (answer) {#sign-api-ottu-signature}
+### `ottu_signature` (answer) {#sign-api-ottu-signature}
 
 `t={t},v2={hex}`: the [`v2` header value](#verify-v2) over the **exact bytes of your request body**, spaces included. Compute `HMAC-SHA256(key, "{t}." + those same bytes)` in your code and compare.
 
-#### `signature` (answer) {#sign-api-signature}
+### `signature` (answer) {#sign-api-signature}
 
 The [`signature` field](#body-signature) of the payload.
 
@@ -498,13 +772,21 @@ The example is for an account whose HMAC key is `pu9MpX3yPR`.
 
 </Beside>
 
-### Sign API errors {#sign-api-errors}
-
 <Beside>
+
+### Sign API errors {#sign-api-errors}
 
 #### `400` invalid_t {#sign-api-invalid-t}
 
 `t` is not an integer. Send whole seconds, for example `t=1792417440`.
+
+#### `401` Not authenticated {#sign-api-401}
+
+The credentials are missing or invalid. See [Authentication](/developers/getting-started/authentication).
+
+#### `403` No permission {#sign-api-403}
+
+The caller cannot view the webhook configuration. Use a user with that permission.
 
 <Visual>
 
@@ -519,13 +801,7 @@ The example is for an account whose HMAC key is `pu9MpX3yPR`.
 
 </Beside>
 
-#### `401` Not authenticated {#sign-api-401}
-
-The credentials are missing or invalid. See [Authentication](/developers/getting-started/authentication).
-
-#### `403` No permission {#sign-api-403}
-
-The caller cannot view the webhook configuration. Use a user with that permission.
+<Beside>
 
 ## The `signature` field in API answers {#where-signatures-appear}
 
@@ -537,9 +813,27 @@ Some payment endpoints answer straight away, with no webhook. Their answer carri
 - `POST /b/pbl/v2/payment/cash`: the cash on delivery acknowledgement.
 - `POST /b/pbl/v2/sign/`: the [Sign API](#sign-api).
 
-### Compute the `signature` field {#body-signature}
+<Visual>
+
+<JsonCard
+  title="An answer with a signature field"
+  json={{
+    amount: "86.000",
+    currency_code: "KWD",
+    customer_first_name: "example-customer",
+    signature: "6143b8ad4bd283540721ab000f6de746e722231aaaa90bc38f639081d3ff9f67",
+  }}
+  keys={["signature"]}
+  caption="The published test vector: key pu9MpX3yPR."
+/>
+
+</Visual>
+
+</Beside>
 
 <Beside>
+
+### Compute the `signature` field {#body-signature}
 
 It is the HMAC-SHA256 (hex) of `fieldvalue` pairs joined with no separator, over these 18 fields only, in **alphabetical order of the field name**, skipping any field that is missing or empty:
 

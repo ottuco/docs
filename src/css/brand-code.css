@@ -15,9 +15,12 @@
 /* SCOPE (light) */
 html:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
+    [class~="docs-doc-id-developers/webhooks/reference"],
+    [class~="docs-doc-id-developers/payments/payment-object"],
     [class~="docs-doc-id-developers/webhooks/legacy"],
     [class~="docs-doc-id-developers/operations"],
     [class~="docs-doc-id-developers/payments/psq"],
@@ -42,9 +45,12 @@ html:is(
 /* SCOPE (dark) */
 html[data-theme="dark"]:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
+    [class~="docs-doc-id-developers/webhooks/reference"],
+    [class~="docs-doc-id-developers/payments/payment-object"],
     [class~="docs-doc-id-developers/webhooks/legacy"],
     [class~="docs-doc-id-developers/operations"],
     [class~="docs-doc-id-developers/payments/psq"],
@@ -63,9 +69,12 @@ html[data-theme="dark"]:is(
 /* SCOPE (code area) */
 html:is(
     [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
     [class~="docs-doc-id-developers/webhooks/verify-signatures"],
     [class~="docs-doc-id-developers/webhooks/pg-params"],
     [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
+    [class~="docs-doc-id-developers/webhooks/reference"],
+    [class~="docs-doc-id-developers/payments/payment-object"],
     [class~="docs-doc-id-developers/webhooks/legacy"],
     [class~="docs-doc-id-developers/operations"],
     [class~="docs-doc-id-developers/payments/psq"],
@@ -94,4 +103,33 @@ html:is(
    variable means the theme's own look, as everywhere else. */
 .token:is(.comment, .prolog, .doctype, .cdata) {
   font-style: var(--ottu-code-comment-style);
+}
+
+/* Marked lines in the code panel (ApiPanel's `marked`, the keys a JsonCard or
+   the case picker points at) in Ottu orange, not the site's green, on the
+   pages above. */
+html:is(
+    [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
+    [class~="docs-doc-id-developers/webhooks/verify-signatures"],
+    [class~="docs-doc-id-developers/webhooks/pg-params"],
+    [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
+    [class~="docs-doc-id-developers/webhooks/reference"],
+    [class~="docs-doc-id-developers/payments/payment-object"]
+  ) {
+  --ottu-extracted-text: var(--ifm-color-primary-dark);
+  --ottu-extracted-bg: rgba(242, 126, 32, 0.14);
+}
+
+html[data-theme="dark"]:is(
+    [class~="docs-doc-id-developers/webhooks/index"],
+    [class~="docs-doc-id-developers/payments/ottu-sandbox"],
+    [class~="docs-doc-id-developers/webhooks/verify-signatures"],
+    [class~="docs-doc-id-developers/webhooks/pg-params"],
+    [class~="docs-doc-id-developers/webhooks/migrate-to-v3"],
+    [class~="docs-doc-id-developers/webhooks/reference"],
+    [class~="docs-doc-id-developers/payments/payment-object"]
+  ) {
+  --ottu-extracted-text: var(--ifm-color-primary-light);
+  --ottu-extracted-bg: rgba(242, 126, 32, 0.22);
 }

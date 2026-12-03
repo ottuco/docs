@@ -488,6 +488,11 @@ const sidebars: SidebarsConfig = {
                 },
               ],
             },
+            {
+              type: "doc",
+              id: "developers/payments/payment-object",
+              label: "Payment Object",
+            },
           ],
         },
         {
@@ -674,8 +679,48 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: "link",
+              label: "Admin setup",
+              href: "/developers/webhooks#admin-setup",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Settings",
+              href: "/developers/webhooks#settings",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
               label: "Guide",
               href: "/developers/webhooks#guide",
+            },
+            {
+              type: "link",
+              label: "Delivery and retries",
+              href: "/developers/webhooks#delivery-and-retries",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Confirm a payment",
+              href: "/developers/webhooks#confirm-a-payment",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Match a payment or refund",
+              href: "/developers/webhooks#match-a-payment-or-refund",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Testing",
+              href: "/developers/webhooks#testing",
+            },
+            {
+              type: "link",
+              label: "Troubleshooting",
+              href: "/developers/webhooks#troubleshooting",
             },
             {
               type: "link",
@@ -684,13 +729,78 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: "link",
-              label: "Best Practices",
-              href: "/developers/webhooks#best-practices",
+              label: "The event object",
+              href: "/developers/webhooks#envelope",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Events",
+              href: "/developers/webhooks#catalogue",
+              className: "sidebar-sub-item",
             },
             {
               type: "link",
               label: "FAQ",
               href: "/developers/webhooks#faq",
+            },
+            {
+              type: "doc",
+              id: "developers/webhooks/reference",
+              label: "Webhooks Reference",
+            },
+            {
+              type: "link",
+              label: "Where events go",
+              href: "/developers/webhooks/reference#where-events-go",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Send one plugin's payments to its own URL",
+              href: "/developers/webhooks/reference#plugin-setup",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Workflow",
+              href: "/developers/webhooks/reference#workflow",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "The request",
+              href: "/developers/webhooks/reference#request",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "The event object, key by key",
+              href: "/developers/webhooks/reference#envelope",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Every payment event",
+              href: "/developers/webhooks/reference#catalogue",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Every subscription event",
+              href: "/developers/webhooks/reference#subscription-events",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Order and unknown events",
+              href: "/developers/webhooks/reference#ordering",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "doc",
+              id: "developers/webhooks/migrate-to-v3",
+              label: "Migrate to v3",
             },
           ],
         },
@@ -799,9 +909,46 @@ const sidebars: SidebarsConfig = {
               label: "Connector Params",
             },
             {
-              type: "doc",
-              id: "developers/webhooks/verify-signatures",
+              type: "category",
               label: "Verify Signatures",
+              link: { type: "doc", id: "developers/webhooks/verify-signatures" },
+              items: [
+                {
+                  type: "link",
+                  label: "Which signature",
+                  href: "/developers/webhooks/verify-signatures#which-signature",
+                },
+                {
+                  type: "link",
+                  label: "The Ottu-Signature header",
+                  href: "/developers/webhooks/verify-signatures#ottu-signature-header",
+                },
+                {
+                  type: "link",
+                  label: "Verify v2",
+                  href: "/developers/webhooks/verify-signatures#verify-v2",
+                },
+                {
+                  type: "link",
+                  label: "Test vectors",
+                  href: "/developers/webhooks/verify-signatures#test-vectors",
+                },
+                {
+                  type: "link",
+                  label: "Raw-body recipes",
+                  href: "/developers/webhooks/verify-signatures#raw-body-recipes",
+                },
+                {
+                  type: "link",
+                  label: "Sign API",
+                  href: "/developers/webhooks/verify-signatures#sign-api",
+                },
+                {
+                  type: "link",
+                  label: "The signature field",
+                  href: "/developers/webhooks/verify-signatures#where-signatures-appear",
+                },
+              ],
             },
             {
               type: "doc",

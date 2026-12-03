@@ -13,8 +13,8 @@
     "email": "user@example.com"
   },
   "data": {
-    "session_id": "golden-session-2",
-    "order_no": "ORDER-2",
+    "session_id": "fac989447cad2edbc89fbcba70003b36",
+    "order_no": "INV-10235",
     "payment_type": "one_off",
     "language": "en",
     "amount": "100.000",
@@ -40,10 +40,10 @@
       "agreements": []
     },
     "connector": {
-      "code": "mpgs",
-      "identifier": "mpgs",
+      "code": "{pg_code}",
+      "identifier": "{pg_code}",
       "processor": "mpgs",
-      "reference_number": "GOLDENATT5",
+      "reference_number": "PG-20261022-0005",
       "currency": "KWD",
       "amount": "60.000",
       "exchange_rate": "1",
@@ -69,7 +69,7 @@
       "remaining": "40.000"
     },
     "customer": {
-      "id": "CUST-1",
+      "id": "C-58210",
       "email": "customer@example.com",
       "first_name": "Ahmad",
       "last_name": "Al-Kuwaiti",

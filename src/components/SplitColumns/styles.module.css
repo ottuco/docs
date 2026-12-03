@@ -1,0 +1,54 @@
+/* The same grid as Beside's columns (src/components/Beside/styles.module.css). */
+.columns {
+  margin-bottom: var(--ifm-leading);
+}
+
+.aside {
+  margin-top: var(--ifm-leading);
+  min-width: 0;
+}
+
+.text {
+  min-width: 0;
+}
+
+.text > :first-child,
+.aside > :first-child {
+  margin-top: 0;
+}
+
+.text > :last-child,
+.aside > :last-child {
+  margin-bottom: 0;
+}
+
+/* Code in the right column soft-wraps, as in Beside. */
+.aside pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 997px) {
+  .columns {
+    display: grid;
+    grid-template-columns: var(--beside-columns, minmax(0, 1fr) minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .aside {
+    margin-top: 0;
+  }
+
+  /* Set only while the column fits the window (measured in index.tsx). */
+  .sticky {
+    position: sticky;
+    top: calc(var(--ifm-navbar-height) + 1rem);
+  }
+}
+
+/* A section heading that opens the left column sits level with the right
+   column: drop its top margin. */
+.text > :first-child {
+  margin-top: 0;
+}

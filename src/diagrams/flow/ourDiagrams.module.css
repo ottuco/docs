@@ -111,3 +111,22 @@
   font-size: 0.8rem;
   color: var(--ifm-color-emphasis-700);
 }
+
+/* A step in the text that lights its card in the diagram (StoryStep). */
+.storyStep {
+  all: unset;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ifm-font-color-base);
+  border-bottom: 1px dashed var(--ifm-color-primary);
+}
+
+.storyStep:hover,
+.storyStep:focus-visible {
+  color: var(--ifm-color-primary);
+}
+
+.storyStep:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}

@@ -13,8 +13,8 @@
     "email": "user@example.com"
   },
   "data": {
-    "session_id": "golden-session-1",
-    "order_no": "ORDER-1",
+    "session_id": "9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4",
+    "order_no": "INV-10234",
     "payment_type": "one_off",
     "language": "en",
     "amount": "100.000",
@@ -61,7 +61,7 @@
       "remaining": "100.000"
     },
     "customer": {
-      "id": "CUST-1",
+      "id": "C-58210",
       "email": "customer@example.com",
       "first_name": "Ahmad",
       "last_name": "Al-Kuwaiti",
