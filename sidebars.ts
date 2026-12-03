@@ -775,7 +775,7 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: "link",
-              label: "The event object, key by key",
+              label: "The event object",
               href: "/developers/webhooks/reference#envelope",
               className: "sidebar-sub-item",
             },

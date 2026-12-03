@@ -17,6 +17,7 @@ added here under a general name, not built for one page.
 | Events, one row each | `EventList` (`EventRows/`) |
 | Symptoms and their fixes | `SymptomList` (`SymptomRows/`) |
 | Settings or object fields | `AttributeList` |
+| An event or object, every field beside its example | `EventObject` |
 | Retries over time | `Timeline` |
 | One case out of many, with its event | `CasePicker` |
 | A JSON example in the right column | `JsonCard` |

@@ -4,6 +4,7 @@ sidebar_label: Webhooks
 description: Receive Ottu payment and subscription events on your server - set up the URL, verify the signature, answer 2xx, act on the event and reconcile.
 hide_table_of_contents: true
 reading_time: true
+agent_prompt: webhooks
 business_guide: /business/settings/webhooks
 business_guide_label: "For merchants: Webhook settings"
 ---
@@ -85,7 +86,7 @@ Looking for the old docs? [Click here](/developers/webhooks/legacy). Still on th
 
 - Fulfil an order when [`payment.paid`](#payment-paid) arrives, and release stock when [`payment.expired`](#payment-expired) or `payment.canceled` arrives.
 - Record [refunds, captures and voids](/developers/operations) at the same URL.
-- Follow [AutoPay](/developers/payments/autopay) subscriptions through their [`subscription.*` events](#subscription-events). Token events come next.
+- Follow [AutoPay](/developers/payments/autopay) subscriptions through their [`subscription.*` events](#subscription-events).
 - Parse one shape for every [connector](/developers/payments/payment-methods): MPGS, KNET or PayPal send the same event.
 
 <Visual>
@@ -698,7 +699,7 @@ Reconcile the connector part with `data.connector`, and each wallet part with it
 
 **Match:** `payment.cod` by `data.order_no` or `data.session_id`.
 
-No payment provider is involved, so `data.connector` is empty and there is no bank line. `initiator` names the user or API key that acknowledged the cash.
+No payment provider is involved, so `data.connector` is empty and there is no bank line. `initiator` names the user or private key that acknowledged the cash.
 
 </Case>
 
@@ -777,18 +778,6 @@ curl -X POST http://localhost:8000/webhooks/ottu \
   -H "Idempotency-Key: evt_01JABCDEFGHJKMNPQRSTVWXYZ0" \
   -H "Ottu-Signature: t=$T,v2=$SIG" \
   --data-binary "$BODY"
-```
-
-```bash title="Check your HMAC with openssl"
-KEY='pu9MpX3yPR'
-T=1792417440
-BODY='{"id":"evt_1","data":{"customer_first_name":"Zoë احمد"}}'
-
-printf '%s' "$T.$BODY" |
-  openssl dgst -sha256 -hmac "$KEY" |
-  awk '{print $NF}'
-# expected, the published test vector:
-# b230321937edb54b51b91f65d544aa8039e413f0a8e034e59acb9b13e11e7d4e
 ```
 
 </Visual>
@@ -907,7 +896,7 @@ That is by design. Ottu renders the body once, when the event happens, and every
 
 Every webhook is one event: an envelope that says what happened, and the object itself in `data`. Every key is always present: what is empty is `null`, `{}` or `[]`. For `payment.*` events, `data` is a [Payment object](/developers/payments/payment-object); for `subscription.*` events, a [subscription](/developers/webhooks/reference#subscription-data).
 
-<EventObject />
+<EventObject title="The event object" single />
 
 <EventList example={<JsonCard title="payment.paid" json={brief(paidFull)} full={paidFull} fullSummary="Show the full event" />}>
 

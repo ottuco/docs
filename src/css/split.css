@@ -6,8 +6,6 @@
 html[class*="docs-doc-id-developers/"] {
   --doc-split: minmax(0, 55fr) minmax(0, 45fr);
   --doc-split-gap: 40px;
-  /* The webhook components' name for the same split. */
-  --beside-columns: var(--doc-split);
 }
 
 /* Reading width: on these pages, prose outside a split takes the left column's
@@ -16,7 +14,13 @@ html[class*="docs-doc-id-developers/"] {
    renders through the OpenAPI theme's ApiItem nests its content in
    .row > .col.markdown. */
 @media (min-width: 997px) {
-  html:is([class~="docs-doc-id-developers/payments/autopay/index"])
+  html:is(
+      [class~="docs-doc-id-developers/payments/autopay/index"],
+      [class~="docs-doc-id-developers/payments/payment-object"],
+      [class~="docs-doc-id-developers/webhooks/index"],
+      [class~="docs-doc-id-developers/webhooks/reference"],
+      [class~="docs-doc-id-developers/webhooks/migrate-to-v3"]
+    )
     :is(.theme-doc-markdown, .theme-doc-markdown > .row > .col.markdown)
     > :is(p, ul, ol, blockquote, .theme-admonition) {
     max-width: calc((100% - var(--doc-split-gap)) * 0.55);

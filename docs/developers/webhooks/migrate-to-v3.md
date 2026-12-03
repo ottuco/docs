@@ -110,7 +110,7 @@ Every old field, and where it is now. In v3, refunds, captures and voids use the
 <Attribute name="The operation body (refund, capture, void)" id="map-operation-body">**Now:** `data`, the same flat object. A refund is `payment.refunded` with `data.operation` equal to `refund`, a void is `payment.voided`, and a capture is `payment.paid` with `data.operation` equal to `capture`.</Attribute>
 <Attribute name="session_id, order_no, payment_type, message, agreement, extra" id="map-same-name">**Now:** the same names, inside `data`. `extra` no longer carries `merchant_id`.</Attribute>
 <Attribute name="The autopay block" id="map-autopay">**Now:** not in the event. What happens to a subscription arrives as its own [`subscription.*` events](/developers/webhooks#subscription-events).</Attribute>
-<Attribute name="state" id="map-state">**Now:** `data.status`. Renamed values: `refund_queued` is `refund_pending`, and `invalided` is `invalidated`.</Attribute>
+<Attribute name="state" id="map-state">**Now:** `data.status` ([renamed values](#renamed-values)).</Attribute>
 <Attribute name="result" id="map-result">**Now:** `data.result`. It is `null` only on `payment.created` and `payment.deleted`.</Attribute>
 <Attribute name="timestamp_utc" id="map-timestamp-utc">**Now:** `data.processed_at`, ISO 8601 UTC with `Z`. The time of the event itself is `created`.</Attribute>
 <Attribute name="amount, currency_code" id="map-amount">**Now:** `data.amount`, `data.currency`. Money is a string with the currency's decimals.</Attribute>

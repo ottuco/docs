@@ -1,26 +1,23 @@
 // The webhook event, Stripe style: every field on the left and the example on
 // the right with a picker between events. Same field list as ApiReference,
 // fed from a hand-written schema because a webhook has no OpenAPI operation.
-// No inner scrollbar anywhere, and the two columns are kept about as tall as
-// each other so neither side shows a blank block:
-// - <EventObject /> (the envelope): fields folded, and a short example, the
-//   envelope in full with `data` cut to its first keys (a caption says so and
-//   links to the full body below).
-// - <EventObject part="data" />: the `data` fields (child attributes folded,
-//   as everywhere) beside the full `data` body. The folded list is already
-//   taller than the body, so nothing needs opening.
-// In both, whichever column is shorter is sticky, so no blank block shows
-// while the reader scrolls past the taller one.
+// No inner scrollbar anywhere. The columns are SplitColumns (the docs' one
+// split), which keeps the shorter column in view:
+// - <EventObject />: the envelope fields (folded) beside a short example per
+//   event, `data` cut to its first keys (a caption says so and links to the
+//   full bodies under Events).
+// - <EventObject part="data" />: the `data` fields beside the full `data` body.
+// - `single`: one fixed example (payment.paid), no picker, for an object panel
+//   ("The event object", "The Payment object").
 //
-// Usage in MDX: <EventObject />  and  <EventObject part="data" />
-// An object page: <EventObject part="data" title="The Payment object" single />
-// (one fixed example, no picker).
-import React, { useEffect, useRef, useState } from "react";
+// Usage in MDX: <EventObject title="The event object" single />
+//               <EventObject part="data" title="The Payment object" single />
+import React from "react";
+import SplitColumns from "@site/src/components/SplitColumns";
 import FieldList from "@site/src/components/ApiReference/Fields";
 import { fieldsOf } from "@site/src/components/ApiReference/schema";
 import { ExamplePanel, useExample } from "@site/src/components/ApiExecute/ResponseExamples";
 import type { ResponseExamples } from "@site/src/components/ApiExecute";
-import styles from "@site/src/components/ApiReference/styles.module.css";
 import boxStyles from "@site/src/components/ApiExecute/styles.module.css";
 import own from "./styles.module.css";
 import { EVENT_SCHEMA } from "./schema";
@@ -124,30 +121,6 @@ function Examples({
   );
 }
 
-/** Which column is shorter (it gets position: sticky), once measured. */
-function useShorter(
-  left: React.RefObject<HTMLDivElement | null>,
-  right: React.RefObject<HTMLDivElement | null>,
-): "left" | "right" | null {
-  const [shorter, setShorter] = useState<"left" | "right" | null>(null);
-  useEffect(() => {
-    const l = left.current;
-    const r = right.current;
-    if (!l || !r) return;
-    const measure = () => {
-      const lh = l.offsetHeight;
-      const rh = r.offsetHeight;
-      setShorter(Math.abs(lh - rh) < 1 ? null : lh < rh ? "left" : "right");
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(l);
-    observer.observe(r);
-    measure();
-    return () => observer.disconnect();
-  }, [left, right]);
-  return shorter;
-}
-
 export default function EventObject({
   part = "event",
   title,
@@ -156,44 +129,41 @@ export default function EventObject({
   part?: "event" | "data";
   /** The right panel's title (defaults: "data" / "Example"). */
   title?: string;
-  /** One fixed example (payment.paid), no picker: for an object page, where the panel shows the object, not a response. */
+  /** One fixed example (payment.paid), no picker: an object panel shows the object, not a response. */
   single?: boolean;
 }): React.JSX.Element {
   const data = part === "data";
-  const left = useRef<HTMLDivElement>(null);
-  const right = useRef<HTMLDivElement>(null);
-  const shorter = useShorter(left, right);
-  const sticky = (side: "left" | "right") => (shorter === side ? own.sticky : "");
+  let aside: React.ReactNode;
+  if (single) {
+    aside = (
+      <EventPanel
+        label={title ?? (data ? "data" : "The event object")}
+        event={data ? (paid as { data: unknown }).data : paid}
+        keys={[]}
+      />
+    );
+  } else if (data) {
+    aside = <Examples examples={DATA_EXAMPLES} title={title ?? "data"} />;
+  } else {
+    aside = (
+      <Examples
+        examples={SHORT_EXAMPLES}
+        title={title ?? "Example"}
+        caption={(value) => {
+          const kept = Object.keys((value as { data: object }).data).length;
+          return (
+            <>
+              Shortened: <code>data</code> shows its first {kept} keys. Open an event in{" "}
+              <a href="#catalogue">Events</a> for its full body.
+            </>
+          );
+        }}
+      />
+    );
+  }
   return (
-    <div className={`${styles.reference} ${own.reference}`}>
-      <div ref={left} className={`${styles.left} ${sticky("left")}`}>
-        <FieldList fields={data ? DATA_FIELDS : FIELDS} prefix={data ? "data" : "event"} />
-      </div>
-      <div ref={right} className={`${own.right} ${sticky("right")}`}>
-        {data && single ? (
-          <EventPanel
-            label={title ?? "data"}
-            event={(paid as { data: unknown }).data}
-            keys={[]}
-          />
-        ) : data ? (
-          <Examples examples={DATA_EXAMPLES} title={title ?? "data"} />
-        ) : (
-          <Examples
-            examples={SHORT_EXAMPLES}
-            title="Example"
-            caption={(value) => {
-              const kept = Object.keys((value as { data: object }).data).length;
-              return (
-                <>
-                  Shortened: <code>data</code> shows its first {kept} keys. Open an event in{" "}
-                  <a href="#catalogue">Events</a> for its full body.
-                </>
-              );
-            }}
-          />
-        )}
-      </div>
-    </div>
+    <SplitColumns aside={aside}>
+      <FieldList fields={data ? DATA_FIELDS : FIELDS} prefix={data ? "data" : "event"} />
+    </SplitColumns>
   );
 }

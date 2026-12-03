@@ -462,7 +462,7 @@ t=1792417440,v2=b230321937edb54b51b91f65d544aa8039e413f0a8e034e59acb9b13e11e7d4e
 
 ### Run the test vector in your language {#run-test-vector}
 
-`verify_ottu_signature` is the helper from [Verify v2](#verify-v2). Run it on the vector above: the first call must pass and the second must fail. For the same check in `openssl`, see [Testing](/developers/webhooks#testing).
+`verify_ottu_signature` is the helper from [Verify v2](#verify-v2). Run it on the vector above: the first call must pass and the second must fail. For the same check in `openssl`, see [Compute v2 with openssl](#verify-v2).
 
 <Visual>
 
@@ -698,7 +698,7 @@ public ResponseEntity<Void> receive(
     throws Exception {
   // byte[] is the exact bytes. Avoid a DTO here:
   // Jackson parses the body and the bytes are lost.
-  // the Java sample on Verify Signatures
+  // OttuSignature: the Java sample in Verify v2
   boolean ok = OttuSignature.verifyOttuSignature(
       body, signature, hmacKey);
   return ResponseEntity.status(ok ? 200 : 401).build();
@@ -759,7 +759,7 @@ The example is for an account whose HMAC key is `pu9MpX3yPR`.
 
 <CodeBlock language="bash" title="Sign a payload with a fixed t">{`curl --location \\
   '${OTTU_CONNECT_BASE_URL}/b/pbl/v2/sign/?t=1792417440' \\
-  --header 'Authorization: Api-Key {your_api_key}' \\
+  --header 'Authorization: Api-Key {private_key}' \\
   --header 'Content-Type: application/json' \\
   --data '{"amount": "86.000", "currency_code": "KWD", "customer_first_name": "example-customer"}'`}</CodeBlock>
 

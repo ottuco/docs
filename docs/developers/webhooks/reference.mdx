@@ -126,9 +126,9 @@ In the diagram and on this page, "you" is the merchant: your server receives the
 A `POST` with a JSON body and three headers:
 
 <AttributeList>
-<Attribute name="Content-Type">Always `application/json`.</Attribute>
-<Attribute name="Ottu-Signature">`t={unix_seconds},v2={hex}`. Ottu signs each attempt again, so `t` is new on every attempt. See [Verify signatures](/developers/webhooks/verify-signatures#ottu-signature-header).</Attribute>
-<Attribute name="Idempotency-Key">The event id, `{event_id}`. It is the same on every attempt.</Attribute>
+<Attribute name="Content-Type" id="header-content-type">Always `application/json`.</Attribute>
+<Attribute name="Ottu-Signature" id="header-ottu-signature">`t={unix_seconds},v2={hex}`. Ottu signs each attempt again, so `t` is new on every attempt. See [Verify signatures](/developers/webhooks/verify-signatures#ottu-signature-header).</Attribute>
+<Attribute name="Idempotency-Key" id="header-idempotency-key">The event id, `{event_id}`. It is the same on every attempt.</Attribute>
 </AttributeList>
 
 
@@ -215,7 +215,7 @@ A dashboard or Basic-auth user. `id` is the user id (a number), and `first_name`
 
 #### `api_key` {#actor-api-key}
 
-A call made with your API key. `id` is `null`.
+A call made with your [private key](/developers/getting-started/authentication#api-key-auth). `id` is `null`.
 
 #### `customer` {#actor-customer}
 
@@ -231,8 +231,8 @@ The payment provider reported it, for example a refund approved or rejected on t
 
 Who owns an event:
 
-- A user or API key that runs the **expire** operation owns the resulting `payment.expired`, even when the operation closed a payer's open attempt.
-- The **cash-on-delivery** acknowledgement names the user or API key that made it on `payment.cod`.
+- A user or private key that runs the **expire** operation owns the resulting `payment.expired`, even when the operation closed a payer's open attempt.
+- The **cash-on-delivery** acknowledgement names the user or private key that made it on `payment.cod`.
 - A **payer's own try** that failed or was canceled stays the `customer`, also when a user's PSQ found it.
 - An event nobody caused, such as an expiry because the expiry time passed, names `system`.
 
@@ -414,7 +414,7 @@ These three are about the operation, not the payment. `status` and `result` are 
 
 Subscription events reach **only a webhook endpoint** that subscribes to them. In the Administration panel, open **Webhook endpoints**, add an endpoint with your URL, and under **Events** pick **All subscription events (`subscription.*`)** or single events. This needs the same access as [Webhook Config](/developers/webhooks#admin-setup); without it, ask Ottu support to set the endpoint up. They are never sent to a payment's `webhook_url`, the operations URL or a plugin URL.
 
-Every subscription event has the same body as the [example below](#subscription-data): only `event` and `data.status` change. What each event means for your service, and what to do, is on the AutoPay page: follow the link in each entry.
+Every subscription event has the same body as the [example below](#subscription-data): only `event` and `data.status` change.
 
 Open a row for the `data.status` it carries. What each event means for a subscription is on the [AutoPay page](/developers/payments/autopay#webhook-events).
 

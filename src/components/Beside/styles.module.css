@@ -6,17 +6,20 @@
   border-radius: 8px;
 }
 
-/* Desktop: the right half, beside the half-width prose. */
+/* Desktop: the right column, beside the prose. */
 @media (min-width: 997px) {
   .shot {
     float: right;
-    width: calc(50% - 32px);
-    margin-left: 32px;
+    /* The right column of the page's split (55 / 45 on developer pages). */
+    width: calc((100% - var(--doc-split-gap, 32px)) * 0.45);
+    margin-left: var(--doc-split-gap, 32px);
   }
 }
 
-/* Mode 2: text left, every <Visual> right. */
+/* Mode 2: text left, every <Visual> right. It starts below a screenshot
+   floated by an earlier <Beside image>, instead of squeezing beside it. */
 .columns {
+  clear: both;
   margin-bottom: var(--ifm-leading);
 }
 
