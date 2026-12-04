@@ -94,12 +94,25 @@
   border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: #fff;
-  background: #0b82be;
+  color: var(--ottu-on-fill);
+  background: var(--ottu-api);
 }
 
+/* Method labels: as in the API reference (src/css/openapi.css). */
 .method[data-method="GET"] {
-  background: var(--ifm-color-primary);
+  background: var(--ottu-brand-fill);
+}
+
+.method[data-method="PUT"] {
+  background: var(--ottu-accent);
+}
+
+.method[data-method="PATCH"] {
+  background: var(--ottu-method-patch);
+}
+
+.method[data-method="DELETE"] {
+  background: var(--ottu-error-fill);
 }
 
 .note {
@@ -126,8 +139,8 @@
   border-radius: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #fff;
-  background: var(--ifm-color-primary);
+  color: var(--ottu-button-text);
+  background: var(--ottu-button);
   cursor: pointer;
 }
 

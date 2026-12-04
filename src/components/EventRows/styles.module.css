@@ -88,7 +88,7 @@
 
 button.toggle:hover .chevron,
 .open .chevron {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .open .chevron {
@@ -122,7 +122,7 @@ button.toggle:hover .chevron,
 }
 
 button.toggle:hover .name {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .when {

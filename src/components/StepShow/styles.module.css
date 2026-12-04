@@ -67,9 +67,9 @@
 }
 
 .steps > li.on::before {
-  color: #fff;
-  background: var(--ifm-color-primary);
-  border-color: var(--ifm-color-primary);
+  color: var(--ottu-on-fill);
+  background: var(--ottu-link);
+  border-color: var(--ottu-link);
 }
 
 .body > :first-child {

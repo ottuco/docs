@@ -2,7 +2,7 @@
 
 How an Ottu diagram is structured. The palette lives in `design-tokens.md`; this file is the *skeleton* — the root element, accessibility, the arrow marker, the building blocks, and how the finished SVG gets delivered inline.
 
-**You author a clean, light-only SVG** (plain class names, a plain `<style>`, a single `<marker id="arrow">`). One command — `scripts/inline-svg.py` — then turns it into the final inline SVG by scoping every selector, making ids unique, and appending the `[data-theme='dark']` overrides. So while authoring, don't worry about scoping or dark mode; write the light diagram cleanly and let the script finish it.
+**You author a clean, light-only SVG** (plain class names, a plain `<style>`, a single `<marker id="arrow">`). One command — `scripts/inline-svg.py` — then turns it into the final inline SVG by scoping every selector and making ids unique. Colours are `var(--ottu-…)` from `src/css/colors.css`, so dark mode needs nothing: write the diagram cleanly and let the script finish it.
 
 ## Root element
 
@@ -119,7 +119,7 @@ After the light SVG is final:
 python .claude/skills/svg-diagram/scripts/inline-svg.py <your-light>.svg <slug>
 ```
 
-This prints the finished inline SVG: root class `ottu-dgm--<slug>`, ids suffixed, every selector scoped, and a `[data-theme='dark']` override block appended. Then embed it:
+This prints the finished inline SVG: root class `ottu-dgm--<slug>`, ids suffixed, every selector scoped, and colours left as the page's variables. Then embed it:
 
 ```tsx
 // src/diagrams/WebhookSigning.tsx
@@ -146,8 +146,8 @@ import WebhookSigning from '@site/src/diagrams/WebhookSigning';
 - [ ] `python -c "import xml.dom.minidom,sys; xml.dom.minidom.parse(sys.argv[1])" <svg>` parses — well-formed.
 - [ ] `<title>` and `<desc>` are present and descriptive; `role="img"` is set.
 - [ ] Font is Poppins everywhere; the string `Inter` appears nowhere.
-- [ ] Every selector is scoped under `.ottu-dgm--<slug>`, and the `<style>` has a `[data-theme='dark']` override block.
-- [ ] Only standard classes from `design-tokens.md` — `inline-svg.py` **warns** if a class has no dark-theme override (it would keep its light colour in dark mode, e.g. a white chip on a dark background). Heed that warning.
+- [ ] Every selector is scoped under `.ottu-dgm--<slug>`, and every colour in the `<style>` is a `var(--ottu-…)` with no `[data-theme='dark']` block.
+- [ ] Only standard classes from `design-tokens.md` — `inline-svg.py` **warns** on any literal colour (hex, `rgb()`, a named colour), which would not follow dark mode. Heed that warning.
 - [ ] ids are slug-suffixed (`arrow-<slug>`, `diagram-title-<slug>`, …) and the `url(#…)`/`aria-labelledby` refs match.
 - [ ] At most 1–2 `accent` nodes, at most 1 `danger`.
 - [ ] No `width`/`height` on the root `<svg>`; `viewBox` present.

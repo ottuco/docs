@@ -49,8 +49,8 @@ html[data-initial-hash-loading]::after {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 3px solid rgba(242, 126, 32, 0.15);
-  border-top-color: var(--ifm-color-primary, #f27e20);
+  border: 3px solid var(--ottu-selected, rgba(245, 127, 32, 0.1));
+  border-top-color: var(--ottu-brand, #f57f20);
   animation: ottu-hash-spin 0.9s linear infinite;
   z-index: 100001;
   pointer-events: none;

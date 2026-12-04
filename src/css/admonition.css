@@ -17,7 +17,8 @@
   gap: 8px;
   margin: 0;
 
-  color: #1a1a1a;
+  /* The title carries the kind's colour (Menna's colour system). */
+  color: var(--ifm-alert-border-color);
   font-family: Poppins;
   font-size: 16px;
   font-style: normal;
@@ -43,7 +44,7 @@
 .theme-admonition div:nth-child(2) p {
   margin: 0;
 
-  color: #1a1a1a;
+  color: var(--ottu-text);
   font-family: Poppins;
   font-size: 16px;
   font-style: normal;
@@ -54,10 +55,6 @@
 /* The reset above also removes the gap between paragraphs. */
 .theme-admonition div:nth-child(2) p + p {
   margin-top: 12px;
-}
-
-[data-theme="dark"] .theme-admonition > div:first-child {
-  color: var(--title-font-dark-color);
 }
 
 [data-theme="dark"] .theme-admonition div:nth-child(2) p {

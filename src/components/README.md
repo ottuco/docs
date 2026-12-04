@@ -37,7 +37,9 @@ added here under a general name, not built for one page.
   `ApiReference`: below 997px).
 - **Images:** `ZoomImage`, `StepShow` and `Beside image` open in the same viewer
   (`Lightbox`). Do not link an image to a new tab.
-- **Code colours:** `src/css/brand-code.css`. Do not set your own.
+- **Colours:** `src/css/colors.css`, one variable per job (`--ottu-link`,
+  `--ottu-api`, `--ottu-success`…). Use the variable, never a hex. Code colours:
+  `src/css/brand-code.css`.
 
 ## Examples
 

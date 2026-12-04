@@ -12,8 +12,8 @@
   width: 100%;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid var(--ifm-color-emphasis-200);
-  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ottu-border);
+  background: var(--ottu-bg-surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
@@ -43,8 +43,9 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
+  /* A dark scrim over the video picture, the same in both modes. */
   background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  color: var(--ottu-on-fill);
   font-size: 24px;
   padding-left: 4px;
   transition: background 0.15s ease;
@@ -74,7 +75,7 @@
   display: grid;
   place-items: center;
   background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  color: var(--ottu-on-fill);
   font-size: 12px;
   cursor: pointer;
   opacity: 0;
@@ -87,11 +88,11 @@
 }
 
 .loopToggle:hover {
-  background: var(--ifm-color-primary);
+  background: var(--ottu-brand-fill);
 }
 
 .loopToggle:focus-visible {
-  outline: 2px solid var(--ifm-color-primary);
+  outline: 2px solid var(--ottu-focus);
   outline-offset: 2px;
 }
 
@@ -102,16 +103,12 @@
 }
 
 .posterBtn:hover .playIcon {
-  background: var(--ifm-color-primary);
+  background: var(--ottu-brand-fill);
 }
 
 .caption {
   font-size: 14px;
-  color: var(--ifm-color-emphasis-600);
+  color: var(--ottu-text-secondary);
   text-align: center;
   margin-top: 10px;
-}
-
-[data-theme="dark"] .frame {
-  border-color: var(--ifm-color-emphasis-300);
 }

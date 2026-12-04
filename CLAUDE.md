@@ -296,9 +296,21 @@ Two patterns coexist in `sidebars.ts`. Pick deliberately; mixing them on a singl
 
 - Static assets in `static/` folder
 - React components in `src/components/`
-- Custom CSS in `src/css/custom.css`
+- Colours in `src/css/colors.css` (see Colours below); custom CSS in `src/css/custom.css`
 - Swizzled theme components in `src/theme/`
 - Utility functions in `src/utils/`
+
+## Colours
+
+Every colour on the site is a job in **`src/css/colors.css`**: Menna's colour system (Public Docs group, 3 Dec 2026, approved by Dacian), 18 colours with light and dark values. This applies to every page, developer and business, and to every component.
+
+- **Use the variable for the job, never a hex:** `--ottu-text`, `--ottu-text-secondary`, `--ottu-border`, `--ottu-bg-page`, `--ottu-bg-surface`, `--ottu-link`, `--ottu-button`, `--ottu-success` / `--ottu-error` / `--ottu-warning`, `--ottu-api` and the rest (each is described in the file). Dark mode follows the variables, so a component needs no `[data-theme="dark"]` colour rules.
+- **Orange:** links, buttons and active step numbers use the link orange (`--ottu-link`, `--ottu-button`): `#AC5108` in light mode, `#F57F20` in dark mode. Plain `#F57F20` (`--ottu-brand`) is for graphics only, never for text on a light background.
+- **Blue** (`--ottu-api`) is only for POST labels, API badges and reply arrows, not for buttons.
+- **Purple** (`--ottu-accent`) is only for Beta/New badges and PUT labels. No pink.
+- **Code:** the dark `#302F37` panel in both modes (`src/css/brand-code.css`, `--ottu-code-*`), orange keys, no green.
+- **A colour that is missing** is added to `colors.css` as a new job with light and dark values, after checking with Menna, never written into a component.
+- **Exceptions:** Mermaid diagrams keep their own blue (rules below), third-party logos keep their colours, the Checkout SDK embed keeps its own theme (`src/utils/checkoutSdk.ts`), and neutral black shadows and image overlays may stay `rgba` black.
 
 ## Diagrams
 
@@ -310,9 +322,11 @@ Pick the tool by what the reader does with the diagram:
 | Static picture | Inline SVG via `src/components/Diagram/`, files in `src/diagrams/` | `svg-diagram` (`.claude/skills/svg-diagram/`) |
 | Quick draft only | Mermaid (rules below) | none |
 
-React Flow diagrams take their colours, fonts and dark mode from the tokens in `src/components/FlowDiagram/styles.module.css` (Ottu design system); a diagram file never sets styling. Their accent is Ottu orange (`#F77D1A`), with blue (`#0B82BE`) for replies and results; this differs on purpose from the Mermaid rule below (blue accent), so don't put a Mermaid and a React Flow diagram side by side on one page. Reference page: `/diagrams/react-flow/` (unlisted, excluded from the MCP server).
+React Flow diagrams take their colours, fonts and dark mode from the tokens in `src/components/FlowDiagram/styles.module.css` (Ottu design system); a diagram file never sets styling. Their colours come from `src/css/colors.css` (Menna's colour system): orange for requests and Ottu, blue (`#0A78B0`) for replies and the merchant; this differs on purpose from the Mermaid rule below (blue accent), so don't put a Mermaid and a React Flow diagram side by side on one page. Reference page: `/diagrams/react-flow/` (unlisted, excluded from the MCP server).
 
 ## Mermaid Diagrams
+
+Mermaid diagrams are the one exception to the colour system: they keep their own blue accent below (decided 4 Dec 2026).
 
 **Monochrome + one accent.** Most nodes are neutral (no fill, gray border). Only the 1-2 key nodes get Ottu blue (`#0B82BE`). Do NOT color every node — a diagram with 7 nodes should have 1-2 colored, not 5-7.
 

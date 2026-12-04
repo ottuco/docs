@@ -40,17 +40,14 @@
   padding: 10px 28px;
   border: none;
   border-radius: 8px;
-  background: #f27e20;
-  color: #ffffff;
+  /* Starts the API calls: an API button, blue. */
+  background: var(--ottu-button);
+  color: var(--ottu-button-text);
   font-family: "Poppins", sans-serif;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
-}
-
-.launchButton:hover {
-  background: #da711d;
 }
 
 /* Progress stepper */
@@ -101,14 +98,15 @@
 }
 
 .stepIconActive {
-  background: #f27e20;
-  color: #ffffff;
+  /* Step markers as in AutoPayDemo: active = orange fill, done = green fill. */
+  background: var(--ottu-link);
+  color: var(--ottu-on-fill);
   animation: spin 1s linear infinite;
 }
 
 .stepIconDone {
-  background: #22c55e;
-  color: #ffffff;
+  background: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
 }
 
 @keyframes spin {
@@ -128,7 +126,7 @@
 }
 
 .errorIcon {
-  color: #ed2833;
+  color: var(--ottu-error);
 }
 
 .errorMessage {
@@ -142,10 +140,10 @@
 .retryButton {
   margin-top: 8px;
   padding: 8px 24px;
-  border: 1px solid var(--ifm-global-border-color);
+  border: 1px solid var(--ottu-border-control);
   border-radius: 8px;
   background: transparent;
-  color: var(--ifm-heading-color);
+  color: var(--ottu-text);
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -154,7 +152,7 @@
 }
 
 .retryButton:hover {
-  background: var(--ifm-background-surface-color);
+  background: var(--ottu-bg-surface);
 }
 
 .retryButton:disabled {
@@ -181,8 +179,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #22c55e;
-  color: #ffffff;
+  background: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
 }
 
 .completeTitle {
@@ -202,10 +200,10 @@
 .restartButton {
   margin-top: 12px;
   padding: 8px 24px;
-  border: 1px solid var(--ifm-global-border-color);
+  border: 1px solid var(--ottu-border-control);
   border-radius: 8px;
   background: transparent;
-  color: var(--ifm-heading-color);
+  color: var(--ottu-text);
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -214,5 +212,9 @@
 }
 
 .restartButton:hover {
-  background: var(--ifm-background-surface-color);
+  background: var(--ottu-bg-surface);
+}
+
+.launchButton:hover:not(:disabled) {
+  background: var(--ottu-button-hover);
 }

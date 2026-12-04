@@ -1,0 +1,133 @@
+/* The docs' colours: Menna's colour system (Public Docs group, 3 Dec 2026,
+   approved by Dacian; #161111). Every other style reads these variables:
+   a colour changes here and nowhere else.
+
+   18 colours, each with one job. A component uses the job (`--ottu-link`), never
+   a hex. Light mode in :root, dark mode below. Contrast: every text pair is at
+   least 4.5:1, focus rings and diagram marks at least 3:1. */
+
+:root {
+  /* Pages and text */
+  --ottu-bg-page: #ffffff;
+  --ottu-bg-surface: #f7f7f7; /* table header, notes, URL bar, diagram cards */
+  --ottu-text: #1a1a1a; /* headings and body text */
+  --ottu-text-secondary: #4a4a4a; /* captions, inactive tabs and menu items */
+  --ottu-border: #dadada; /* dividers and box edges */
+  --ottu-border-control: #4a4a4a; /* input and outline-button edges */
+
+  /* Orange: the brand. The original #f57f20 for graphics and code; darker
+     shades where orange carries text. */
+  --ottu-brand: #f57f20;
+  --ottu-brand-fill: #bd5908; /* darker orange fill: GET label, button hover */
+  --ottu-link: #ac5108; /* links, selected menu item, active tab, warning */
+  --ottu-selected: rgba(245, 127, 32, 0.1); /* selected menu item fill */
+  --ottu-focus: var(--ottu-link);
+
+  /* Buttons and active step numbers: the link orange with white text, like
+     links (Junaid, 4 Dec 2026): #ac5108 in light mode (5.3:1), #f57f20 in
+     dark mode (2.7:1, below the 4.5:1 text minimum). Hover: #bd5908. */
+  --ottu-button: var(--ottu-link);
+  --ottu-button-text: #ffffff;
+  --ottu-button-hover: var(--ottu-brand-fill);
+  --ottu-api: #0a78b0; /* blue labels: POST, API badges, reply arrows */
+  --ottu-on-fill: #ffffff; /* text on every filled button and label */
+
+  /* States */
+  --ottu-success: #287f52;
+  --ottu-success-fill: #287f52; /* 200 OK badge */
+  --ottu-error: #b00020;
+  --ottu-error-fill: #b00020; /* DELETE label, 400 badge */
+  --ottu-warning: var(--ottu-link);
+  --ottu-accent: #8e44ad; /* Beta badge, PUT label */
+  --ottu-method-patch: #4a4a4a;
+
+  /* Code panel: the same in both modes */
+  --ottu-panel: #302f37;
+  --ottu-panel-text: #f7f7f7;
+  --ottu-panel-muted: #b3b3b3;
+  --ottu-panel-edge: var(--ottu-border);
+
+  /* Infima, mapped to the jobs above */
+  --ifm-color-primary: var(--ottu-brand);
+  --ifm-color-primary-dark: var(--ottu-brand-fill);
+  --ifm-color-primary-darker: var(--ottu-link);
+  --ifm-color-primary-darkest: var(--ottu-link);
+  --ifm-color-primary-light: var(--ottu-brand);
+  --ifm-color-primary-lighter: var(--ottu-brand);
+  --ifm-color-primary-lightest: var(--ottu-brand);
+  /* Text on an orange fill: dark, white on #f57f20 is under 4.5:1. */
+  --ifm-color-primary-contrast-foreground: #1a1a1a;
+
+  --ifm-background-color: var(--ottu-bg-page);
+  --ifm-background-surface-color: var(--ottu-bg-surface);
+  --ifm-navbar-background-color: var(--ottu-bg-page);
+  --ifm-footer-background-color: var(--ottu-bg-surface);
+  --ifm-font-color-base: var(--ottu-text);
+  --ifm-heading-color: var(--ottu-text);
+  --ifm-font-color-secondary: var(--ottu-text-secondary);
+  --ifm-link-color: var(--ottu-link);
+  --ifm-link-hover-color: var(--ottu-link);
+  --ifm-global-border-color: var(--ottu-border);
+  --ifm-code-background: var(--ottu-bg-surface);
+  --ifm-code-color: var(--ottu-text);
+
+  --ifm-color-success: var(--ottu-success);
+  --ifm-color-danger: var(--ottu-error);
+  --ifm-color-warning: var(--ottu-warning);
+  --ifm-color-info: var(--ottu-api);
+  --ifm-color-info-darkest: var(--ottu-text);
+  --ifm-color-info-contrast-foreground: var(--ottu-text);
+
+  /* Infima's grey scale, on the 8 neutrals only. */
+  --ifm-color-emphasis-0: var(--ottu-bg-page);
+  --ifm-color-emphasis-100: var(--ottu-bg-surface);
+  /* 200 is a border in most of our components (and Infima's TOC edge). */
+  --ifm-color-emphasis-200: var(--ottu-border);
+  --ifm-navbar-search-input-background-color: var(--ottu-bg-surface);
+  --ifm-color-emphasis-300: var(--ottu-border);
+  --ifm-color-emphasis-400: var(--ottu-border);
+  --ifm-color-emphasis-500: #b3b3b3;
+  --ifm-color-emphasis-600: var(--ottu-text-secondary);
+  --ifm-color-emphasis-700: var(--ottu-text-secondary);
+  --ifm-color-emphasis-800: var(--ottu-text);
+  --ifm-color-emphasis-900: var(--ottu-text);
+  --ifm-color-emphasis-1000: var(--ottu-text);
+}
+
+/* html[data-theme] beats :root even after the minifier reorders the rules. */
+html[data-theme="dark"] {
+  --ottu-bg-page: #121212;
+  --ottu-bg-surface: #1a1a1a;
+  --ottu-text: #ffffff;
+  --ottu-text-secondary: #b3b3b3;
+  --ottu-border: #383838;
+  --ottu-border-control: #b3b3b3;
+
+  --ottu-link: #f57f20;
+
+
+  --ottu-success: #38b172;
+  --ottu-error: #ff5252;
+
+  --ifm-color-emphasis-500: #4a4a4a;
+}
+
+/* Keyboard focus, everywhere. */
+:focus-visible {
+  outline: 2px solid var(--ottu-focus);
+  outline-offset: 2px;
+}
+
+/* The footer is dark in both modes (footer style "dark" in
+   docusaurus.config.ts): Menna's darkest greys instead of Infima's navy. */
+.footer--dark {
+  --ifm-footer-background-color: #1a1a1a;
+  --ifm-footer-color: #b3b3b3;
+  --ifm-footer-link-color: #dadada;
+  --ifm-footer-link-hover-color: #f57f20;
+  --ifm-footer-title-color: #ffffff;
+}
+
+html[data-theme="dark"] .footer--dark {
+  border-top: 1px solid var(--ottu-border);
+}

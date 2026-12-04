@@ -5,7 +5,7 @@ Two diagrams already ship in this style, **both migrated to the inline approach*
 - **Architecture** — `src/diagrams/ArchitectureDiagram.tsx`, on `/overview/architecture/`.
 - **Wallet flow** — `src/diagrams/WalletFlowDiagram.tsx`, on `/developers/payments/wallet/`.
 
-Each is a faithful reference for the **finished inline form**: scoped `.ottu-dgm--<slug>`, one `<style>` with light rules + `[data-theme='dark']` overrides, slug-suffixed ids, Poppins, rendered through `<Diagram>`. The annotations below explain *why* the architecture diagram is built the way it is, so you can reuse the judgement rather than the coordinates.
+Each is a faithful reference for the **finished inline form**: scoped `.ottu-dgm--<slug>`, one `<style>` whose colours are all `var(--ottu-…)` (light and dark from `src/css/colors.css`), slug-suffixed ids, Poppins, rendered through `<Diagram>`. The annotations below explain *why* the architecture diagram is built the way it is, so you can reuse the judgement rather than the coordinates.
 
 ## Architecture diagram, annotated
 
@@ -15,7 +15,7 @@ The canvas is `1100 × 460`. Read it left-to-right: the merchant's world on the 
 
 - **A boundary that means something.** A single dashed `container-bg` rectangle wraps the four Ottu services with an `OTTU PLATFORM` eyebrow. The dashed blue border says "this is ours" without filling space with colour. The merchant's frontend/backend sit *outside* it, the gateway sits *outside* it — the picture teaches the trust boundary at a glance.
 - **Columns.** Merchant nodes share `x=30`; Ottu services occupy two inner columns (`x=340` and `x=600`); the gateway is one tall node at `x=900`. Shared x-positions and shared widths are what make it look engineered rather than sketched.
-- **Two accent nodes, chosen deliberately.** Only `REST API` and `Orchestration Engine` are blue — the two pieces a developer integrates against. The Checkout SDK, Webhooks, and Gateway stay neutral. Five of seven inner nodes are grey; that restraint is the whole effect.
+- **Two accent nodes, chosen deliberately.** Only `REST API` and `Orchestration Engine` are orange — the two pieces a developer integrates against. The Checkout SDK, Webhooks, and Gateway stay neutral. Five of seven inner nodes are grey; that restraint is the whole effect.
 - **The gateway as a list node.** Rather than 45 boxes, one node lists five real gateways, a divider, and `+ 40 more gateways` in italic. This is how you represent "many" without clutter.
 - **Arrows carry the verbs.** `enters card`, `embeds`, `REST calls`, `routes`, `HMAC events` — each label is a verb that advances the story. The internal SDK→API and API→Orchestration arrows are left unlabelled because the proximity already implies the link. The webhook return is a long dashed curve sweeping under the diagram back to the merchant backend — async, visually distinct from the solid synchronous calls.
 
@@ -48,7 +48,7 @@ This is the smallest thing that's still "in style" — a three-node flow. Note: 
     </marker>
     <style>
       .node { fill: #FFFFFF; stroke: #D4D4D4; stroke-width: 1.4; }
-      .accent { fill: #0B82BE; stroke: #0B82BE; stroke-width: 1.4; }
+      .accent { fill: var(--ottu-brand-fill); stroke: var(--ottu-link); stroke-width: 1.4; }
       .label { fill: #302F37; font: 600 13px 'Poppins', system-ui, sans-serif; }
       .label-white { fill: #FFFFFF; font: 600 13px 'Poppins', system-ui, sans-serif; }
       .sub { fill: #6B6B72; font: 400 11px 'Poppins', system-ui, sans-serif; }

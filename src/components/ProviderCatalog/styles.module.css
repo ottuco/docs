@@ -17,7 +17,7 @@
   display: inline-flex;
   padding: 3px;
   border-radius: 9px;
-  background: var(--ifm-color-emphasis-100);
+  background: var(--ottu-bg-surface);
 }
 
 .tab,
@@ -27,7 +27,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: 500;
-  color: var(--ifm-color-emphasis-700);
+  color: var(--ottu-text-secondary);
   background: none;
   border: 0;
   border-radius: 7px;
@@ -35,8 +35,8 @@
 }
 
 .tabOn {
-  color: var(--ifm-font-color-base);
-  background: var(--ifm-background-color);
+  color: var(--ottu-text);
+  background: var(--ottu-bg-page);
   box-shadow: 0 1px 2px rgba(48, 47, 55, 0.16);
 }
 
@@ -44,7 +44,7 @@
   margin-left: 2px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--ifm-color-emphasis-600);
+  color: var(--ottu-text-secondary);
 }
 
 .select,
@@ -53,9 +53,9 @@
   padding: 0 12px;
   font: inherit;
   font-size: 14px;
-  color: var(--ifm-font-color-base);
-  background: var(--ifm-background-color);
-  border: 1px solid var(--ifm-color-emphasis-300);
+  color: var(--ottu-text);
+  background: var(--ottu-bg-page);
+  border: 1px solid var(--ottu-border-control);
   border-radius: 8px;
 }
 
@@ -69,7 +69,7 @@
 .select:focus-visible,
 .search:focus-visible,
 .reset:focus-visible {
-  outline: 2px solid var(--ifm-color-primary);
+  outline: 2px solid var(--ottu-focus);
   outline-offset: 1px;
 }
 
@@ -89,9 +89,9 @@
   gap: 6px;
   min-width: 0;
   padding: 12px 14px;
-  border: 1px solid var(--ifm-color-emphasis-200);
+  border: 1px solid var(--ottu-border);
   border-radius: 8px;
-  background: var(--ifm-background-color);
+  background: var(--ottu-bg-page);
 }
 
 /* the docs theme spaces list items apart; the grid gap does that here */
@@ -109,11 +109,11 @@
 .name {
   font-weight: 600;
   overflow-wrap: anywhere;
-  color: var(--ifm-font-color-base);
+  color: var(--ottu-text);
 }
 
 a.name:hover {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .tags {
@@ -128,34 +128,25 @@ a.name:hover {
   font-weight: 600;
   line-height: 1.5;
   border-radius: 999px;
-  color: var(--ifm-color-emphasis-800);
-  background: var(--ifm-color-emphasis-200);
-}
-
-.tag[data-channel="whatsapp"] {
-  color: #0b6b3a;
-  background: #dff5e7;
-}
-
-:global([data-theme="dark"]) .tag[data-channel="whatsapp"] {
-  color: #8ee0ae;
-  background: #143524;
+  /* Category tags are neutral, WhatsApp included: the label says which. */
+  color: var(--ottu-text);
+  background: var(--ottu-bg-surface);
 }
 
 .where {
   font-size: 13px;
   line-height: 1.4;
-  color: var(--ifm-color-emphasis-700);
+  color: var(--ottu-text-secondary);
 }
 
 .empty {
-  color: var(--ifm-color-emphasis-700);
+  color: var(--ottu-text-secondary);
 }
 
 .reset {
   padding: 0;
   font: inherit;
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
   background: none;
   border: 0;
   cursor: pointer;

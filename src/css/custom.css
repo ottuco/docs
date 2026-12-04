@@ -23,10 +23,10 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  /* The Run dialog's "Extracted" tag: the orange of the line it came from
-     (--ottu-code-mark), dark enough to read on a light page. */
-  --ottu-extracted-text: #a84f00;
-  --ottu-extracted-bg: rgba(242, 126, 32, 0.15);
+  /* Colours: src/css/colors.css. The Run dialog's "Extracted" tag uses the
+     orange of the line it came from (--ottu-code-mark). */
+  --ottu-extracted-text: var(--ottu-link);
+  --ottu-extracted-bg: var(--ottu-selected);
 
   /* Typography — Poppins */
   --ifm-font-family-base: "Poppins", system-ui, -apple-system, sans-serif;
@@ -43,63 +43,13 @@
   /* Font weights */
   --ifm-heading-font-weight: 700;
 
-  /* Brand primary (Ottu orange — from Figma) */
-  --ifm-color-primary: #f27e20;
-  --ifm-color-primary-dark: #da711d;
-  --ifm-color-primary-darker: #ce6b1b;
-  --ifm-color-primary-darkest: #a95816;
-  --ifm-color-primary-light: #f4913d;
-  --ifm-color-primary-lighter: #f59d52;
-  --ifm-color-primary-lightest: #f8bc83;
-
-  --title-font-dark-color: #ffffff;
-  --desc-font-dark-color: #fafafa;
-
-  /* Backgrounds */
-  --ifm-background-color: #ffffff;
-  --ifm-background-surface-color: #fafafa;
-
-  /* Text — from Figma design */
-  --ifm-font-color-base: #4a4a4a; /* secondary-text */
-  --ifm-heading-color: #302f37; /* heading text */
+  --title-font-dark-color: var(--ottu-text);
+  --desc-font-dark-color: var(--ottu-text);
 
   /* Navbar */
-  --ifm-navbar-background-color: #ffffff;
   --ifm-navbar-shadow: none;
   --ifm-navbar-padding-horizontal: 1rem;
   --ifm-navbar-item-padding-horizontal: 0.75rem;
-
-  /* Footer */
-  --ifm-footer-background-color: #f7f7f7;
-
-  /* Links */
-  --ifm-link-color: #f27e20;
-  --ifm-link-hover-color: #f8a46c;
-
-  /* Borders — from Figma */
-  --ifm-global-border-color: #e5e5e5;
-
-  /* Code */
-  --ifm-code-background: #f2f2f2;
-  --ifm-code-color: #1d1d1d;
-
-  /* Infima's grey scale mapped to the brand neutrals (FIGMA_DESIGN_SYSTEM.md),
-     so tabs, hints, field types and badges stop using Infima's blue-greys
-     (#606770, #444950, #8d949e). Info is the brand blue, not Infima's #54c7ec. */
-  --ifm-color-emphasis-100: #f7f7f7;
-  --ifm-color-emphasis-200: #f2f2f2;
-  --ifm-color-emphasis-300: #e5e5e5;
-  --ifm-color-emphasis-400: #dadada;
-  --ifm-color-emphasis-500: #b4b4b8;
-  --ifm-color-emphasis-600: #8e8e93;
-  --ifm-color-emphasis-700: #4a4a4a;
-  --ifm-color-emphasis-800: #4a4a4a;
-  --ifm-color-emphasis-900: #302f37;
-  --ifm-color-info: #0b82be;
-  --ifm-color-info-darkest: #302f37;
-  --ifm-color-info-contrast-foreground: #302f37;
-  --ifm-color-primary-contrast-foreground: #302f37;
-  --ifm-font-color-secondary: #4a4a4a;
 
 }
 
@@ -108,48 +58,7 @@ html {
   scroll-padding-top: calc(var(--ifm-navbar-height));
 }
 
-/* ================================
-   DARK MODE — from Figma API explorer panel
-   ================================ */
-/* Use html[data-theme="dark"] instead of [data-theme="dark"] to ensure
-   higher specificity (0,1,1) over :root (0,0,1), preventing cssnano from
-   overriding these variables when it merges and repositions :root rules. */
-html[data-theme="dark"] {
-  --ottu-extracted-text: #ffb47e;
-  --ottu-extracted-bg: rgba(242, 126, 32, 0.24);
-  --ifm-background-color: #0f1117;
-  --ifm-background-surface-color: #171a21;
-
-  --ifm-font-color-base: #e5e7eb;
-  --ifm-heading-color: #ffffff;
-
-  --ifm-navbar-background-color: #0b0d12;
-  --ifm-footer-background-color: #0b0d12;
-
-  --ifm-link-color: #f57d2d;
-  --ifm-link-hover-color: #fabf97;
-
-  --ifm-code-background: #020617;
-  --ifm-global-border-color: #1e2939;
-  --ifm-code-color: #e5e7eb;
-
-  /* The same grey scale in dark mode: the Figma API explorer's dark neutrals. */
-  --ifm-color-emphasis-100: #171a21;
-  --ifm-color-emphasis-200: #1e2939;
-  --ifm-color-emphasis-300: #1e2939;
-  --ifm-color-emphasis-400: #364153;
-  --ifm-color-emphasis-500: #99a1af;
-  --ifm-color-emphasis-600: #99a1af;
-  --ifm-color-emphasis-700: #d1d5dc;
-  --ifm-color-emphasis-800: #e5e7eb;
-  --ifm-color-emphasis-900: #ffffff;
-  --ifm-color-info: #0b82be;
-  --ifm-color-info-darkest: #e5e7eb;
-  --ifm-color-info-contrast-foreground: #e5e7eb;
-  /* Text on an orange fill stays dark in both themes: light text on #f27e20 is under 4.5:1. */
-  --ifm-color-primary-contrast-foreground: #1a1a1a;
-  --ifm-font-color-secondary: #d1d5dc;
-}
+/* Dark mode colours: src/css/colors.css. */
 
 .markdown a {
   color: var(--ifm-link-color);
@@ -157,6 +66,62 @@ html[data-theme="dark"] {
 
 .markdown a:hover {
   color: var(--ifm-link-hover-color);
+}
+
+/* A link in running text is underlined: the link colour is close to the text
+   colour in lightness (Menna's colour system). Markdown links have no class;
+   a component's own links (rows, cards, buttons) keep their look. */
+.markdown :is(p, li, td, th, dd, blockquote) > a:is(:not([class]), [class=""]),
+.markdown :is(p, li, td, th, dd, blockquote) > strong > a:is(:not([class]), [class=""]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.markdown :is(p, li, td, th, dd, blockquote) > a:is(:not([class]), [class=""]):hover,
+.markdown :is(p, li, td, th, dd, blockquote) > strong > a:is(:not([class]), [class=""]):hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Buttons: every primary button is orange (--ottu-button, src/css/colors.css). */
+.button--primary:not(.button--outline) {
+  --ifm-button-background-color: var(--ottu-button);
+  --ifm-button-border-color: var(--ottu-button);
+  --ifm-button-color: var(--ottu-button-text);
+  color: var(--ottu-button-text);
+}
+
+.button--primary:not(.button--outline):hover {
+  --ifm-button-background-color: var(--ottu-button-hover);
+  --ifm-button-border-color: var(--ottu-button-hover);
+  color: var(--ottu-button-text);
+}
+
+.button--outline,
+.button--secondary {
+  --ifm-button-background-color: transparent;
+  --ifm-button-border-color: var(--ottu-border-control);
+  --ifm-button-color: var(--ottu-text);
+  color: var(--ottu-text);
+}
+
+.button--outline:hover,
+.button--secondary:hover {
+  --ifm-button-background-color: var(--ottu-bg-surface);
+  color: var(--ottu-text);
+}
+
+/* Content tabs (language tabs and the like): the active one has a 2px orange
+   outline and orange text, the others are secondary text. */
+.markdown .tabs:not(.api-chips) .tabs__item {
+  color: var(--ottu-text-secondary);
+  border-bottom: 0;
+  border-radius: 6px;
+}
+
+.markdown .tabs:not(.api-chips) .tabs__item--active {
+  color: var(--ottu-link);
+  box-shadow: inset 0 0 0 2px var(--ottu-link);
 }
 
 /* Panel links use the panel's own accent color — beats .markdown a (0,2,1 > 0,1,1) */
@@ -527,84 +492,37 @@ html[data-theme="dark"] {
    Docusaurus maps: note→alert--secondary, tip→alert--success, others match name.
    Both old aliases (.alert--note / .alert--tip) and correct names are listed. */
 
-/* Note panel — light */
-[data-theme="light"] .alert--secondary,
-[data-theme="light"] .alert--note {
-  --ifm-alert-background-color: #f7f7f7;
-  --ifm-alert-border-color: #302f37;
-  color: #1a1a1a;
+/* Notes: one fill for every kind; the bar, icon and title carry the kind
+   colour (Menna's colour system). */
+.alert {
+  --ifm-alert-background-color: var(--ottu-bg-surface);
+  --ifm-alert-foreground-color: var(--ottu-text);
+  color: var(--ottu-text);
 }
 
-/* Info panel — light */
-[data-theme="light"] .alert--info {
-  --ifm-alert-background-color: rgba(11, 130, 190, 0.08);
-  --ifm-alert-border-color: #0b82be;
-  color: #1a1a1a;
+.alert--secondary,
+.alert--note,
+.alert--info {
+  --ifm-alert-border-color: var(--ottu-link);
 }
 
-/* Tip panel — light */
-[data-theme="light"] .alert--success,
-[data-theme="light"] .alert--tip {
-  --ifm-alert-background-color: #eaf7f0;
-  --ifm-alert-border-color: #22c55e;
-  color: #1a1a1a;
+.alert--success,
+.alert--tip {
+  --ifm-alert-border-color: var(--ottu-success);
 }
 
-/* Warning panel — light */
-[data-theme="light"] .alert--warning {
-  --ifm-alert-background-color: #fff4ed;
-  --ifm-alert-border-color: #f27e20;
-  color: #1a1a1a;
+.alert--warning {
+  --ifm-alert-border-color: var(--ottu-warning);
 }
 
-/* Danger panel — light */
-[data-theme="light"] .alert--danger {
-  --ifm-alert-background-color: #fde8ea;
-  --ifm-alert-border-color: #ed2833;
-  color: #1a1a1a;
-}
-
-/* Note panel — dark */
-[data-theme="dark"] .alert--secondary,
-[data-theme="dark"] .alert--note {
-  --ifm-alert-background-color: #151821;
-  --ifm-alert-border-color: #6b7280;
-  color: #e5e7eb;
-}
-
-/* Info panel — dark */
-[data-theme="dark"] .alert--info {
-  --ifm-alert-background-color: #0f1f2e;
-  --ifm-alert-border-color: #0b82be;
-  color: #e5e7eb;
-}
-
-/* Tip panel — dark */
-[data-theme="dark"] .alert--success,
-[data-theme="dark"] .alert--tip {
-  --ifm-alert-background-color: #102026;
-  --ifm-alert-border-color: #22c55e;
-  color: #e5e7eb;
-}
-
-/* Warning panel — dark */
-[data-theme="dark"] .alert--warning {
-  --ifm-alert-background-color: #241a0f;
-  --ifm-alert-border-color: #f27e20;
-  color: #fef3c7;
-}
-
-/* Danger panel — dark */
-[data-theme="dark"] .alert--danger {
-  --ifm-alert-background-color: #2a1113;
-  --ifm-alert-border-color: #ed2833;
-  color: #fee2e2;
+.alert--danger {
+  --ifm-alert-border-color: var(--ottu-error);
 }
 
 .alert {
   border-left-width: 4px;
   border-radius: 8px;
-  --ifm-link-color: #f27e20;
+  --ifm-link-color: var(--ottu-link);
 }
 
 .alert__title {
@@ -618,19 +536,19 @@ html[data-theme="dark"] {
 }
 
 .alert code {
-  background-color: rgba(15, 17, 23, 0.06);
+  background-color: var(--ottu-bg-page);
   color: var(--ifm-heading-color);
 }
 
 [data-theme="dark"] .alert code {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--ottu-bg-page);
 }
 
 /* Improve ApiExplorer code tab icon contrast in dark mode */
 [data-theme="dark"] .openapi-tabs__code-item--http,
 [data-theme="dark"] .openapi-tabs__code-item--shell,
 [data-theme="dark"] .openapi-tabs__code-item--rust {
-  color: #e5e7eb;
+  color: var(--ottu-text);
 }
 
 [data-theme="dark"] .openapi-tabs__code-item--http::after,
@@ -664,8 +582,11 @@ html[data-theme="dark"] {
 
 /* Inline code styling */
 .markdown code {
-  background-color: #e5e7eb;
-  color: #364153;
+  /* A thin edge so the chip shows on white and on grey panels; box-shadow, so
+     the text does not move. */
+  background-color: var(--ottu-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--ottu-border);
+  color: var(--ottu-text);
   border-radius: 4px;
   padding: 4px 8px;
   font-family: var(--ifm-font-family-monospace);
@@ -703,11 +624,6 @@ html[data-theme="dark"] {
   display: inline;
 }
 
-/* Inline code dark mode */
-[data-theme="dark"] .markdown code {
-  background-color: #1e2939;
-  color: #d1d5dc;
-}
 
 /* Remove gray background from the API explorer code block. target the pre directly. */
 .openapi-explorer__code-block pre,
@@ -730,8 +646,8 @@ html[data-theme="dark"] {
   border-radius: 12px;
   font-size: 12px;
   font-weight: 500;
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
 }
 
 .badge-declined {
@@ -740,19 +656,10 @@ html[data-theme="dark"] {
   border-radius: 12px;
   font-size: 12px;
   font-weight: 500;
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--ottu-error-fill);
+  color: var(--ottu-on-fill);
 }
 
-[data-theme="dark"] .badge-success {
-  background: #14532d;
-  color: #86efac;
-}
-
-[data-theme="dark"] .badge-declined {
-  background: #450a0a;
-  color: #fca5a5;
-}
 
 /* ── Mermaid: font isolation ──────────────────────────────────────────────
    Mermaid pre-sizes nodes using its default font. Poppins would overflow them. */
@@ -951,15 +858,11 @@ html[data-theme="dark"] .docusaurus-mermaid-container marker path {
 .table-of-contents__link {
   font-size: 14px;
   font-weight: 400;
-  color: #4a4a4a;
-}
-
-[data-theme="dark"] .table-of-contents__link {
-  color: #d1d5dc;
+  color: var(--ottu-text-secondary);
 }
 
 .table-of-contents__link--active {
-  color: #f27e20;
+  color: var(--ottu-link);
   font-weight: 500;
 }
 
@@ -1025,4 +928,19 @@ input,
 select,
 textarea {
   font-family: inherit;
+}
+
+/* Search box in the top bar: a visible field, as on docs.ottu.dev. */
+.navbar [class*="navbarSearchContainer"] input {
+  background-color: var(--ottu-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--ottu-border);
+  color: var(--ottu-text);
+}
+
+.navbar [class*="navbarSearchContainer"] input::placeholder {
+  color: var(--ottu-text-secondary);
+}
+
+.navbar [class*="navbarSearchContainer"] input:hover {
+  box-shadow: inset 0 0 0 1px var(--ottu-border-control);
 }

@@ -6,33 +6,35 @@
   <desc id="diagram-desc">REPLACE: one or two sentences describing the whole flow, the way you would say it out loud. This is the alt text for screen readers.</desc>
 
   <defs>
-    <!-- One shared arrow marker; its colour comes from the .arrow-head CLASS so the
-         dark override restyles it for free. id="arrow" is fine here — inline-svg.py
-         renames it to arrow-<slug> and rewrites the url(#arrow) references. -->
+    <!-- One shared arrow marker; its colour comes from the .arrow-head CLASS.
+         id="arrow" is fine here: inline-svg.py renames it to arrow-SLUG and
+         rewrites the url(#arrow) references. -->
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path class="arrow-head" d="M0,1 L9,5 L0,9 z" />
     </marker>
 
-    <!-- LIGHT palette tokens — verbatim from references/design-tokens.md.
-         Author ONLY these light rules, unscoped. scripts/inline-svg.py then scopes
-         every selector under the diagram's ottu-dgm scope class and appends the
-         dark-theme overrides to make this one file theme-aware. Do not hand-write
-         dark rules. (Avoid a double hyphen inside XML comments — it is illegal.) -->
+    <!-- The standard classes, verbatim from references/design-tokens.md. Every
+         colour is one of the site's colour variables (src/css/colors.css), so
+         this ONE rule set serves light and dark mode: the inline SVG inherits
+         the page's variables. Never write a hex here and never add dark rules.
+         scripts/inline-svg.py scopes every selector under the diagram's
+         ottu-dgm scope class. (Avoid a double hyphen inside XML comments: it
+         is illegal, which is why the variable names are not spelled out here.) -->
     <style>
-      .node { fill: #FFFFFF; stroke: #D4D4D4; stroke-width: 1.4; }
-      .accent { fill: #0B82BE; stroke: #0B82BE; stroke-width: 1.4; }
-      .danger { fill: #ED2833; stroke: #ED2833; stroke-width: 1.4; }
-      .container-bg { fill: #F6FAFD; stroke: #0B82BE; stroke-dasharray: 5 5; stroke-width: 1.2; opacity: 0.85; }
-      .platform-label { fill: #0B82BE; font: 700 10px 'Poppins', system-ui, -apple-system, sans-serif; letter-spacing: 1.6px; }
-      .label { fill: #302F37; font: 600 13px 'Poppins', system-ui, -apple-system, sans-serif; }
-      .label-white { fill: #FFFFFF; font: 600 13px 'Poppins', system-ui, -apple-system, sans-serif; }
-      .sub { fill: #6B6B72; font: 400 11px 'Poppins', system-ui, -apple-system, sans-serif; }
-      .sub-white { fill: #FFFFFF; font: 400 11px 'Poppins', system-ui, -apple-system, sans-serif; opacity: 0.9; }
-      .divider { stroke: #E0E0E3; stroke-width: 1; }
-      .arrow { fill: none; stroke: #8B8A90; stroke-width: 1.4; }
-      .arrow-head { fill: #8B8A90; }
-      .arrow-label { fill: #6B6B72; font: 500 10px 'Poppins', system-ui, -apple-system, sans-serif; letter-spacing: 0.3px; }
-      .arrow-label-bg { fill: #F6FAFD; }
+      .node { fill: var(--ottu-bg-surface); stroke: var(--ottu-border); stroke-width: 1.4; }
+      .accent { fill: var(--ottu-brand-fill); stroke: var(--ottu-link); stroke-width: 1.4; }
+      .danger { fill: var(--ottu-error-fill); stroke: var(--ottu-error); stroke-width: 1.4; }
+      .container-bg { fill: none; stroke: var(--ottu-border); stroke-dasharray: 5 5; stroke-width: 1.2; }
+      .platform-label { fill: var(--ottu-text-secondary); font: 700 10px 'Poppins', system-ui, -apple-system, sans-serif; letter-spacing: 1.6px; }
+      .label { fill: var(--ottu-text); font: 600 13px 'Poppins', system-ui, -apple-system, sans-serif; }
+      .label-white { fill: var(--ottu-on-fill); font: 600 13px 'Poppins', system-ui, -apple-system, sans-serif; }
+      .sub { fill: var(--ottu-text-secondary); font: 400 11px 'Poppins', system-ui, -apple-system, sans-serif; }
+      .sub-white { fill: var(--ottu-on-fill); font: 400 11px 'Poppins', system-ui, -apple-system, sans-serif; }
+      .divider { stroke: var(--ottu-border); stroke-width: 1; }
+      .arrow { fill: none; stroke: var(--ottu-text-secondary); stroke-width: 1.4; }
+      .arrow-head { fill: var(--ottu-text-secondary); }
+      .arrow-label { fill: var(--ottu-text-secondary); font: 500 10px 'Poppins', system-ui, -apple-system, sans-serif; letter-spacing: 0.3px; }
+      .arrow-label-bg { fill: var(--ottu-bg-page); }
     </style>
   </defs>
 

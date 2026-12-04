@@ -17,7 +17,7 @@ ul.rows {
 }
 
 button:hover > .title {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .parts {
@@ -45,11 +45,7 @@ button:hover > .title {
 }
 
 .fix .partLabel {
-  color: var(--ifm-color-primary-darker);
-}
-
-:global(html[data-theme="dark"]) .fix .partLabel {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .partBody > :first-child {
