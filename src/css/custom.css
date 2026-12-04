@@ -68,12 +68,14 @@ html {
   color: var(--ifm-link-hover-color);
 }
 
-/* A link in running text is underlined: the link colour is close to the text
-   colour in lightness (Menna's colour system). Markdown links have no class;
-   a component's own links (rows, cards, buttons) keep their look. */
+/* A link in running text looks like the website's: text colour with a blue
+   underline (new.ottu.com). Markdown links have no class; a component's own
+   links (rows, cards, buttons) keep their look. */
 .markdown :is(p, li, td, th, dd, blockquote) > a:is(:not([class]), [class=""]),
 .markdown :is(p, li, td, th, dd, blockquote) > strong > a:is(:not([class]), [class=""]) {
+  color: var(--ottu-text);
   text-decoration: underline;
+  text-decoration-color: var(--ottu-link);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
@@ -83,7 +85,7 @@ html {
   text-decoration-thickness: 2px;
 }
 
-/* Buttons: every primary button is orange (--ottu-button, src/css/colors.css). */
+/* Buttons: every primary button is the website's blue (--ottu-button, src/css/colors.css). */
 .button--primary:not(.button--outline) {
   --ifm-button-background-color: var(--ottu-button);
   --ifm-button-border-color: var(--ottu-button);
@@ -111,8 +113,8 @@ html {
   color: var(--ottu-text);
 }
 
-/* Content tabs (language tabs and the like): the active one has a 2px orange
-   outline and orange text, the others are secondary text. */
+/* Content tabs (language tabs and the like): the active one has a 2px blue
+   outline and blue text, the others are secondary text. */
 .markdown .tabs:not(.api-chips) .tabs__item {
   color: var(--ottu-text-secondary);
   border-bottom: 0;
@@ -493,7 +495,7 @@ html {
    Both old aliases (.alert--note / .alert--tip) and correct names are listed. */
 
 /* Notes: one fill for every kind; the bar, icon and title carry the kind
-   colour (Menna's colour system). */
+   colour (src/css/colors.css). */
 .alert {
   --ifm-alert-background-color: var(--ottu-bg-surface);
   --ifm-alert-foreground-color: var(--ottu-text);
@@ -700,7 +702,7 @@ html {
    1. Hide the background <rect> that Mermaid draws behind each label.
       The rect lives as a direct child of <g class="label">, which is a child
       of <g class="edgeLabel"> — so target all three possible selector forms.
-   2. Pin text to neutral so it never picks up --ifm-link-color (orange). */
+   2. Pin text to neutral so it never picks up --ifm-link-color (blue). */
 .docusaurus-mermaid-container .edgeLabel rect,
 .docusaurus-mermaid-container .edgeLabels rect,
 .docusaurus-mermaid-container .label rect {
