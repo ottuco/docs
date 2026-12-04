@@ -40,7 +40,7 @@
   margin-bottom: 1.25rem;
   padding: 4px 14px;
   border-radius: 100px;
-  border: 1px solid var(--ottu-brand);
+  border: 1px solid var(--ottu-link);
   background: var(--ottu-selected);
 }
 
@@ -54,8 +54,8 @@
 }
 
 .heroAccent {
-  /* Orange words in the headline carry text: the link shade, not the brand. */
-  color: var(--ottu-link);
+  /* The highlight word is brand orange, like the website's headline. */
+  color: var(--ottu-brand);
 }
 
 .heroSub {
@@ -144,7 +144,7 @@
 .statValue {
   font-size: 1.5rem;
   font-weight: 700;
-  /* The figures are read, so the text shade of orange. */
+  /* The figures: the website blue. */
   color: var(--ottu-link);
   letter-spacing: -0.5px;
   line-height: 1;

@@ -17,7 +17,7 @@
   gap: 8px;
   margin: 0;
 
-  /* The title carries the kind's colour (Menna's colour system). */
+  /* The title carries the kind's colour (src/css/colors.css). */
   color: var(--ifm-alert-border-color);
   font-family: Poppins;
   font-size: 16px;

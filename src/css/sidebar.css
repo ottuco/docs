@@ -11,8 +11,8 @@
 
 :root {
   --doc-sidebar-width: 320px;
-  /* Colours: src/css/colors.css. Selected item: the orange at 10%, a 3px bar
-     and link-coloured text (Menna's colour system). */
+  /* Colours: src/css/colors.css. Selected item: the link blue at 10%, a 3px
+     bar and link-coloured text. */
   --ottu-sidebar-bg: var(--ottu-bg-page);
   --ottu-sidebar-divider: var(--ottu-border);
   --ottu-sidebar-text-primary: var(--ottu-text);

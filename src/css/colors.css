@@ -1,62 +1,70 @@
-/* The docs' colours: Menna's colour system (Public Docs group, 3 Dec 2026,
-   approved by Dacian; #161111). Every other style reads these variables:
-   a colour changes here and nowhere else.
+/* The docs' colours: the Ottu brand palette as the new website uses it
+   (new.ottu.com, its stylesheet tokens; Dacian, Public Docs group,
+   4 Dec 2026, #161111). Every other style reads these variables: a colour
+   changes here and nowhere else.
 
-   18 colours, each with one job. A component uses the job (`--ottu-link`), never
-   a hex. Light mode in :root, dark mode below. Contrast: every text pair is at
-   least 4.5:1, focus rings and diagram marks at least 3:1. */
+   Each colour has one job. A component uses the job (`--ottu-link`), never a
+   hex. Light mode in :root, dark mode below (the website has no dark mode:
+   dark keeps the same brand colours on dark greys).
+
+   The website's palette: blue #1983BC (deep #126A9C), orange #F57D2D
+   (deep #D85F12), red #ED2833, pink #F093BC (deep #C2477F), green #22C55E
+   (text #15803D), charcoal #302F37 (raised #4A4F57), light grey #F4F4F4,
+   grey #6B7280, lines #D9DEE5 / #ECEEF1. Like the website: blue for buttons
+   and active states, charcoal text, orange for highlight words. */
 
 :root {
   /* Pages and text */
   --ottu-bg-page: #ffffff;
-  --ottu-bg-surface: #f7f7f7; /* table header, notes, URL bar, diagram cards */
-  --ottu-text: #1a1a1a; /* headings and body text */
-  --ottu-text-secondary: #4a4a4a; /* captions, inactive tabs and menu items */
-  --ottu-border: #dadada; /* dividers and box edges */
-  --ottu-border-control: #4a4a4a; /* input and outline-button edges */
+  --ottu-bg-surface: #f4f4f4; /* table header, notes, URL bar, diagram cards */
+  --ottu-text: #302f37; /* headings and body text: charcoal */
+  --ottu-text-secondary: #6b7280; /* captions, inactive tabs and menu items */
+  --ottu-border: #d9dee5; /* dividers and box edges */
+  --ottu-border-control: #302f37; /* input and outline-button edges */
 
-  /* Orange: the brand. The original #f57f20 for graphics and code; darker
-     shades where orange carries text. */
-  --ottu-brand: #f57f20;
-  --ottu-brand-fill: #bd5908; /* darker orange fill: GET label, button hover */
-  --ottu-link: #ac5108; /* links, selected menu item, active tab, warning */
-  --ottu-selected: rgba(245, 127, 32, 0.1); /* selected menu item fill */
+  /* Orange: the brand. Graphics, diagram marks and highlight words in big
+     headings (the website's "every"); never small text on white (2.7:1). */
+  --ottu-brand: #f57d2d;
+  --ottu-brand-fill: #d85f12; /* deep orange fill: GET label */
+
+  /* Blue: links, selected menu item, active tab, step numbers, buttons. */
+  --ottu-link: #1983bc;
+  --ottu-selected: rgba(25, 131, 188, 0.1); /* selected menu item fill */
   --ottu-focus: var(--ottu-link);
 
-  /* Buttons and active step numbers: the link orange with white text, like
-     links (Junaid, 4 Dec 2026): #ac5108 in light mode (5.3:1), #f57f20 in
-     dark mode (2.7:1, below the 4.5:1 text minimum). Hover: #bd5908. */
-  --ottu-button: var(--ottu-link);
+  /* Buttons: the website's primary button, blue with white text,
+     deep blue on hover. */
+  --ottu-button: #1983bc;
   --ottu-button-text: #ffffff;
-  --ottu-button-hover: var(--ottu-brand-fill);
-  --ottu-api: #0a78b0; /* blue labels: POST, API badges, reply arrows */
+  --ottu-button-hover: #126a9c;
+  --ottu-api: #1983bc; /* blue labels: POST, API badges, reply arrows */
   --ottu-on-fill: #ffffff; /* text on every filled button and label */
 
   /* States */
-  --ottu-success: #287f52;
-  --ottu-success-fill: #287f52; /* 200 OK badge */
-  --ottu-error: #b00020;
-  --ottu-error-fill: #b00020; /* DELETE label, 400 badge */
-  --ottu-warning: var(--ottu-link);
-  --ottu-accent: #8e44ad; /* Beta badge, PUT label */
-  --ottu-method-patch: #4a4a4a;
+  --ottu-success: #15803d;
+  --ottu-success-fill: #15803d; /* 200 OK badge */
+  --ottu-error: #ed2833;
+  --ottu-error-fill: #ed2833; /* DELETE label, 400 badge */
+  --ottu-warning: #d85f12;
+  --ottu-accent: #c2477f; /* Beta badge, PUT label: deep pink */
+  --ottu-method-patch: #4a4f57;
 
-  /* Code panel: the same in both modes */
+  /* Code panel: charcoal, the same in both modes */
   --ottu-panel: #302f37;
-  --ottu-panel-text: #f7f7f7;
+  --ottu-panel-text: #f4f4f4;
   --ottu-panel-muted: #b3b3b3;
   --ottu-panel-edge: var(--ottu-border);
 
-  /* Infima, mapped to the jobs above */
-  --ifm-color-primary: var(--ottu-brand);
-  --ifm-color-primary-dark: var(--ottu-brand-fill);
-  --ifm-color-primary-darker: var(--ottu-link);
-  --ifm-color-primary-darkest: var(--ottu-link);
-  --ifm-color-primary-light: var(--ottu-brand);
-  --ifm-color-primary-lighter: var(--ottu-brand);
-  --ifm-color-primary-lightest: var(--ottu-brand);
-  /* Text on an orange fill: dark, white on #f57f20 is under 4.5:1. */
-  --ifm-color-primary-contrast-foreground: #1a1a1a;
+  /* Infima, mapped to the jobs above. Its primary is the website's primary:
+     blue. */
+  --ifm-color-primary: var(--ottu-link);
+  --ifm-color-primary-dark: var(--ottu-button-hover);
+  --ifm-color-primary-darker: var(--ottu-button-hover);
+  --ifm-color-primary-darkest: var(--ottu-button-hover);
+  --ifm-color-primary-light: var(--ottu-link);
+  --ifm-color-primary-lighter: var(--ottu-link);
+  --ifm-color-primary-lightest: var(--ottu-link);
+  --ifm-color-primary-contrast-foreground: #ffffff;
 
   --ifm-background-color: var(--ottu-bg-page);
   --ifm-background-surface-color: var(--ottu-bg-surface);
@@ -78,7 +86,7 @@
   --ifm-color-info-darkest: var(--ottu-text);
   --ifm-color-info-contrast-foreground: var(--ottu-text);
 
-  /* Infima's grey scale, on the 8 neutrals only. */
+  /* Infima's grey scale, on the neutrals only. */
   --ifm-color-emphasis-0: var(--ottu-bg-page);
   --ifm-color-emphasis-100: var(--ottu-bg-surface);
   /* 200 is a border in most of our components (and Infima's TOC edge). */
@@ -103,13 +111,12 @@ html[data-theme="dark"] {
   --ottu-border: #383838;
   --ottu-border-control: #b3b3b3;
 
-  --ottu-link: #f57f20;
+  /* Blue stays the website blue (4.5:1 on the page). */
+  --ottu-warning: #f57d2d;
+  --ottu-success: #22c55e;
+  --ottu-accent: #f093bc;
 
-
-  --ottu-success: #38b172;
-  --ottu-error: #ff5252;
-
-  --ifm-color-emphasis-500: #4a4a4a;
+  --ifm-color-emphasis-500: #4a4f57;
 }
 
 /* Keyboard focus, everywhere. */
@@ -119,12 +126,12 @@ html[data-theme="dark"] {
 }
 
 /* The footer is dark in both modes (footer style "dark" in
-   docusaurus.config.ts): Menna's darkest greys instead of Infima's navy. */
+   docusaurus.config.ts): the website's charcoal instead of Infima's navy. */
 .footer--dark {
-  --ifm-footer-background-color: #1a1a1a;
-  --ifm-footer-color: #b3b3b3;
-  --ifm-footer-link-color: #dadada;
-  --ifm-footer-link-hover-color: #f57f20;
+  --ifm-footer-background-color: #302f37;
+  --ifm-footer-color: rgba(255, 255, 255, 0.78);
+  --ifm-footer-link-color: #ffffff;
+  --ifm-footer-link-hover-color: #f57d2d;
   --ifm-footer-title-color: #ffffff;
 }
 

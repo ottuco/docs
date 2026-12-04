@@ -25,8 +25,8 @@ pre.openapi__method-endpoint {
     font-weight: 700;
     line-height: 20px; /* 142.857% */
 
-    /* Method labels (Menna's colour system): GET orange, POST blue, PUT
-       purple, PATCH grey, DELETE red, all with white text. */
+    /* Method labels (src/css/colors.css): GET deep orange, POST blue,
+       PUT deep pink, PATCH charcoal grey, DELETE red, all with white text. */
     &.badge--primary {
       background: var(--ottu-brand-fill);
       border-color: var(--ottu-brand-fill);
@@ -507,7 +507,7 @@ ul .openapi-schema__list-item {
   position: inherit !important;
 }
 
-/* Links in OpenAPI field descriptions — use Ottu orange, underline matches text color */
+/* Links in OpenAPI field descriptions — the link colour (src/css/colors.css) */
 .openapi-schema__list-item a,
 .openapi-schema__container a,
 .openapi-markdown__details a {
@@ -592,7 +592,7 @@ ul .openapi-schema__list-item {
   background: var(--ottu-method-patch);
 }
 
-/* The active content tab (media type, schema): a 2px orange outline. The
+/* The active content tab (media type, schema): a 2px blue outline. The
    inset ring adds the second pixel without moving the layout. */
 ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime li.tabs__item.openapi-tabs__mime-item.active,
 .openapi-tabs__schema-container ul.openapi-tabs__schema-list-container.tabs li.tabs__item.openapi-tabs__schema-item.active {
@@ -600,7 +600,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime li.tabs__item.opena
   box-shadow: inset 0 0 0 1px var(--ottu-link);
 }
 
-/* "Send API Request": orange like every button. button. beats the theme's
+/* "Send API Request": blue like every button. button. beats the theme's
    own .openapi-explorer__request-btn, which loads later. */
 button.openapi-explorer__request-btn,
 button.openapi-explorer__request-btn:active {
