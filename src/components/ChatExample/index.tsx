@@ -14,9 +14,10 @@
 //   />
 //
 // The messages appear one after another once, as the page loads. Nothing
-// moves with reduced motion, and without scripting (print, text copies) the
-// conversation is simply shown. Colours are jobs from src/css/colors.css; the
-// orange mark is the only brand colour.
+// moves with reduced motion, and without scripting (print) the conversation is
+// simply shown. The page's Markdown copy and the docs MCP leave it out, like
+// other visuals: keep what a reader needs in the page's own text. Colours are
+// jobs from src/css/colors.css; the orange mark is the only brand colour.
 import React from "react";
 import Icon from "@mdi/react";
 import { mdiConnection } from "@mdi/js";

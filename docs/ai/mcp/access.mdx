@@ -10,15 +10,15 @@ import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAsi
 
 # Access & Safety
 
-An AI tool connected to the Ottu MCP acts as you: it sees what your dashboard user sees and can do only what that user may do. Three rules decide every call.
+An AI tool connected to the Ottu MCP acts as you: it sees what your dashboard user sees and can do only what that user may do. Ottu checks two rules on every call, and your AI tool adds a third.
 
 <ReferenceAside>
 
 <ReferenceCard title="The three rules">
 
-1. It reads only, until you allow changes.
-2. It follows your dashboard permissions.
-3. Your AI tool asks you before each change.
+1. **Ottu** lets a connection only read, until you allow changes.
+2. **Ottu** checks your dashboard permissions on every call.
+3. **Your AI tool** asks you before each change, while its approval prompts are on.
 
 </ReferenceCard>
 
@@ -40,7 +40,7 @@ Every tool checks the permissions your dashboard user has, the same way the dash
 
 ## API keys for agents {#api-keys}
 
-An agent that Ottu support has [reviewed](/ai/agents/#your-own-agent) and that runs on your server, with no person to sign in, uses an Ottu API key instead, sent as `Authorization: Api-Key {your_api_key}`. An API key is not limited to reading: it can do whatever its permissions allow. Create a key for each agent with only the [permissions](/developers/reference/api-key-permissions) that agent needs, keep it on your server, and never paste it into a chat. See [Agents](/ai/agents/).
+An agent that Ottu support has [reviewed](/ai/agents/#your-own-agent) and that runs on your server, with no person to sign in, uses an Ottu API key instead, sent to your merchant address as `Authorization: Api-Key {your_api_key}`. Ottu's address does not take API keys. An API key is not limited to reading: it can do whatever its permissions allow. Create a key for each agent with only the [permissions](/developers/reference/api-key-permissions) that agent needs, keep it on your server, and never paste it into a chat. See [Agents](/ai/agents/).
 
 ## Stay in control {#stay-in-control}
 

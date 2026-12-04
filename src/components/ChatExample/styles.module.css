@@ -150,7 +150,8 @@
 
 .change {
   border-color: var(--ottu-warning);
-  color: var(--ottu-warning);
+  /* Orange text is under AA at this size: the border carries the colour. */
+  color: var(--ottu-text);
 }
 
 .ai {

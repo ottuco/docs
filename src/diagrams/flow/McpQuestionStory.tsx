@@ -77,7 +77,7 @@ const steps: StoryStep[] = [
     sub: "Changes only",
     icon: mdiHandBackRightOutline,
     detail:
-      "Before a tool that makes a change, Claude and ChatGPT show you what they are about to send. Nothing happens until you allow it.",
+      "Before a tool that makes a change, Claude and ChatGPT show you what they are about to send and wait for you to allow it, while their approval prompts are on.",
   },
   {
     lane: 0,

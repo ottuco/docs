@@ -34,7 +34,7 @@ import { mdiAccountGroupOutline, mdiMessageProcessingOutline, mdiWhatsapp } from
   }
 >
 
-An agent is an AI tool that works through a task on its own: it decides which Ottu tools to call, calls them one after another, and reports back. Give it a task such as "Check today's expired payments with their connectors", and it finds the payments, runs a [Payment Status Query (PSQ)](/ai/mcp/tools/#payment-status-query) on each, and tells you what changed. It asks you before each change.
+An agent is an AI tool that works through a task on its own: it decides which Ottu tools to call, calls them one after another, and reports back. Give it a task such as "Check today's expired payments with their connectors", and it finds the payments, runs a [Payment Status Query (PSQ)](/ai/mcp/tools/#payment-status-query) on each, and tells you what changed. It asks you before each change while its approval prompts are on.
 
 The Ottu MCP has no model of its own: the agent runs on its own model, and Ottu checks every call against your [dashboard permissions](/ai/mcp/access/#permissions).
 

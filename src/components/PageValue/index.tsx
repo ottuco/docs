@@ -74,6 +74,8 @@ export function ValueInput({
   const [text, setText] = useState<string | null>(null);
   const shown = text ?? stored;
   const invalid = shown !== "" && !isHost(toHost(shown));
+  const message = invalid ? `Type the host only, for example ${example}.` : hint;
+  const hintId = `${id}-hint`;
   return (
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
@@ -89,14 +91,15 @@ export function ValueInput({
         placeholder={example}
         value={shown}
         aria-invalid={invalid}
+        aria-describedby={message ? hintId : undefined}
         onChange={(event) => {
           setText(event.target.value);
           const host = toHost(event.target.value);
           write(name, isHost(host) ? host : "");
         }}
       />
-      <p className={styles.hint}>
-        {invalid ? `Type the host only, for example ${example}.` : hint}
+      <p id={hintId} className={styles.hint}>
+        {message}
       </p>
     </div>
   );
