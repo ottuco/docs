@@ -125,6 +125,7 @@ const links: StoryLink[] = [
   [1, 2],
   [2, 3, "a change"],
   [3, 4],
+  [2, 5, "a question"],
   [4, 5, "calls Ottu"],
   [5, 6],
   [6, 7],

@@ -137,7 +137,6 @@ To activate these, uncomment the relevant sections in `custom.css`.
 | `SchemaItem` | `src/theme/SchemaItem/index.tsx` | Leaf property renderer with anchors |
 | `DocSidebarItem/Category` | `src/theme/DocSidebarItem/Category/` | Sidebar categories with `targetHref` |
 | `Authorization` | `src/theme/ApiExplorer/Authorization/` | API explorer auth form |
-| `NavbarItem/ComponentTypes` | `src/theme/NavbarItem/ComponentTypes.tsx` | Extends navbar with `custom-mcpButton` |
 
 ### Component Pattern
 

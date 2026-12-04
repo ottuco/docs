@@ -72,8 +72,10 @@ export function ValueInput({
   const stored = usePageValue(name);
   // What the reader typed; until they type, the value kept from an earlier visit.
   const [text, setText] = useState<string | null>(null);
+  // The error waits until the reader leaves the field once: a host is not valid while it is half typed.
+  const [left, setLeft] = useState(false);
   const shown = text ?? stored;
-  const invalid = shown !== "" && !isHost(toHost(shown));
+  const invalid = left && shown !== "" && !isHost(toHost(shown));
   const message = invalid ? `Type the host only, for example ${example}.` : hint;
   const hintId = `${id}-hint`;
   return (
@@ -92,6 +94,7 @@ export function ValueInput({
         value={shown}
         aria-invalid={invalid}
         aria-describedby={message ? hintId : undefined}
+        onBlur={() => setLeft(true)}
         onChange={(event) => {
           setText(event.target.value);
           const host = toHost(event.target.value);

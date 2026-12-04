@@ -180,7 +180,8 @@
 .fact dt {
   font-size: 0.75rem;
   font-weight: 400;
-  color: var(--ottu-text-secondary);
+  /* Charcoal: the secondary grey on the surface grey is under AA at this size. */
+  color: var(--ottu-text);
 }
 
 .fact dd {
@@ -196,4 +197,14 @@
   font-size: 0.8rem;
   color: var(--ottu-text-secondary);
   text-align: center;
+}
+
+/* Who says each message, for screen readers only: the layout shows it. */
+.speaker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
