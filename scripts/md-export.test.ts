@@ -68,6 +68,41 @@ test("an EventRow without a title leads with its name, not with an attribute of 
   assert.ok(md.includes("**`payment.paid`** (Fulfil): A purchase succeeded."), md);
 });
 
+test("a multi-line import leaves nothing in the copy", () => {
+  const md = markdownOf('import {\n  mdiCalendarCheck,\n  mdiEmailFastOutline,\n} from "@mdi/js";\n\nAutoPay charges the saved card.');
+  assert.ok(!md.includes("mdiCalendarCheck") && !md.includes("@mdi/js"), md);
+  assert.ok(md.includes("AutoPay charges the saved card."), md);
+});
+
+test("a UseCase becomes a list item with its title, its text and its link", () => {
+  const md = markdownOf(
+    '<UseCases>\n  <UseCase icon={mdiWhatsapp} title="Ottu\'s assistant on WhatsApp" href="/resources/#contact" cta="Coming soon, as a preview">Ask Ottu from your phone.</UseCase>\n</UseCases>',
+  );
+  assert.ok(md.includes("- **Ottu's assistant on WhatsApp**: Ask Ottu from your phone. ([Coming soon, as a preview](/resources/#contact))"), md);
+});
+
+test("a Link keeps its text and its target", () => {
+  const md = markdownOf('<Link className="button button--primary" to="/ai/mcp/#connect-your-ai-tool">Connect your AI tool</Link>');
+  assert.ok(md.includes("[Connect your AI tool](/ai/mcp/#connect-your-ai-tool)"), md);
+});
+
+test("an EventGroup keeps its title above its rows", () => {
+  const md = markdownOf('<EventGroup title="Payment events">\n<EventRow id="payment-paid" name="payment.paid" when="The customer paid." action="Fulfil" />\n</EventGroup>');
+  assert.ok(md.includes("**Payment events**\n\n**`payment.paid`** (Fulfil): The customer paid."), md);
+});
+
+test("a Comparison becomes a table of its rows", () => {
+  const md = markdownOf(
+    '<Comparison\n  withTitle="Your merchant address"\n  withoutTitle="Ottu\'s address"\n  rows={[\n    { label: "Reads your payments", withOk: true, withoutOk: true },\n    { label: "Makes the changes you allow", withOk: true, withoutOk: "Coming soon" },\n    { label: "One address for all your merchants", withOk: false, withoutOk: true },\n  ]}\n/>',
+  );
+  assert.ok(
+    md.includes(
+      "| | Your merchant address | Ottu's address |\n|---|---|---|\n| Reads your payments | Yes | Yes |\n| Makes the changes you allow | Yes | Coming soon |\n| One address for all your merchants | No | Yes |",
+    ),
+    md,
+  );
+});
+
 test("a ValueCode's code is copied as written: an import line, a {#id} and a <div> stay", () => {
   const md = markdownOf('<ValueCode language="js" template={`import { x } from "y";\nconst a = "{#b}";\nconst c = "<div>";`} />');
   assert.ok(md.includes('```js\nimport { x } from "y";\nconst a = "{#b}";\nconst c = "<div>";\n```'), md);
