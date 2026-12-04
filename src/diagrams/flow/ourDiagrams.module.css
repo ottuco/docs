@@ -65,17 +65,12 @@
 /* Our copy of the buttons. The tokens are the diagram's (FlowDiagram
    styles.module.css), so the chips look the same. */
 .controls {
-  --o-bg: var(--ifm-background-color);
-  --o-border: var(--ifm-color-emphasis-400);
-  --o-text-2: var(--ifm-font-color-secondary);
-  --o-primary: #f27e20;
-  --o-primary-soft: #fff3e8;
+  --o-bg: var(--ottu-bg-page);
+  --o-border: var(--ottu-border);
+  --o-text-2: var(--ottu-text-secondary);
+  --o-primary: var(--ottu-link);
+  --o-primary-soft: var(--ottu-selected);
   margin: 0 0 var(--ifm-leading);
-}
-
-:global(html[data-theme="dark"]) .controls {
-  --o-bg: var(--ifm-background-surface-color);
-  --o-primary-soft: #3a2614;
 }
 
 .controlGroup + .controlGroup {
@@ -121,7 +116,7 @@
 
 .storyStep:hover,
 .storyStep:focus-visible {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .storyStep:focus-visible {

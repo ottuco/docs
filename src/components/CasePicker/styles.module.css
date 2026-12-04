@@ -54,28 +54,19 @@
 
 .chip:hover {
   border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary-darker);
+  color: var(--ottu-link);
 }
 
 .chip:focus-visible {
-  outline: 2px solid var(--ifm-color-primary);
+  outline: 2px solid var(--ottu-focus);
   outline-offset: 2px;
 }
 
 .chip[aria-pressed="true"] {
-  border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary-darkest);
-  background: rgba(242, 126, 32, 0.12);
+  border-color: var(--ottu-link);
+  color: var(--ottu-link);
+  background: var(--ottu-selected);
   font-weight: 600;
-}
-
-:global(html[data-theme="dark"]) .chip:hover {
-  color: var(--ifm-color-primary-lighter);
-}
-
-:global(html[data-theme="dark"]) .chip[aria-pressed="true"] {
-  color: var(--ifm-color-primary-lightest);
-  background: rgba(242, 126, 32, 0.16);
 }
 
 .caseTitle {
@@ -136,10 +127,6 @@
 }
 
 .code > span.hit {
-  background: rgba(242, 126, 32, 0.12);
-  box-shadow: inset 3px 0 0 var(--ifm-color-primary);
-}
-
-:global(html[data-theme="dark"]) .code > span.hit {
-  background: rgba(242, 126, 32, 0.18);
+  background: var(--ottu-code-mark);
+  box-shadow: inset 3px 0 0 var(--ottu-code-mark-line);
 }

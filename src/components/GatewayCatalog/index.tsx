@@ -71,17 +71,10 @@ function readList<T extends string>(params: URLSearchParams, key: string, allowe
 
 // ── Logo fallback ────────────────────────────────────
 
+// Neutral initial in place of a missing logo; colours in styles.module.css.
 function LogoFallback({ name }: { name: string }) {
-  const hue =
-    [...name].reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360;
   return (
-    <div
-      className={styles.logoFallback}
-      style={{
-        backgroundColor: `hsl(${hue}, 65%, 94%)`,
-        color: `hsl(${hue}, 45%, 42%)`,
-      }}
-    >
+    <div className={styles.logoFallback}>
       {name.charAt(0).toUpperCase()}
     </div>
   );

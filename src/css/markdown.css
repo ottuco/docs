@@ -3,7 +3,7 @@
   margin-top: 0;
   margin-bottom: 16px;
 
-  color: #302f37;
+  color: var(--ottu-text);
 
   /* Headline 1 */
   font-family: Poppins;
@@ -18,7 +18,7 @@
   margin-top: 32px;
   margin-bottom: 16px;
 
-  color: #302f37;
+  color: var(--ottu-text);
 
   /* Subheading 3 */
   font-family: Poppins;
@@ -33,7 +33,7 @@
   margin-top: 32px;
   margin-bottom: 16px;
 
-  color: #302f37;
+  color: var(--ottu-text);
 
   /* Subheading 3 */
   font-family: Poppins;
@@ -47,7 +47,7 @@
   margin-top: 0;
   margin-bottom: 16px;
 
-  color: #4a4a4a;
+  color: var(--ottu-text);
 
   /* Basic text */
   font-family: Poppins;

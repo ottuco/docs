@@ -11,33 +11,21 @@
 
 :root {
   --doc-sidebar-width: 320px;
-  --ottu-sidebar-bg: #ffffff;
-  --ottu-sidebar-divider: rgba(218, 218, 218, 0.5);
-  --ottu-sidebar-text-primary: #1a1a1a;
-  --ottu-sidebar-text-secondary: #4a4a4a;
-  --ottu-sidebar-text-muted: #8e8e93;
-  --ottu-sidebar-tree-border: #dadada;
-  --ottu-sidebar-tree-border-strong: #1a1a1a;
-  /* Accent matches --ifm-color-primary (#f27e20 = rgb(242,126,32)),
-     keeping the active-leaf text/border in sync with the accent bg. */
-  --ottu-sidebar-accent: #f27e20;
-  --ottu-sidebar-accent-bg: rgba(242, 126, 32, 0.08);
-  --ottu-sidebar-hover-bg: rgba(48, 47, 55, 0.04);
+  /* Colours: src/css/colors.css. Selected item: the orange at 10%, a 3px bar
+     and link-coloured text (Menna's colour system). */
+  --ottu-sidebar-bg: var(--ottu-bg-page);
+  --ottu-sidebar-divider: var(--ottu-border);
+  --ottu-sidebar-text-primary: var(--ottu-text);
+  --ottu-sidebar-text-secondary: var(--ottu-text-secondary);
+  --ottu-sidebar-text-muted: var(--ottu-text-secondary);
+  --ottu-sidebar-tree-border: var(--ottu-border);
+  --ottu-sidebar-tree-border-strong: var(--ottu-text);
+  --ottu-sidebar-accent: var(--ottu-link);
+  --ottu-sidebar-accent-bg: var(--ottu-selected);
+  --ottu-sidebar-hover-bg: var(--ottu-bg-surface);
 
   /* Neutralize Infima's default active fill — we paint our own. */
   --ifm-menu-color-background-active: transparent;
-}
-
-html[data-theme="dark"] {
-  --ottu-sidebar-bg: #0f1117;
-  --ottu-sidebar-divider: #1e2939;
-  --ottu-sidebar-text-primary: #ffffff;
-  --ottu-sidebar-text-secondary: #c7cad1;
-  --ottu-sidebar-text-muted: #c7cad1;
-  --ottu-sidebar-tree-border: #2a3140;
-  --ottu-sidebar-tree-border-strong: #ffffff;
-  --ottu-sidebar-accent-bg: rgba(242, 126, 32, 0.12);
-  --ottu-sidebar-hover-bg: rgba(255, 255, 255, 0.04);
 }
 
 /* ── Shell ─────────────────────────────────────────────────── */
@@ -180,6 +168,7 @@ html[data-theme="dark"] {
 .theme-doc-sidebar-item-link-level-2 > .menu__link.menu__link--active {
   color: var(--ottu-sidebar-accent) !important;
   background: var(--ottu-sidebar-accent-bg) !important;
+  box-shadow: inset 3px 0 0 var(--ottu-sidebar-accent);
 }
 
 /* Nested lists indent to form the tree rail */
@@ -254,7 +243,7 @@ html[data-theme="dark"] {
 .theme-doc-sidebar-item-link-level-4 > .menu__link.menu__link--active,
 .theme-doc-sidebar-item-link-level-5 > .menu__link.menu__link--active {
   color: var(--ottu-sidebar-accent) !important;
-  border-left: 2px solid var(--ottu-sidebar-accent);
+  border-left: 3px solid var(--ottu-sidebar-accent);
   background: var(--ottu-sidebar-accent-bg) !important;
 }
 

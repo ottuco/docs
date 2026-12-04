@@ -10,16 +10,11 @@
 /* Individual item card */
 .item {
   counter-increment: faq-counter;
-  border: 1px solid #dadada;
+  border: 1px solid var(--ottu-border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--ottu-bg-page);
   overflow: hidden;
   transition: border-color 0.15s ease;
-}
-
-[data-theme="dark"] .item {
-  background: #171a21;
-  border-color: #1e2939;
 }
 
 /* Trigger button — full-width clickable row */
@@ -42,13 +37,9 @@
   font-family: "Poppins", system-ui, sans-serif;
   font-size: 1rem;
   font-weight: 600;
-  color: #302f37;
+  color: var(--ottu-text);
   min-width: 1.75rem;
   transition: color 0.15s ease;
-}
-
-[data-theme="dark"] .trigger::before {
-  color: #e5e7eb;
 }
 
 /* Question text */
@@ -57,7 +48,7 @@
   font-family: "Poppins", system-ui, sans-serif;
   font-size: 1rem;
   font-weight: 700;
-  color: #302f37;
+  color: var(--ottu-text);
   line-height: 1.5;
   transition: color 0.15s ease;
 }
@@ -71,18 +62,10 @@
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.875em;
   font-weight: 600;
-  background: rgba(48, 47, 55, 0.08);
+  background: var(--ottu-bg-surface);
   border-radius: 4px;
   padding: 1px 5px;
   color: inherit;
-}
-
-[data-theme="dark"] .question {
-  color: #e5e7eb;
-}
-
-[data-theme="dark"] .question code {
-  background: rgba(255, 255, 255, 0.1);
 }
 
 /* Chevron icon — CSS triangle */
@@ -93,7 +76,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #302f37;
+  color: var(--ottu-text);
   transition:
     transform 0.2s ease,
     color 0.15s ease;
@@ -109,14 +92,10 @@
   transform: rotate(45deg) translate(-2px, 2px);
 }
 
-[data-theme="dark"] .chevron {
-  color: #e5e7eb;
-}
-
 /* Open state — question and counter turn orange, chevron rotates */
 .open .trigger::before,
 .open .question {
-  color: #f27e20;
+  color: var(--ottu-link);
 }
 
 .open .chevron {
@@ -131,16 +110,11 @@
   font-family: "Poppins", system-ui, sans-serif;
   font-size: 0.875rem;
   font-weight: 400;
-  color: #4a4a4a;
+  /* The answer is body text, not a caption. */
+  color: var(--ottu-text);
   line-height: 1.6;
-  border-top: 1px solid #dadada;
-  background: #f9fafb;
-}
-
-[data-theme="dark"] .answer {
-  color: #e5e7eb;
-  border-top-color: #1e2939;
-  background: #171a21;
+  border-top: 1px solid var(--ottu-border);
+  background: var(--ottu-bg-surface);
 }
 
 /* Override .markdown p global rule */

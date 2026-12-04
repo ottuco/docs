@@ -16,5 +16,5 @@ p.readingTime .guide {
 }
 
 p.readingTime .guide:hover {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }

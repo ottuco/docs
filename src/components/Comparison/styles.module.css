@@ -1,4 +1,5 @@
-/* Ottu tokens only: accent #0B82BE plus Infima neutrals (theme-aware).
+/* Colours from src/css/colors.css: neutrals, an orange eyebrow (text, so the
+   link shade) and a surface tint down the Ottu column.
    No outer border or box: thin row separators only. */
 
 /* The eyebrow is a <p> inside .markdown. `.markdown p` is (0,1,1) and
@@ -11,7 +12,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #0b82be;
+  color: var(--ottu-link);
 }
 
 /* The heading right after the eyebrow is centered with it. */
@@ -23,7 +24,7 @@
   max-width: 34rem;
   margin: 0 auto 1.5rem;
   text-align: center;
-  color: var(--ifm-color-emphasis-600);
+  color: var(--ottu-text-secondary);
 }
 
 .table {
@@ -40,7 +41,7 @@
 .cell {
   display: flex;
   align-items: center;
-  border-top: 1px solid var(--ifm-color-emphasis-200);
+  border-top: 1px solid var(--ottu-border);
 }
 
 .row:first-child > * {
@@ -49,7 +50,7 @@
 
 .label {
   padding: 1.1rem 0.75rem 1.1rem 0;
-  color: var(--ifm-color-emphasis-700);
+  color: var(--ottu-text-secondary);
   font-weight: 400;
 }
 
@@ -63,7 +64,7 @@
 
 .headName {
   font-weight: 600;
-  color: var(--ifm-heading-color);
+  color: var(--ottu-text);
 }
 
 .cell {
@@ -73,7 +74,7 @@
 
 /* Continuous tint down the whole product column (rows have no gaps). */
 .tint {
-  background: rgba(11, 130, 190, 0.07);
+  background: var(--ottu-bg-surface);
 }
 
 .cta {
@@ -84,22 +85,22 @@
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
-  background: var(--ifm-color-emphasis-900);
-  color: var(--ifm-background-color);
+  background: var(--ottu-button);
+  color: var(--ottu-button-text);
 }
 
 .cta:hover {
   text-decoration: none;
-  color: var(--ifm-background-color);
-  opacity: 0.85;
+  color: var(--ottu-button-text);
+  background: var(--ottu-button-hover);
 }
 
 .yes {
-  color: var(--ifm-color-emphasis-900);
+  color: var(--ottu-text);
 }
 
 .no {
-  color: var(--ifm-color-emphasis-600);
+  color: var(--ottu-text-secondary);
 }
 
 /* 375px: keep three columns; the label wraps, icons stay centered. */
@@ -125,5 +126,5 @@
 
 .legend {
   font-size: 0.875rem;
-  color: var(--ifm-color-emphasis-600);
+  color: var(--ottu-text-secondary);
 }

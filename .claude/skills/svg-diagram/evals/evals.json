@@ -6,7 +6,7 @@
     "Both SVGs are well-formed XML",
     "Light and dark differ only inside the <style> block (theme parity)",
     "Uses Poppins; the string 'Inter' never appears",
-    "Accent is Ottu blue #0B82BE; no orange/green/pink node fills",
+    "Accent is the Ottu orange (var(--ottu-brand-fill)); no hex colours, no green/blue/pink node fills",
     "Restraint: at most 2 accent nodes and at most 1 danger node",
     "Accessibility: role='img' with a non-empty <title> and <desc>",
     "Root <svg> scales (has viewBox, no width/height)",
@@ -17,7 +17,7 @@
       "id": 1,
       "name": "webhook-hmac-flow",
       "prompt": "Our webhooks overview page is all text and could really use a diagram. Can you add one that shows how a signed webhook works end to end: Ottu POSTs a payment-outcome event to the merchant's webhook_url, the event carries an HMAC-SHA256 signature, and the merchant recomputes and verifies that signature before trusting the payload, then responds 200 OK. It should look like the diagram on our architecture page and work in dark mode too.",
-      "expected_output": "A light+dark pair of SVGs in Ottu's restrained style: neutral nodes for Ottu's webhook sender and the merchant receiver, the HMAC signature/verification given appropriate emphasis, a solid POST arrow and a 200 OK response, Poppins, #0B82BE accent, accessibility block, and the <ThemedImage> snippet. Light and dark differ only in <style>.",
+      "expected_output": "One inline SVG in Ottu's restrained style: neutral nodes for Ottu's webhook sender and the merchant receiver, the HMAC signature/verification given appropriate emphasis, a solid POST arrow and a 200 OK response, Poppins, the orange accent as var(--ottu-brand-fill), only var(--ottu-…) colours, an accessibility block, and the <Diagram> module. No dark rules: the page variables handle dark mode.",
       "files": [],
       "expectations": ["Represents the HMAC signature / verification step"]
     },

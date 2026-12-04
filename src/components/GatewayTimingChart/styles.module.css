@@ -83,43 +83,46 @@
 
 /* ── Color tiers — single neutral scheme, accent on numbers only ── */
 
-/* Minutes badge: accent color signals timing urgency */
-/* Fast: 6-8 min — teal */
+/* Minutes badge: a fill per tier, green to red, the minutes number carrying
+   the meaning. Standard is neutral (the text colour as fill). Moderate uses
+   the orange fill, not --ottu-warning: that is #f57f20 in dark mode and
+   cannot carry white text. */
+/* Fast: 6-8 min */
 .tierFast .minutes {
-  background: #0d9488;
-  color: #fff;
+  background: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
 }
-/* Standard: 10-11 min — Ottu blue */
+/* Standard: 10-11 min */
 .tierStandard .minutes {
-  background: #0b82be;
-  color: #fff;
+  background: var(--ottu-text);
+  color: var(--ottu-bg-page);
 }
-/* Moderate: 15-20 min — Ottu orange */
+/* Moderate: 15-20 min */
 .tierModerate .minutes {
-  background: #f27e20;
-  color: #fff;
+  background: var(--ottu-brand-fill);
+  color: var(--ottu-on-fill);
 }
-/* Slow: 28-31 min — warm red */
+/* Slow: 28-31 min */
 .tierSlow .minutes {
-  background: #dc2626;
-  color: #fff;
+  background: var(--ottu-error-fill);
+  color: var(--ottu-on-fill);
 }
 
 .tierFast .bar,
 .tierStandard .bar,
 .tierModerate .bar,
 .tierSlow .bar {
-  background: #f2f2f2;
-  border-left-color: #bfbfbf;
-  color: var(--ifm-heading-color);
+  background: var(--ottu-bg-surface);
+  border-left-color: var(--ottu-border);
+  color: var(--ottu-text);
 }
 
 .tierFast .gateway,
 .tierStandard .gateway,
 .tierModerate .gateway,
 .tierSlow .gateway {
-  background: #e5e5e5;
-  color: #4a4a4a;
+  background: var(--ottu-border);
+  color: var(--ottu-text-secondary);
 }
 
 /* ── N/A section ─────────────────────────────────────── */
@@ -157,47 +160,6 @@
   background: var(--ifm-global-border-color);
   color: var(--ifm-font-color-base);
   opacity: 0.6;
-}
-
-/* ── Dark mode ───────────────────────────────────────── */
-/* Minutes badge: same accent in dark mode */
-[data-theme="dark"] .tierFast .minutes {
-  background: #0d9488;
-}
-[data-theme="dark"] .tierStandard .minutes {
-  background: #0b82be;
-}
-[data-theme="dark"] .tierModerate .minutes {
-  background: #f27e20;
-}
-[data-theme="dark"] .tierSlow .minutes {
-  background: #dc2626;
-}
-
-[data-theme="dark"] .tierFast .bar,
-[data-theme="dark"] .tierStandard .bar,
-[data-theme="dark"] .tierModerate .bar,
-[data-theme="dark"] .tierSlow .bar {
-  background: #1e2939;
-  border-left-color: #374151;
-}
-
-[data-theme="dark"] .tierFast .gateway,
-[data-theme="dark"] .tierStandard .gateway,
-[data-theme="dark"] .tierModerate .gateway,
-[data-theme="dark"] .tierSlow .gateway {
-  background: #2d3748;
-  color: #d1d5dc;
-}
-
-[data-theme="dark"] .noInquiry {
-  background: #171a21;
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .noInquiryPill {
-  background: #1e2939;
-  color: #9ca3af;
 }
 
 /* ── Responsive ──────────────────────────────────────── */

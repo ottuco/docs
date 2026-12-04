@@ -21,7 +21,7 @@
   background: linear-gradient(
     to bottom,
     var(--ifm-global-border-color) 0%,
-    rgba(242, 126, 32, 0.3) 50%,
+    color-mix(in srgb, var(--ottu-brand) 30%, transparent) 50%,
     var(--ifm-global-border-color) 100%
   );
 }
@@ -64,19 +64,21 @@
 }
 
 .nodeActive {
-  background: #f27e20;
-  color: #fff;
-  border: 2px solid #f27e20;
+  /* Step markers as in AutoPayDemo: active = orange fill, done = green fill. */
+  background: var(--ottu-link);
+  color: var(--ottu-on-fill);
+  border: 2px solid var(--ottu-link);
+  /* The glow is a graphic: the brand orange, faded. */
   box-shadow:
     0 0 0 4px var(--ifm-background-color),
-    0 0 20px rgba(242, 126, 32, 0.35);
+    0 0 20px color-mix(in srgb, var(--ottu-brand) 35%, transparent);
   animation: nodePulse 2s ease-in-out infinite;
 }
 
 .nodeDone {
-  background: #22c55e;
-  color: #fff;
-  border: 2px solid #22c55e;
+  background: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
+  border: 2px solid var(--ottu-success-fill);
 }
 
 @keyframes nodePulse {
@@ -84,12 +86,12 @@
   100% {
     box-shadow:
       0 0 0 4px var(--ifm-background-color),
-      0 0 16px rgba(242, 126, 32, 0.25);
+      0 0 16px color-mix(in srgb, var(--ottu-brand) 25%, transparent);
   }
   50% {
     box-shadow:
       0 0 0 4px var(--ifm-background-color),
-      0 0 28px rgba(242, 126, 32, 0.45);
+      0 0 28px color-mix(in srgb, var(--ottu-brand) 45%, transparent);
   }
 }
 
@@ -103,9 +105,9 @@
 }
 
 .cardActive {
-  border-color: rgba(242, 126, 32, 0.4);
+  border-color: color-mix(in srgb, var(--ottu-brand) 40%, transparent);
   box-shadow:
-    0 4px 24px rgba(242, 126, 32, 0.08),
+    0 4px 24px color-mix(in srgb, var(--ottu-brand) 8%, transparent),
     0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
@@ -120,7 +122,7 @@
 
 .cardDoneExpanded {
   opacity: 1;
-  border-color: rgba(34, 197, 94, 0.35);
+  border-color: color-mix(in srgb, var(--ottu-success) 35%, transparent);
 }
 
 /* ── Card header ─────────────────────────────────────── */
@@ -138,11 +140,7 @@
 }
 
 .cardHeaderDone:hover {
-  background: rgba(0, 0, 0, 0.02);
-}
-
-[data-theme="dark"] .cardHeaderDone:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ottu-bg-surface);
 }
 
 .cardTitle {
@@ -159,8 +157,7 @@
 
 .cardSubtitle {
   font-size: 13px;
-  color: var(--ifm-font-color-base);
-  opacity: 0.6;
+  color: var(--ottu-text-secondary);
   margin: 4px 0 0 0;
 }
 
@@ -176,7 +173,7 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: #22c55e;
+  color: var(--ottu-success);
   letter-spacing: 0.3px;
   text-transform: uppercase;
 }
@@ -204,7 +201,8 @@
   margin: 16px 0;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(142, 142, 147, 0.12);
+  /* Code colours: src/css/brand-code.css. */
+  border: 1px solid var(--ottu-panel-edge);
 }
 
 .apiPanelHeader {
@@ -216,16 +214,16 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: #9ca3af;
-  background: #1e1e36;
+  color: var(--ottu-code-comment);
+  background: var(--ottu-code-background);
 }
 
 .apiPanelCopy {
   padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--ottu-code-line);
   border-radius: 4px;
   background: transparent;
-  color: #9ca3af;
+  color: var(--ottu-code-comment);
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
@@ -235,23 +233,23 @@
 }
 
 .apiPanelCopy:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #e5e7eb;
+  background: var(--ottu-code-line);
+  color: var(--ottu-code-plain);
 }
 
 .apiPanelBody {
   padding: 16px;
-  background: var(--ifm-background-surface-color);
+  background: var(--ottu-code-background);
   max-height: 320px;
   overflow-y: auto;
 }
 
 .apiPanelBody pre {
   margin: 0;
-  background: var(--ifm-code-background);
+  background: transparent;
   font-size: 12.5px;
   line-height: 1.6;
-  color: var(--ifm-code-color);
+  color: var(--ottu-code-plain);
   white-space: pre-wrap;
   word-break: break-word;
   font-family: "Consolas", "Monaco", "Courier New", monospace;
@@ -282,14 +280,14 @@
 }
 
 .pathCard:hover {
-  border-color: #f27e20;
+  border-color: var(--ottu-brand);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(242, 126, 32, 0.1);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ottu-brand) 10%, transparent);
 }
 
 .pathCardSelected {
-  border-color: #f27e20;
-  background: rgba(242, 126, 32, 0.04);
+  border-color: var(--ottu-brand);
+  background: var(--ottu-selected);
 }
 
 .pathIcon {
@@ -308,8 +306,7 @@
 
 .pathDescription {
   font-size: 12px;
-  color: var(--ifm-font-color-base);
-  opacity: 0.6;
+  color: var(--ottu-text-secondary);
   margin: 0;
   line-height: 1.5;
 }
@@ -326,8 +323,8 @@
   padding: 10px 28px;
   border: none;
   border-radius: 8px;
-  background: #f27e20;
-  color: #fff;
+  background: var(--ottu-button);
+  color: var(--ottu-button-text);
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -339,9 +336,9 @@
 }
 
 .primaryBtn:hover {
-  background: #da711d;
+  background: var(--ottu-button-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(242, 126, 32, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .primaryBtn:disabled {
@@ -353,10 +350,10 @@
 
 .secondaryBtn {
   padding: 10px 24px;
-  border: 1px solid var(--ifm-global-border-color);
+  border: 1px solid var(--ottu-border-control);
   border-radius: 8px;
   background: transparent;
-  color: var(--ifm-heading-color);
+  color: var(--ottu-text);
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -365,7 +362,7 @@
 }
 
 .secondaryBtn:hover {
-  background: var(--ifm-background-surface-color);
+  background: var(--ottu-bg-surface);
 }
 
 /* ── Spinner ─────────────────────────────────────────── */
@@ -373,8 +370,9 @@
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #fff;
+  /* On the API button's fill. */
+  border: 2px solid color-mix(in srgb, var(--ottu-on-fill) 30%, transparent);
+  border-top-color: var(--ottu-on-fill);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -420,7 +418,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #f27e20;
+  color: var(--ottu-link);
   margin: 0 0 4px 0;
 }
 
@@ -434,8 +432,7 @@
 
 .pgParamDescription {
   font-size: 11px;
-  color: var(--ifm-font-color-base);
-  opacity: 0.6;
+  color: var(--ottu-text-secondary);
   margin: 4px 0 0 0;
 }
 
@@ -464,7 +461,7 @@
   height: 400px;
   background: radial-gradient(
     circle,
-    rgba(242, 126, 32, 0.06) 0%,
+    var(--ottu-selected) 0%,
     transparent 70%
   );
   pointer-events: none;
@@ -541,8 +538,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #22c55e;
-  color: #ffffff;
+  background: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
   margin-bottom: 8px;
 }
 
@@ -570,14 +567,14 @@
   padding: 40px 24px;
   text-align: center;
   gap: 12px;
-  border: 1px solid #ed2833;
+  border: 1px solid var(--ottu-error);
   border-radius: 12px;
   margin: 16px 0;
-  background: rgba(237, 40, 51, 0.04);
+  background: var(--ottu-bg-surface);
 }
 
 .errorIcon {
-  color: #ed2833;
+  color: var(--ottu-error);
 }
 
 .errorMessage {
@@ -601,8 +598,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: var(--ifm-font-color-base);
-  opacity: 0.5;
+  color: var(--ottu-text-secondary);
 }
 
 .carouselViewport {
@@ -620,7 +616,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid var(--ifm-global-border-color);
+  /* A button: the control edge. */
+  border: 1px solid var(--ottu-border-control);
   background: var(--ifm-background-color);
   color: var(--ifm-font-color-base);
   display: flex;
@@ -632,9 +629,9 @@
 }
 
 .carouselArrow:hover {
-  border-color: #f27e20;
-  color: #f27e20;
-  box-shadow: 0 2px 8px rgba(242, 126, 32, 0.15);
+  border-color: var(--ottu-brand);
+  color: var(--ottu-brand);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ottu-brand) 15%, transparent);
 }
 
 .carouselTrack {
@@ -678,10 +675,10 @@
 }
 
 .carouselCountryCodeActive {
-  border-color: #f27e20;
+  border-color: var(--ottu-brand);
   box-shadow:
-    0 0 0 3px rgba(242, 126, 32, 0.15),
-    0 4px 16px rgba(242, 126, 32, 0.12);
+    0 0 0 3px color-mix(in srgb, var(--ottu-brand) 15%, transparent),
+    0 4px 16px color-mix(in srgb, var(--ottu-brand) 12%, transparent);
   transform: scale(1.05);
 }
 
@@ -702,9 +699,9 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: #f27e20;
-  background: rgba(242, 126, 32, 0.08);
-  border: 1px solid rgba(242, 126, 32, 0.2);
+  color: var(--ottu-link);
+  background: var(--ottu-selected);
+  border: 1px solid color-mix(in srgb, var(--ottu-brand) 20%, transparent);
   transition: all 0.3s ease;
 }
 
@@ -717,8 +714,7 @@
 
 .carouselHint {
   font-size: 12px;
-  color: var(--ifm-font-color-base);
-  opacity: 0.45;
+  color: var(--ottu-text-secondary);
   margin: 0;
 }
 
@@ -764,84 +760,4 @@
   .carouselViewport {
     max-width: 320px;
   }
-}
-
-/* ── Dark mode overrides ─────────────────────────────── */
-[data-theme="dark"] .card {
-  background: #171a21;
-}
-
-[data-theme="dark"] .cardActive {
-  border-color: rgba(242, 126, 32, 0.5);
-  box-shadow:
-    0 4px 24px rgba(242, 126, 32, 0.12),
-    0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="dark"] .hero {
-  background: linear-gradient(135deg, #0f1117 0%, #171a21 100%);
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .completeCard {
-  background: linear-gradient(135deg, #0f1117 0%, #171a21 100%);
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .pathCard {
-  background: #171a21;
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .pathCard:hover {
-  border-color: #f27e20;
-  box-shadow: 0 8px 24px rgba(242, 126, 32, 0.15);
-}
-
-[data-theme="dark"] .pgParam {
-  background: #171a21;
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .errorCard {
-  background: rgba(237, 40, 51, 0.08);
-  border-color: rgba(237, 40, 51, 0.4);
-}
-
-[data-theme="dark"] .carouselArrow {
-  background: #171a21;
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .carouselArrow:hover {
-  border-color: #f27e20;
-  color: #f27e20;
-}
-
-[data-theme="dark"] .carouselCountryCode {
-  background: #171a21;
-  border-color: #1e2939;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="dark"] .carouselCountryCodeActive {
-  border-color: #f27e20;
-  box-shadow:
-    0 0 0 3px rgba(242, 126, 32, 0.2),
-    0 4px 16px rgba(242, 126, 32, 0.15);
-}
-
-[data-theme="dark"] .carouselCurrencyBadge {
-  background: rgba(242, 126, 32, 0.12);
-  border-color: rgba(242, 126, 32, 0.25);
-}
-
-[data-theme="dark"] .node {
-  box-shadow: 0 0 0 4px #0f1117;
-}
-
-[data-theme="dark"] .nodeActive {
-  box-shadow:
-    0 0 0 4px #0f1117,
-    0 0 20px rgba(242, 126, 32, 0.4);
 }

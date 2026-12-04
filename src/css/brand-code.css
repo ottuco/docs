@@ -1,7 +1,7 @@
-/* The one code palette of the docs (Dacian, 2026-12-02: the colours Gerges made
-   for the webhook pages, on every page; #160604, #161111): charcoal text and
-   orange for what structures the code, on the site's light grey code box. No
-   other colour. Dark mode has its own values.
+/* The one code palette of the docs (Menna's colour system, approved by Dacian
+   on 3 Dec 2026; #161111): the charcoal panel #302f37 in both modes, light
+   text, Ottu orange for what structures the code, comments in grey. No green.
+   The colours come from src/css/colors.css.
 
    How it works: the Prism themes (src/prism/brandThemes.ts) write every token
    colour, and the code box background, as var(--ottu-code-<role>). This file
@@ -9,14 +9,18 @@
    prompt) reads the same variables, so a colour changes here and nowhere
    else. */
 :root {
-  --ottu-code-background: var(--ifm-code-background);
-  --ottu-code-line: var(--ifm-color-emphasis-300);
-  --ottu-code-plain: #302f37;
-  --ottu-code-value: var(--ottu-code-plain);
-  --ottu-code-accent: var(--ifm-color-primary-dark);
-  --ottu-code-comment: #6b6b73;
-  --ottu-code-mark: rgba(242, 126, 32, 0.14);
-  --ottu-code-mark-line: var(--ifm-color-primary-dark);
+  --ottu-code-background: var(--ottu-panel);
+  /* Lines inside the panel (under a label, around Copy). */
+  --ottu-code-line: #4a4a4a;
+  --ottu-code-plain: var(--ottu-panel-text);
+  /* Numbers, true/false and null: plain until Menna picks their colour. */
+  --ottu-code-value: var(--ottu-panel-text);
+  --ottu-code-accent: var(--ottu-brand);
+  --ottu-code-comment: var(--ottu-panel-muted);
+  /* A marked line: lighter than the panel, with an orange bar. An orange fill
+     would sit under the orange keys and blur them. */
+  --ottu-code-mark: rgba(255, 255, 255, 0.09);
+  --ottu-code-mark-line: var(--ottu-brand);
 
   --ottu-code-comment-style: italic;
   --ottu-code-plain-style: normal;
@@ -26,14 +30,6 @@
   --docusaurus-highlighted-code-line-bg: var(--ottu-code-mark);
 }
 
-html[data-theme="dark"] {
-  --ottu-code-plain: var(--ifm-code-color);
-  --ottu-code-accent: var(--ifm-color-primary);
-  --ottu-code-comment: #9aa0aa;
-  --ottu-code-mark: rgba(242, 126, 32, 0.22);
-  --ottu-code-mark-line: var(--ifm-color-primary);
-}
-
 /* The site's inline code style (.markdown code in custom.css) also paints the
    code inside a code block, which would cover the box; [data-theme] beats its
    dark-mode rule. The second form covers the rare MDX block whose pre is the
@@ -41,6 +37,7 @@ html[data-theme="dark"] {
 html[data-theme] :is(.theme-code-block pre, pre.theme-code-block) code {
   color: inherit;
   background-color: transparent;
+  box-shadow: none;
 }
 
 /* Token types the themes leave uncoloured but that belong to the orange

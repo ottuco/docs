@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn an authored light-theme SVG into a single inline-ready, theme-aware SVG.
+"""Turn an authored SVG into a single inline-ready, theme-aware SVG.
 
 Ottu docs diagrams render *inline* (in the page DOM, via the <Diagram> React
 component) so they inherit the site's Poppins font and switch light/dark
@@ -11,11 +11,17 @@ be **scoped** and its ids made **unique**. This script does that mechanically:
   2. Suffixes every id (``arrow`` → ``arrow-<slug>``, ``diagram-title`` →
      ``diagram-title-<slug>`` …) and rewrites every reference to it
      (``url(#…)``, ``href``/``xlink:href``, ``aria-labelledby``).
-  3. Scopes every CSS selector in <style> under the root class, then appends
-     ``[data-theme='dark']`` overrides (only the properties that change) from
-     the dark token map — so the one file carries both themes.
+  3. Scopes every CSS selector in <style> under the root class.
 
-Author a normal light SVG (Poppins, classes, a single ``<marker id="arrow">``
+Colours need no dark-theme step: every rule uses the site's colour variables
+(``var(--ottu-text)``, ``var(--ottu-bg-surface)`` …, defined in
+src/css/colors.css with light values in :root and dark values under
+html[data-theme="dark"]). An inline SVG sits in the page DOM, so it inherits
+those variables and follows the theme by itself. The script warns about any
+literal colour (hex, rgb(), hsl(), a named colour) left in the <style> block or
+in a fill/stroke attribute, because a literal cannot follow the theme.
+
+Author a normal SVG (Poppins, classes coloured with var(--ottu-...), a single ``<marker id="arrow">``
 with ``class="arrow-head"`` — see references/svg-conventions.md), then run:
 
     python inline-svg.py <authored-light.svg> <slug>   [> out.svg]
@@ -31,28 +37,14 @@ import sys
 import xml.dom.minidom as minidom
 from pathlib import Path
 
-# Dark-theme overrides: ONLY the declarations that differ from the light rule.
-# `[data-theme='dark'] .scope .X` outranks `.scope .X`, so unspecified props
-# (e.g. font) correctly fall through to the light rule. Classes whose colours
-# are theme-independent (accent, danger, *-white) are intentionally absent.
-DARK_OVERRIDES: dict[str, str] = {
-    "node": "fill: #171A21; stroke: #1E2939;",
-    "container-bg": "fill: #0F1A22;",
-    "platform-label": "fill: #5CB4E1;",
-    "label": "fill: #E5E7EB;",
-    "sub": "fill: #A0A0A8;",
-    "divider": "stroke: #1E2939;",
-    "arrow": "stroke: #8A8A92;",
-    "arrow-head": "fill: #8A8A92;",
-    "arrow-label": "fill: #A0A0A8;",
-    "arrow-label-bg": "fill: #0F1A22;",
-}
-
-# Classes intentionally identical in light & dark — filled accent/danger boxes and
-# the white text on them read correctly on either background, so they need (and get)
-# no dark override. Any class that is NEITHER here NOR in DARK_OVERRIDES can't be
-# dark-themed by this script and will keep its light value in dark mode (a bug).
-THEME_INDEPENDENT: set[str] = {"accent", "danger", "label-white", "sub-white"}
+# A literal colour in a declaration or attribute: it would not follow the theme.
+# `none`, `transparent`, `currentColor` and `var(...)` are fine.
+LITERAL_COLOUR_RE = re.compile(
+    r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|"
+    r"\b(?:white|black|red|green|blue|orange|grey|gray)\b"
+)
+COLOUR_DECL_RE = re.compile(r"\b(?:fill|stroke|color|stop-color|flood-color)\s*:\s*([^;}]+)")
+COLOUR_ATTR_RE = re.compile(r'\b(?:fill|stroke|color|stop-color|flood-color)="([^"]+)"')
 
 STYLE_RE = re.compile(r"(<style[^>]*>)(.*?)(</style>)", re.DOTALL)
 RULE_RE = re.compile(r"^(\s*)\.([\w-]+)(\s*\{.*\})\s*$")
@@ -86,29 +78,25 @@ def add_scope_class(svg: str, scope: str) -> str:
     return ROOT_SVG_RE.sub(repl, svg, count=1)
 
 
-def scope_and_theme_style(inner: str, scope: str) -> tuple[str, list[str]]:
-    """Return (rescoped+dual-theme style inner, classes with no dark override)."""
-    light_lines: list[str] = []
-    classes: list[str] = []
+def scope_style(inner: str, scope: str) -> tuple[str, list[str]]:
+    """Return (rescoped style inner, rules that set a literal colour)."""
+    lines: list[str] = []
+    literal: list[str] = []
     for line in inner.splitlines():
         m = RULE_RE.match(line)
         if not m:
-            light_lines.append(line)
+            lines.append(line)
             continue
         indent, name, body = m.groups()
-        light_lines.append(f"{indent}.{scope} .{name}{body}")
-        classes.append(name)
+        lines.append(f"{indent}.{scope} .{name}{body}")
+        if any(LITERAL_COLOUR_RE.search(v) for v in COLOUR_DECL_RE.findall(body)):
+            literal.append(f".{name}")
+    return "\n".join(lines), literal
 
-    dark_lines = ["      /* dark theme — overrides only what changes */"]
-    for name in classes:
-        if name in DARK_OVERRIDES:
-            dark_lines.append(
-                f"      [data-theme='dark'] .{scope} .{name} {{ {DARK_OVERRIDES[name]} }}"
-            )
-    style = "\n".join(light_lines) + "\n\n" + "\n".join(dark_lines) + "\n    "
-    unthemed = [n for n in dict.fromkeys(classes)
-                if n not in DARK_OVERRIDES and n not in THEME_INDEPENDENT]
-    return style, unthemed
+
+def literal_colour_attrs(svg: str) -> list[str]:
+    """fill/stroke/... attributes in the markup that hold a literal colour."""
+    return sorted({v for v in COLOUR_ATTR_RE.findall(svg) if LITERAL_COLOUR_RE.search(v)})
 
 
 def main(argv: list[str]) -> int:
@@ -138,17 +126,16 @@ def main(argv: list[str]) -> int:
     if not m:
         print("error: no <style> block found.", file=sys.stderr)
         return 1
-    new_style, unthemed = scope_and_theme_style(m.group(2), scope)
+    new_style, literal_rules = scope_style(m.group(2), scope)
     svg = svg[:m.start()] + m.group(1) + new_style + m.group(3) + svg[m.end():]
 
-    if unthemed:
+    literal_attrs = literal_colour_attrs(svg)
+    if literal_rules or literal_attrs:
+        where = ", ".join(literal_rules + [f'attribute value "{v}"' for v in literal_attrs])
         print(
-            "⚠ no dark-theme override for class(es): "
-            + ", ".join(f".{c}" for c in unthemed)
-            + "\n  They keep their LIGHT value in dark mode (e.g. a white chip on a dark "
-              "background). Prefer a standard class from references/design-tokens.md; if the "
-              "class is genuinely needed, add it to inline-svg.py's DARK_OVERRIDES (or "
-              "THEME_INDEPENDENT if it's correct in both themes).",
+            f"⚠ literal colour in: {where}\n"
+            "  A literal keeps the same colour in light and dark mode. Use the colour "
+            "variable for the job instead (var(--ottu-...), see references/design-tokens.md).",
             file=sys.stderr,
         )
 

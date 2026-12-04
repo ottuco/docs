@@ -21,7 +21,7 @@
   background: linear-gradient(
     to bottom,
     var(--ifm-global-border-color) 0%,
-    rgba(242, 126, 32, 0.3) 50%,
+    color-mix(in srgb, var(--ottu-brand) 30%, transparent) 50%,
     var(--ifm-global-border-color) 100%
   );
 }
@@ -53,7 +53,7 @@
   font-weight: 700;
   z-index: 2;
   transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 0 0 4px var(--ifm-background-color);
+  box-shadow: 0 0 0 4px var(--ottu-bg-page);
 }
 
 .nodePending {
@@ -64,22 +64,22 @@
 }
 
 .nodeActive {
-  background: #f27e20;
-  color: #fff;
-  border: 2px solid #f27e20;
-  box-shadow: 0 0 0 4px var(--ifm-background-color), 0 0 20px rgba(242, 126, 32, 0.35);
+  background: var(--ottu-link);
+  color: var(--ottu-on-fill);
+  border: 2px solid var(--ottu-link);
+  box-shadow: 0 0 0 4px var(--ottu-bg-page), 0 0 20px color-mix(in srgb, var(--ottu-brand) 35%, transparent);
   animation: nodePulse 2s ease-in-out infinite;
 }
 
 .nodeDone {
-  background: #22c55e;
-  color: #fff;
-  border: 2px solid #22c55e;
+  background: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
+  border: 2px solid var(--ottu-success-fill);
 }
 
 @keyframes nodePulse {
-  0%, 100% { box-shadow: 0 0 0 4px var(--ifm-background-color), 0 0 16px rgba(242, 126, 32, 0.25); }
-  50% { box-shadow: 0 0 0 4px var(--ifm-background-color), 0 0 28px rgba(242, 126, 32, 0.45); }
+  0%, 100% { box-shadow: 0 0 0 4px var(--ottu-bg-page), 0 0 16px color-mix(in srgb, var(--ottu-brand) 25%, transparent); }
+  50% { box-shadow: 0 0 0 4px var(--ottu-bg-page), 0 0 28px color-mix(in srgb, var(--ottu-brand) 45%, transparent); }
 }
 
 /* ── Card surface ────────────────────────────────────── */
@@ -87,13 +87,15 @@
   border: 1px solid var(--ifm-global-border-color);
   border-radius: 12px;
   overflow: hidden;
-  background: var(--ifm-background-color);
+  /* The page colour, not the surface: the cards sit on the page, and the
+     surface marks what is inside them (mode chip, hover). */
+  background: var(--ottu-bg-page);
   transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cardActive {
-  border-color: rgba(242, 126, 32, 0.4);
-  box-shadow: 0 4px 24px rgba(242, 126, 32, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  border-color: color-mix(in srgb, var(--ottu-brand) 40%, transparent);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--ottu-brand) 8%, transparent), 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
 .cardDone {
@@ -107,7 +109,7 @@
 
 .cardDoneExpanded {
   opacity: 1;
-  border-color: rgba(34, 197, 94, 0.35);
+  border-color: color-mix(in srgb, var(--ottu-success) 35%, transparent);
 }
 
 /* ── Card header ─────────────────────────────────────── */
@@ -125,11 +127,7 @@
 }
 
 .cardHeaderDone:hover {
-  background: rgba(0, 0, 0, 0.02);
-}
-
-[data-theme="dark"] .cardHeaderDone:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ottu-bg-surface);
 }
 
 .cardTitle {
@@ -163,7 +161,7 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: #22c55e;
+  color: var(--ottu-success);
   letter-spacing: 0.3px;
   text-transform: uppercase;
 }
@@ -206,14 +204,15 @@
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  background: var(--ifm-background-color);
+  background: var(--ottu-bg-page);
   text-align: center;
 }
 
 .pathCard:hover {
-  border-color: #f27e20;
+  /* An orange edge, not text: the brand orange. */
+  border-color: var(--ottu-brand);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(242, 126, 32, 0.1);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ottu-brand) 10%, transparent);
 }
 
 .pathLabel {
@@ -240,12 +239,15 @@
   justify-content: center;
 }
 
+/* The general primary button, not the blue API one: most uses are Continue /
+   Complete / Start Demo, and AutoPayDemo shares the class (its own Start
+   button is the API one). */
 .primaryBtn {
   padding: 10px 28px;
   border: none;
   border-radius: 8px;
-  background: #f27e20;
-  color: #fff;
+  background: var(--ottu-button);
+  color: var(--ottu-button-text);
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -257,9 +259,9 @@
 }
 
 .primaryBtn:hover {
-  background: #da711d;
+  background: var(--ottu-button-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(242, 126, 32, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .primaryBtn:disabled {
@@ -271,10 +273,10 @@
 
 .secondaryBtn {
   padding: 10px 24px;
-  border: 1px solid var(--ifm-global-border-color);
+  border: 1px solid var(--ottu-border-control);
   border-radius: 8px;
   background: transparent;
-  color: var(--ifm-heading-color);
+  color: var(--ottu-text);
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -283,7 +285,7 @@
 }
 
 .secondaryBtn:hover {
-  background: var(--ifm-background-surface-color);
+  background: var(--ottu-bg-surface);
 }
 
 /* ── Spinner ─────────────────────────────────────────── */
@@ -291,8 +293,9 @@
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #fff;
+  /* Sits inside .primaryBtn: the button's text colour, in both modes. */
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -305,8 +308,9 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 2px solid rgba(11, 130, 190, 0.25);
-  border-top-color: #0B82BE;
+  /* The marker of the active sub-step: orange like every active step. */
+  border: 2px solid color-mix(in srgb, var(--ottu-brand) 25%, transparent);
+  border-top-color: var(--ottu-brand);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -336,8 +340,9 @@
   font-weight: 700;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: #fff;
-  background: #0B82BE;
+  /* Names the API call mode (one-step / two-step charge): an API badge. */
+  color: var(--ottu-on-fill);
+  background: var(--ottu-api);
   padding: 3px 8px;
   border-radius: 4px;
   flex-shrink: 0;
@@ -361,7 +366,7 @@
 .modeChipSwitch {
   background: transparent;
   border: none;
-  color: #0B82BE;
+  color: var(--ottu-link);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -372,7 +377,7 @@
 }
 
 .modeChipSwitch:hover {
-  background: rgba(11, 130, 190, 0.08);
+  background: var(--ottu-selected);
   text-decoration: underline;
 }
 
@@ -386,18 +391,18 @@
 .subCard {
   border: 1px solid var(--ifm-global-border-color);
   border-radius: 10px;
-  background: var(--ifm-background-color);
+  background: var(--ottu-bg-page);
   transition: border-color 0.3s ease, background 0.3s ease;
   overflow: hidden;
 }
 
 .subCardActive {
-  border-color: rgba(11, 130, 190, 0.5);
-  box-shadow: 0 2px 10px rgba(11, 130, 190, 0.08);
+  border-color: color-mix(in srgb, var(--ottu-brand) 50%, transparent);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--ottu-brand) 8%, transparent);
 }
 
 .subCardDone {
-  border-color: rgba(34, 197, 94, 0.35);
+  border-color: color-mix(in srgb, var(--ottu-success) 35%, transparent);
 }
 
 .subStepHeader {
@@ -415,13 +420,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: #BFBFBF;
-  color: #fff;
+  background: var(--ottu-border);
+  color: var(--ottu-on-fill);
 }
 
+/* Pending: neutral, like AutoPayDemo's step dots. */
 .subStepDot_pending {
   background: transparent;
-  border: 1.5px solid #BFBFBF;
+  border: 1.5px solid var(--ottu-border);
 }
 
 .subStepDot_active {
@@ -430,7 +436,7 @@
 }
 
 .subStepDot_done {
-  background: #22c55e;
+  background: var(--ottu-success-fill);
 }
 
 .subStepTitles {
@@ -469,9 +475,9 @@
 /* ── Success summary card ────────────────────────────── */
 .summaryCard {
   margin-top: 16px;
-  border: 1px solid rgba(34, 197, 94, 0.35);
+  border: 1px solid color-mix(in srgb, var(--ottu-success) 35%, transparent);
   border-radius: 10px;
-  background: rgba(34, 197, 94, 0.06);
+  background: var(--ottu-bg-surface);
   padding: 16px 18px;
 }
 
@@ -489,8 +495,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #22c55e;
-  color: #fff;
+  background: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
   flex-shrink: 0;
 }
 
@@ -558,7 +564,7 @@
   margin: 0 0 32px;
   border: 1px solid var(--ifm-global-border-color);
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--ifm-background-color) 0%, var(--ifm-background-surface-color) 100%);
+  background: linear-gradient(135deg, var(--ottu-bg-page) 0%, var(--ottu-bg-surface) 100%);
   position: relative;
   overflow: hidden;
 }
@@ -570,7 +576,7 @@
   right: -20%;
   width: 400px;
   height: 400px;
-  background: radial-gradient(circle, rgba(242, 126, 32, 0.06) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ottu-brand) 6%, transparent) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -599,7 +605,7 @@
   padding: 48px 24px;
   border: 1px solid var(--ifm-global-border-color);
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--ifm-background-color) 0%, var(--ifm-background-surface-color) 100%);
+  background: linear-gradient(135deg, var(--ottu-bg-page) 0%, var(--ottu-bg-surface) 100%);
   margin-top: 32px;
 }
 
@@ -625,14 +631,14 @@
   padding: 40px 24px;
   text-align: center;
   gap: 12px;
-  border: 1px solid #ed2833;
+  border: 1px solid var(--ottu-error);
   border-radius: 12px;
   margin: 16px 0;
-  background: rgba(237, 40, 51, 0.04);
+  background: var(--ottu-bg-surface);
 }
 
 .errorIcon {
-  color: #ed2833;
+  color: var(--ottu-error);
 }
 
 .errorMessage {
@@ -670,76 +676,6 @@
   .heroTitle {
     font-size: 22px;
   }
-}
-
-/* ── Dark mode overrides ─────────────────────────────── */
-[data-theme="dark"] .card {
-  background: #171a21;
-}
-
-[data-theme="dark"] .cardActive {
-  border-color: rgba(242, 126, 32, 0.5);
-  box-shadow: 0 4px 24px rgba(242, 126, 32, 0.12), 0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="dark"] .hero {
-  background: linear-gradient(135deg, #0f1117 0%, #171a21 100%);
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .completeCard {
-  background: linear-gradient(135deg, #0f1117 0%, #171a21 100%);
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .pathCard {
-  background: #171a21;
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .pathCard:hover {
-  border-color: #f27e20;
-  box-shadow: 0 8px 24px rgba(242, 126, 32, 0.15);
-}
-
-[data-theme="dark"] .modeChip {
-  background: #171a21;
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .subCard {
-  background: #171a21;
-  border-color: #1e2939;
-}
-
-[data-theme="dark"] .subCardActive {
-  border-color: rgba(11, 130, 190, 0.6);
-}
-
-[data-theme="dark"] .subCardDone {
-  border-color: rgba(34, 197, 94, 0.45);
-}
-
-[data-theme="dark"] .subStepBody {
-  border-top-color: #1e2939;
-}
-
-[data-theme="dark"] .summaryCard {
-  background: rgba(34, 197, 94, 0.08);
-  border-color: rgba(34, 197, 94, 0.4);
-}
-
-[data-theme="dark"] .errorCard {
-  background: rgba(237, 40, 51, 0.08);
-  border-color: rgba(237, 40, 51, 0.4);
-}
-
-[data-theme="dark"] .node {
-  box-shadow: 0 0 0 4px #0f1117;
-}
-
-[data-theme="dark"] .nodeActive {
-  box-shadow: 0 0 0 4px #0f1117, 0 0 20px rgba(242, 126, 32, 0.4);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -785,12 +721,12 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #8e8e93;
+  background: var(--ottu-text-secondary);
   animation: pulse 2s ease-in-out infinite;
 }
 
 .webhookConnected .webhookDot {
-  background: #22c55e;
+  background: var(--ottu-success);
 }
 
 @keyframes pulse {
@@ -830,7 +766,7 @@
 .webhookEventLabel {
   font-size: 12px;
   font-weight: 600;
-  color: #22c55e;
+  color: var(--ottu-success);
 }
 
 .webhookTimestamp {

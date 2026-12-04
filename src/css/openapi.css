@@ -5,7 +5,8 @@ pre.openapi__method-endpoint {
   gap: 12px;
   padding: 16px 16px 16px 20px;
 
-  background: #fafafa;
+  background: var(--ottu-bg-surface);
+  border: 1px solid var(--ottu-border);
   border-radius: 8px;
 
   span.badge {
@@ -17,33 +18,45 @@ pre.openapi__method-endpoint {
 
     border-radius: 4px;
 
-    color: #fff;
+    color: var(--ottu-on-fill);
     font-family: Consolas;
     font-size: 14px;
     font-style: normal;
     font-weight: 700;
     line-height: 20px; /* 142.857% */
 
+    /* Method labels (Menna's colour system): GET orange, POST blue, PUT
+       purple, PATCH grey, DELETE red, all with white text. */
     &.badge--primary {
-      background: #f27e20;
-      border-color: #f27e20;
+      background: var(--ottu-brand-fill);
+      border-color: var(--ottu-brand-fill);
     }
 
     &.badge--success {
-      background: #0b82be;
-      border-color: #0b82be;
+      background: var(--ottu-api);
+      border-color: var(--ottu-api);
+    }
+
+    &.badge--info {
+      background: var(--ottu-accent);
+      border-color: var(--ottu-accent);
     }
 
     &.badge--warning {
-      background: #ffba00;
-      border-color: #ffba00;
+      background: var(--ottu-method-patch);
+      border-color: var(--ottu-method-patch);
+    }
+
+    &.badge--danger {
+      background: var(--ottu-error-fill);
+      border-color: var(--ottu-error-fill);
     }
   }
 
   h2.openapi__method-endpoint-path {
     margin: 0;
 
-    color: #4a4a4a;
+    color: var(--ottu-text);
     font-family: Consolas;
     font-size: 14px;
     font-style: normal;
@@ -74,9 +87,9 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
     gap: 10px;
 
     border-radius: 8px;
-    border: 1px solid #f27e20;
+    border: 1px solid var(--ottu-border);
 
-    color: #302f37;
+    color: var(--ottu-text);
     font-family: Poppins;
     font-size: 16px;
     font-style: normal;
@@ -86,7 +99,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
   }
 
   li.tabs__item.openapi-tabs__mime-item.active {
-    color: #f27e20;
+    color: var(--ottu-link);
   }
 }
 
@@ -99,7 +112,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
 [data-theme="dark"]
   ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime
   li.tabs__item.openapi-tabs__mime-item.active {
-  color: #f27e20;
+  color: var(--ottu-link);
 }
 
 .openapi-markdown__details {
@@ -109,7 +122,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
 
   summary {
     h3.openapi-markdown__details-summary-header-params {
-      color: #302f37;
+      color: var(--ottu-text);
       font-family: Poppins;
       font-size: 16px;
       font-style: normal;
@@ -121,7 +134,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
     h3.openapi-markdown__details-summary-header-body {
       margin: 0;
 
-      color: #302f37;
+      color: var(--ottu-text);
       font-family: Poppins;
       font-size: 16px;
       font-style: normal;
@@ -132,7 +145,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
       span.openapi-schema__required {
         margin-left: 6px;
 
-        color: #f0252b;
+        color: var(--ottu-error);
         font-family: Poppins;
         font-size: 16px;
         font-style: normal;
@@ -165,7 +178,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
   h2.openapi-tabs__heading.openapi-tabs__response-header {
     margin: 0;
 
-    color: #302f37;
+    color: var(--ottu-text);
 
     /* Subheading 3 */
     font-family: Poppins;
@@ -181,7 +194,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
       padding: 8px 16px;
       border-radius: 8px;
 
-      color: #4a4a4a;
+      color: var(--ottu-text-secondary);
 
       /* Buttons */
       font-family: Poppins;
@@ -192,11 +205,15 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
     }
 
     .tabs__item.openapi-tabs__response-code-item.active {
-      color: #fff !important;
+      color: var(--ottu-on-fill) !important;
+    }
+
+    .tabs__item.openapi-tabs__response-code-item.success.active {
+      background: var(--ottu-success-fill);
     }
 
     .tabs__item.openapi-tabs__response-code-item.danger.active {
-      background: #f0252b;
+      background: var(--ottu-error-fill);
     }
   }
 }
@@ -220,10 +237,10 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
     padding: 12px 16px;
 
     border-radius: 8px;
-    border: 1px solid #f27e20;
+    border: 1px solid var(--ottu-border);
 
     .openapi-tabs__schema-label {
-      color: #302f37;
+      color: var(--ottu-text);
 
       /* Buttons */
       font-family: Poppins;
@@ -234,13 +251,13 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
     }
 
     .openapi-tabs__schema-label.active {
-      color: #f27e20;
+      color: var(--ottu-link);
     }
   }
 
   li.tabs__item.openapi-tabs__schema-item.active {
     .openapi-tabs__schema-label {
-      color: #f27e20;
+      color: var(--ottu-link);
     }
   }
 }
@@ -257,14 +274,14 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
 
   li.tabs__item.openapi-tabs__schema-item.active {
     .openapi-tabs__schema-label {
-      color: #f27e20;
+      color: var(--ottu-link);
     }
   }
 }
 
 .openapi-tabs__schema-container details.openapi-markdown__details.response {
   strong.openapi-markdown__details-summary-response {
-    color: #302f37;
+    color: var(--ottu-text);
     font-family: Poppins;
     font-size: 16px;
     font-style: normal;
@@ -276,11 +293,11 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
   span.badge.badge--info {
     padding: 4px 12px;
 
-    background: #0b82be;
+    background: var(--ottu-api);
     border-radius: 4px;
-    border-color: #0b82be;
+    border-color: var(--ottu-api);
 
-    color: #fff;
+    color: var(--ottu-on-fill);
     font-family: Consolas;
     font-size: 14px;
     font-style: normal;
@@ -299,7 +316,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
 
         border-radius: 8px;
 
-        color: #302f37;
+        color: var(--ottu-text);
         font-family: Poppins;
         font-size: 16px;
         font-style: normal;
@@ -308,7 +325,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
       }
 
       li.tabs__item.openapi-tabs__schema-item.active {
-        color: #f27e20;
+        color: var(--ottu-link);
       }
     }
   }
@@ -327,7 +344,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
       color: var(--title-font-dark-color);
     }
     li.tabs__item.openapi-tabs__schema-item.active {
-      color: #f27e20;
+      color: var(--ottu-link);
     }
   }
 }
@@ -348,7 +365,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
   max-width: 100%;
 
   .openapi-schema__property {
-    color: #302f37;
+    color: var(--ottu-text);
     font-family: Poppins;
     font-size: 16px;
     font-style: normal;
@@ -357,7 +374,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
   }
 
   .openapi-schema__name {
-    color: #4a4a4a;
+    color: var(--ottu-text-secondary);
 
     /* Description or Notes */
     font-family: Poppins;
@@ -368,7 +385,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
   }
 
   .openapi-schema__required {
-    color: #f0252b;
+    color: var(--ottu-error);
     font-family: Poppins;
     font-size: 16px;
     font-style: normal;
@@ -381,7 +398,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
    Wins due to higher specificity: .openapi-schema__container .openapi-schema__nullable
    is a two-class selector (0,2,0) vs the plugin's flat .openapi-schema__nullable (0,1,0). */
   .openapi-schema__nullable {
-    color: #0b82be;
+    color: var(--ottu-api);
     font-size: 16px;
     font-weight: 500;
   }
@@ -404,7 +421,7 @@ ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime {
 
 ul .openapi-schema__list-item {
   p {
-    color: #4a4a4a;
+    color: var(--ottu-text-secondary);
 
     /* Description text */
     font-family: Poppins;
@@ -414,7 +431,7 @@ ul .openapi-schema__list-item {
     line-height: normal;
 
     strong {
-      color: #302f37;
+      color: var(--ottu-text);
 
       font-family: Poppins;
       font-size: 16px;
@@ -544,8 +561,8 @@ ul .openapi-schema__list-item {
 /* Infima marks the active tab with a bottom border: a chip shows it filled. */
 .tabs.api-chips .tabs__item--active {
   border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary);
-  background: rgba(242, 126, 32, 0.08);
+  color: var(--ottu-link);
+  background: var(--ottu-selected);
 }
 
 .tabs.api-chips .tabs__item[data-method]::before {
@@ -555,10 +572,43 @@ ul .openapi-schema__list-item {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.3px;
-  color: #fff;
-  background: #0b82be;
+  color: var(--ottu-on-fill);
+  background: var(--ottu-api);
 }
 
 .tabs.api-chips .tabs__item[data-method="GET"]::before {
-  background: var(--ifm-color-primary);
+  background: var(--ottu-brand-fill);
+}
+
+.tabs.api-chips .tabs__item[data-method="DELETE"]::before {
+  background: var(--ottu-error-fill);
+}
+
+.tabs.api-chips .tabs__item[data-method="PUT"]::before {
+  background: var(--ottu-accent);
+}
+
+.tabs.api-chips .tabs__item[data-method="PATCH"]::before {
+  background: var(--ottu-method-patch);
+}
+
+/* The active content tab (media type, schema): a 2px orange outline. The
+   inset ring adds the second pixel without moving the layout. */
+ul.openapi-tabs__mime-list-container.tabs.openapi-tabs__mime li.tabs__item.openapi-tabs__mime-item.active,
+.openapi-tabs__schema-container ul.openapi-tabs__schema-list-container.tabs li.tabs__item.openapi-tabs__schema-item.active {
+  border-color: var(--ottu-link);
+  box-shadow: inset 0 0 0 1px var(--ottu-link);
+}
+
+/* "Send API Request": orange like every button. button. beats the theme's
+   own .openapi-explorer__request-btn, which loads later. */
+button.openapi-explorer__request-btn,
+button.openapi-explorer__request-btn:active {
+  color: var(--ottu-button-text);
+  background-color: var(--ottu-button);
+}
+
+button.openapi-explorer__request-btn:hover {
+  color: var(--ottu-button-text);
+  background-color: var(--ottu-button-hover);
 }

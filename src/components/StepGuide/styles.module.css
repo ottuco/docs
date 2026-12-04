@@ -4,15 +4,15 @@
 
 .container {
   margin: 28px 0;
-  border: 1px solid var(--ifm-color-emphasis-200);
+  border: 1px solid var(--ottu-border);
   border-radius: 14px;
-  background: var(--ifm-background-surface-color);
+  background: var(--ottu-bg-surface);
   overflow: hidden;
   outline: none;
 }
 
 .container:focus-visible {
-  box-shadow: 0 0 0 2px var(--ifm-color-primary);
+  box-shadow: 0 0 0 2px var(--ottu-focus);
 }
 
 /* ── Step indicator (top bar) ──────────────────────── */
@@ -46,9 +46,10 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  border: 2px solid var(--ifm-color-emphasis-300);
+  /* Pending: neutral. */
+  border: 2px solid var(--ottu-border);
   background: transparent;
-  color: var(--ifm-color-emphasis-500);
+  color: var(--ottu-text-secondary);
   position: relative;
   font-family: inherit;
   padding: 0;
@@ -56,48 +57,46 @@
 }
 
 .stepPill:hover {
-  border-color: var(--ifm-color-primary-light);
-  color: var(--ifm-color-primary);
+  border-color: var(--ottu-link);
+  color: var(--ottu-link);
   transform: scale(1.1);
 }
 
 .stepPillActive {
-  background: var(--ifm-color-primary);
-  border-color: var(--ifm-color-primary);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(242, 126, 32, 0.35);
+  background: var(--ottu-link);
+  border-color: var(--ottu-link);
+  color: var(--ottu-on-fill);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ottu-brand) 35%, transparent);
 }
 
 .stepPillActive:hover {
-  background: var(--ifm-color-primary);
-  border-color: var(--ifm-color-primary);
-  color: #fff;
+  background: var(--ottu-link);
+  border-color: var(--ottu-link);
+  color: var(--ottu-on-fill);
   transform: scale(1.1);
 }
 
+/* Done: green, full opacity (white on a faded green would fall under 4.5:1). */
 .stepPillCompleted {
-  background: var(--ifm-color-primary);
-  border-color: var(--ifm-color-primary);
-  color: #fff;
-  opacity: 0.7;
+  background: var(--ottu-success-fill);
+  border-color: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
 }
 
 .stepPillCompleted:hover {
-  opacity: 1;
   transform: scale(1.1);
 }
 
 .stepConnector {
   width: 28px;
   height: 2px;
-  background: var(--ifm-color-emphasis-300);
+  background: var(--ottu-border);
   flex-shrink: 0;
   transition: background 0.2s ease;
 }
 
 .stepConnectorCompleted {
-  background: var(--ifm-color-primary);
-  opacity: 0.5;
+  background: var(--ottu-success);
 }
 
 /* ── Image area ────────────────────────────────────── */
@@ -109,9 +108,9 @@
 .imageFrame {
   position: relative;
   border-radius: 8px;
-  border: 1px solid var(--ifm-color-emphasis-200);
+  border: 1px solid var(--ottu-border);
   overflow: hidden;
-  background: var(--ifm-background-color);
+  background: var(--ottu-bg-page);
   cursor: zoom-in;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
   transition: box-shadow 0.2s ease;
@@ -150,6 +149,7 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
+  /* A dark overlay on the screenshot, the same in both modes. */
   background: rgba(0, 0, 0, 0.5);
   display: grid;
   place-items: center;
@@ -165,7 +165,7 @@
 .zoomHint svg {
   width: 16px;
   height: 16px;
-  color: #fff;
+  color: var(--ottu-on-fill);
 }
 
 /* ── Content area ──────────────────────────────────── */
@@ -178,7 +178,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
   margin-bottom: 4px;
 }
 
@@ -192,7 +192,7 @@
   grid-column: 1;
   font-size: 17px;
   font-weight: 600;
-  color: var(--ifm-heading-color);
+  color: var(--ottu-text);
   margin: 0;
   line-height: 1.4;
 }
@@ -217,7 +217,7 @@
 
 .stepDescription {
   font-size: 14px;
-  color: var(--ifm-font-color-base);
+  color: var(--ottu-text);
   line-height: 1.6;
   margin: 0;
 }
@@ -271,35 +271,35 @@
 
 .navPrev {
   background: transparent;
-  border: 1px solid var(--ifm-color-emphasis-300);
-  color: var(--ifm-font-color-base);
+  border: 1px solid var(--ottu-border-control);
+  color: var(--ottu-text);
 }
 
+/* The page colour, not the surface: the guide itself is on the surface. */
 .navPrev:hover {
-  border-color: var(--ifm-color-emphasis-400);
-  background: var(--ifm-color-emphasis-100);
+  background: var(--ottu-bg-page);
 }
 
 .navNext {
-  background: var(--ifm-color-primary);
-  border: 1px solid var(--ifm-color-primary);
-  color: #fff;
+  background: var(--ottu-button);
+  border: 1px solid var(--ottu-button);
+  color: var(--ottu-button-text);
 }
 
 .navNext:hover {
-  background: var(--ifm-color-primary-dark);
-  border-color: var(--ifm-color-primary-dark);
+  background: var(--ottu-button-hover);
+  border-color: var(--ottu-button-hover);
 }
 
 .navDone {
-  background: #22c55e;
-  border: 1px solid #22c55e;
-  color: #fff;
+  background: var(--ottu-success-fill);
+  border: 1px solid var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
 }
 
+/* No hover shade of the green in colors.css: darken it instead. */
 .navDone:hover {
-  background: #16a34a;
-  border-color: #16a34a;
+  filter: brightness(0.9);
 }
 
 .navHidden {
@@ -316,6 +316,8 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
+  /* The lightbox keeps its dark overlay (and the light controls on it) in
+     both modes. */
   background: rgba(0, 0, 0, 0.88);
   display: grid;
   place-items: center;
@@ -375,7 +377,7 @@
 .lightboxClose svg {
   width: 20px;
   height: 20px;
-  color: #fff;
+  color: var(--ottu-on-fill);
 }
 
 /* step counter in lightbox */
@@ -404,7 +406,7 @@
 .mobileStepText {
   font-size: 13px;
   font-weight: 600;
-  color: var(--ifm-color-emphasis-600);
+  color: var(--ottu-text-secondary);
   min-width: 80px;
   text-align: center;
 }
@@ -413,21 +415,21 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--ottu-border-control);
   background: transparent;
   cursor: pointer;
   display: grid;
   place-items: center;
   font-size: 14px;
-  color: var(--ifm-font-color-base);
+  color: var(--ottu-text);
   font-family: inherit;
   padding: 0;
   transition: all 0.15s ease;
 }
 
 .mobileStepArrow:hover {
-  border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary);
+  border-color: var(--ottu-link);
+  color: var(--ottu-link);
 }
 
 .mobileStepArrow:disabled {
@@ -438,7 +440,7 @@
 /* ── Progress bar (thin line under step indicator) ─── */
 .progressTrack {
   height: 3px;
-  background: var(--ifm-color-emphasis-200);
+  background: var(--ottu-border);
   margin: 0 24px;
   border-radius: 2px;
   overflow: hidden;
@@ -446,7 +448,7 @@
 
 .progressFill {
   height: 100%;
-  background: var(--ifm-color-primary);
+  background: var(--ottu-brand);
   border-radius: 2px;
   transition: width 0.3s ease;
 }
@@ -483,20 +485,11 @@
   }
 }
 
-/* ── Dark mode tweaks ──────────────────────────────── */
-[data-theme="dark"] .container {
-  border-color: var(--ifm-color-emphasis-300);
-}
-
+/* ── Dark mode: deeper shadows (colours come from the variables) ── */
 [data-theme="dark"] .imageFrame {
-  border-color: var(--ifm-color-emphasis-300);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 [data-theme="dark"] .imageFrame:hover {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="dark"] .zoomHint {
-  background: rgba(255, 255, 255, 0.15);
 }

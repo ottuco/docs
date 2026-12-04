@@ -12,22 +12,24 @@ every diagram, change the variable.
 
 ## Colours
 
-| Token | Light | Dark | Used for |
-|---|---|---|---|
-| `--o-bg` | `#FFFFFF` (site background) | `#171A21` (site surface) | card fill, label pills |
-| `--o-page` | `#FAFAFA` (site surface) | `#0F1117` (site background) | canvas background |
-| `--o-text` | `#302F37` (headings) | `#FFFFFF` | card titles |
-| `--o-text-2` | `#4A4A4A` (secondary text) | `#D1D5DC` | card subtitles, lane heads, edge labels |
-| `--o-border` | `#DADADA` (emphasis 400) | `#364153` | card and canvas borders, lifelines, lane lines |
-| `--o-primary` | `#F27E20` (the docs orange) | `#F27E20` | `accent` cards, `request` arrows, step numbers, chips on hover |
-| `--o-blue` | `#0B82BE` | `#4FB3E6` | `info` cards, `reply` arrows (dashed) |
-| `--o-success` | `#0D542B` | `#7BF1A8` | `success` cards |
-| `--o-error` | `#ED2833` (Ottu Red) | `#FF5C74` | `danger` cards |
-| `--o-edge` | `#8E8E93` (emphasis 600) | `#99A1AF` | `plain` arrows |
-| `--o-dot` | `#E5E5E5` (emphasis 300) | `#1E2939` | dotted background (Flow only) |
+Every token reads the site's colours (`src/css/colors.css`, Menna's colour
+system), so light and dark come from there.
 
-The design system's purple Accent (`#8E44AD`) and grey Secondary Button
-(`#D2D2D2`) are not used in diagrams.
+| Token | Site colour | Light | Dark | Used for |
+|---|---|---|---|---|
+| `--o-bg` | `--ottu-bg-surface` | `#F7F7F7` | `#1A1A1A` | card fill, label pills |
+| `--o-page` | `--ottu-bg-page` | `#FFFFFF` | `#121212` | canvas background |
+| `--o-text` | `--ottu-text` | `#1A1A1A` | `#FFFFFF` | card titles |
+| `--o-text-2` | `--ottu-text-secondary` | `#4A4A4A` | `#B3B3B3` | card subtitles, lane heads, edge labels |
+| `--o-border` | `--ottu-border` | `#DADADA` | `#383838` | card and canvas borders, lifelines, lane lines |
+| `--o-primary` | `--ottu-link` | `#AC5108` | `#F57F20` | `accent` cards, `request` arrows, step numbers, chips on hover |
+| `--o-blue` | `--ottu-api` | `#0A78B0` | `#0A78B0` | `info` cards, `reply` arrows (dashed) |
+| `--o-success` | `--ottu-success` | `#287F52` | `#38B172` | `success` cards |
+| `--o-error` | `--ottu-error` | `#B00020` | `#FF5252` | `danger` cards |
+| `--o-edge` | `--ottu-text-secondary` | `#4A4A4A` | `#B3B3B3` | `plain` arrows |
+| `--o-dot` | `--ottu-border` | `#DADADA` | `#383838` | dotted background (Flow only) |
+
+The purple accent (`#8E44AD`) is not used in diagrams.
 
 ## The colour rule
 

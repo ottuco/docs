@@ -115,7 +115,7 @@
 }
 
 .fieldHead .fieldName:hover {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
   text-decoration: none;
 }
 
@@ -133,7 +133,7 @@
 }
 
 .required {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .badge {
@@ -238,7 +238,7 @@
 
 .shortcutsTab[aria-pressed="true"] {
   border-bottom-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 /* Both tabs share one grid cell, so the box is as tall as the longer one and
@@ -340,7 +340,7 @@
 }
 
 .shortcut:hover .shortcutTitle {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .shortcutPath {
@@ -395,7 +395,7 @@
 }
 
 .shortcutsBox .event:hover code {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .eventMeaning {

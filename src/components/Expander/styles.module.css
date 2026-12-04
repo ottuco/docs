@@ -2,8 +2,8 @@
    title, and hairlines separate the items so a group reads as one list. */
 .expander {
   margin: 0;
-  border-top: 1px solid var(--ifm-color-emphasis-200);
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  border-top: 1px solid var(--ottu-border);
+  border-bottom: 1px solid var(--ottu-border);
 }
 
 .expander + .expander {
@@ -21,7 +21,7 @@
   gap: 10px;
   padding: 14px 4px;
   font-weight: 600;
-  color: var(--ifm-heading-color);
+  color: var(--ottu-text);
   list-style: none;
   cursor: pointer;
   border-radius: 6px;
@@ -33,17 +33,17 @@
 }
 
 .summary:hover {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 .summary:focus-visible {
-  outline: 2px solid var(--ifm-color-primary);
+  outline: 2px solid var(--ottu-focus);
   outline-offset: 2px;
 }
 
 .chevron {
   flex: none;
-  color: var(--ifm-color-emphasis-600);
+  color: var(--ottu-text-secondary);
   transition:
     transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
     color 150ms ease;
@@ -51,7 +51,7 @@
 
 .summary:hover .chevron,
 .expander[open] .chevron {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-brand);
 }
 
 .expander[open] .chevron {
@@ -67,43 +67,30 @@
 }
 
 .neutral {
-  background: var(--ifm-color-emphasis-500);
+  background: var(--ottu-text-secondary);
 }
 
 .info {
-  background: #0b82be;
+  background: var(--ottu-api);
 }
 
-/* Brighter than the diagram's border green (#0d542b): that one reads as black at 10px. */
 .success {
-  background: #1e9e52;
+  background: var(--ottu-success);
 }
 
 .warn {
-  background: #f27e20;
+  background: var(--ottu-warning);
 }
 
 .danger {
-  background: #ed2833;
-}
-
-:global(html[data-theme="dark"]) .info {
-  background: #4fb3e6;
-}
-
-:global(html[data-theme="dark"]) .success {
-  background: #7bf1a8;
-}
-
-:global(html[data-theme="dark"]) .danger {
-  background: #ff5c74;
+  background: var(--ottu-error);
 }
 
 /* 4px summary padding + 19px chevron + 10px gap: the text lines up under the title.
    A dot adds its 10px and one more 10px gap. */
 .body {
   padding: 0 4px 16px 33px;
-  color: var(--ifm-color-emphasis-800);
+  color: var(--ottu-text);
 }
 
 .withDot .body {

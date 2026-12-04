@@ -4,7 +4,7 @@
   border-radius: 10px;
   overflow: hidden;
   /* Code colours: src/css/brand-code.css. */
-  border: 1px solid var(--ottu-code-line);
+  border: 1px solid var(--ottu-panel-edge);
   background: var(--ottu-code-background);
 }
 

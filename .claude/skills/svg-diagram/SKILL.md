@@ -29,9 +29,9 @@ The diagrams on `/overview/architecture/` and `/developers/payments/wallet/` are
 
 ## The aesthetic, in one line
 
-> **Almost everything is grey. Blue is a spotlight, not a paint job.**
+> **Almost everything is grey. Orange is a spotlight, not a paint job.**
 
-Most nodes are neutral scaffolding; only the 1–2 nodes the diagram is *about* get Ottu blue (`#0B82BE`). Stripe docs / Apple keynote, not a rainbow flowchart. The locked palette, fonts, and shape grammar live in [`references/design-tokens.md`](references/design-tokens.md) — read it before choosing any colour or font.
+Most nodes are neutral scaffolding; only the 1–2 nodes the diagram is *about* get the Ottu orange accent (`--ottu-brand-fill`, from `src/css/colors.css`). Stripe docs / Apple keynote, not a rainbow flowchart. The locked palette, fonts, and shape grammar live in [`references/design-tokens.md`](references/design-tokens.md) — read it before choosing any colour or font.
 
 ## Workflow
 
@@ -43,7 +43,7 @@ A diagram is a teaching tool, not decoration. Pin down: the **actors/pieces** (r
 
 Invoke the **`frontend-design`** skill for the composition judgement: hierarchy, alignment, balance, whitespace, the "is this actually premium?" eye. But it defaults to **bold, grid-breaking, anti-Inter maximalism**, which would shatter a brand-locked system — so hold the rails firm:
 
-- **Palette is locked** to the Ottu tokens — `#0B82BE` accent, neutral greys, `#ED2833` for genuine risk only. No new hues, no gradients.
+- **Palette is locked** to the site's colour variables (`src/css/colors.css`, Menna's colour system): the orange accent, neutral greys, `--ottu-error` for genuine risk only. Never a hex, no new hues, no gradients.
 - **Font is locked** to Poppins.
 - **The aesthetic is refined restraint**, which `frontend-design` explicitly supports ("Minimalist or refined designs need restraint, precision, and careful attention to spacing, typography, and subtle details"). That's the part you want.
 
@@ -51,19 +51,19 @@ Invoke the **`frontend-design`** skill for the composition judgement: hierarchy,
 
 ### 3. Author the light SVG
 
-Start from [`assets/template.svg`](assets/template.svg) — root element, accessibility block, the single shared arrow marker, and the light `<style>`. Compose with the building blocks and rules in [`references/svg-conventions.md`](references/svg-conventions.md), and study [`references/examples.md`](references/examples.md). You only author the **light** theme and a normal `<style>` — the next step adds dark + scoping mechanically.
+Start from [`assets/template.svg`](assets/template.svg) — root element, accessibility block, the single shared arrow marker, and the `<style>` (variables only, so it serves light and dark). Compose with the building blocks and rules in [`references/svg-conventions.md`](references/svg-conventions.md), and study [`references/examples.md`](references/examples.md). You author one normal `<style>` that uses only `var(--ottu-…)` colours: dark mode follows the page variables, and the next step adds the scoping mechanically.
 
 Keep columns aligned, give the focal node room, label arrows with verbs, and write a real `<title>`/`<desc>`.
 
 ### 4. Make it inline-ready (scope + theme) with one command
 
-A single command turns your authored light SVG into the final inline SVG — scoped to a unique class, ids made unique (so several diagrams can share a page), and a `[data-theme='dark']` override block appended from the dark token map:
+A single command turns your authored light SVG into the final inline SVG — scoped to a unique class and ids made unique (so several diagrams can share a page). Dark mode needs nothing: the colours are the page's variables.
 
 ```bash
 python .claude/skills/svg-diagram/scripts/inline-svg.py <your-light>.svg <slug>
 ```
 
-`<slug>` is kebab-case and unique per diagram (e.g. `webhook-signing`). It prints the finished SVG to stdout. **Don't hand-write the dark rules or the scoping** — the script is the source of truth and keeps every diagram consistent.
+`<slug>` is kebab-case and unique per diagram (e.g. `webhook-signing`). It prints the finished SVG to stdout. **Don't hand-write the scoping, and never add dark rules** — the script is the source of truth and keeps every diagram consistent.
 
 ### 5. Drop it into a diagram module
 
@@ -96,7 +96,7 @@ The page must be `.mdx` (not `.md`) to import a component — rename it and upda
 
 Run the checklist at the end of [`references/svg-conventions.md`](references/svg-conventions.md). Essentials:
 
-- The SVG parses as well-formed XML; `<style>` has a `[data-theme='dark']` override block.
+- The SVG parses as well-formed XML; every colour in `<style>` is a `var(--ottu-…)` (`inline-svg.py` warns on a literal), and there is no `[data-theme='dark']` block.
 - Every selector is scoped under `.ottu-dgm--<slug>`; ids (`marker`, `title`, `desc`) are suffixed with the slug.
 - Poppins everywhere; the string `Inter` appears nowhere.
 - At most 1–2 `accent` nodes, at most 1 `danger`.

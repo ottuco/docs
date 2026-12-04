@@ -26,13 +26,13 @@
 .restartBtn {
   flex-shrink: 0;
   padding: 6px 14px;
-  border: 1px solid var(--ifm-color-primary);
+  border: 1px solid var(--ottu-button);
   border-radius: 6px;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: #fff;
-  background: var(--ifm-color-primary);
+  color: var(--ottu-button-text);
+  background: var(--ottu-button);
   cursor: pointer;
 }
 
@@ -99,15 +99,15 @@ button.stepHead:hover {
 }
 
 .dot[data-state="active"] {
-  border-color: var(--ifm-color-primary);
-  color: #fff;
-  background: var(--ifm-color-primary);
+  border-color: var(--ottu-link);
+  color: var(--ottu-on-fill);
+  background: var(--ottu-link);
 }
 
 .dot[data-state="done"] {
-  border-color: #22c55e;
-  color: #fff;
-  background: #22c55e;
+  border-color: var(--ottu-success-fill);
+  color: var(--ottu-on-fill);
+  background: var(--ottu-success-fill);
 }
 
 .stepText {
@@ -236,4 +236,9 @@ button.stepHead:hover {
   margin-top: 6px;
   font-size: 12.5px;
   color: var(--ifm-color-emphasis-700);
+}
+
+.startBtn:hover:not(:disabled) {
+  border-color: var(--ottu-button-hover);
+  background: var(--ottu-button-hover);
 }

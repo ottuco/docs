@@ -1,21 +1,23 @@
 /* Diagram colours, scoped to the diagram and the story panel under it, so
    nothing leaks into the page. Change a colour here, never in a diagram file.
-   Text and greys are the site's own (custom.css), which set light and dark;
-   the card and canvas backgrounds swap in dark mode so cards stay lighter. */
+   They come from src/css/colors.css (Menna's colour system): cards are the
+   surface colour with a border and text labels, on the page colour; requests
+   and Ottu are orange, replies and the merchant blue. Light and dark follow
+   the variables. */
 .canvas,
 .storyWrap {
-  --o-bg: var(--ifm-background-color);
-  --o-page: var(--ifm-background-surface-color);
-  --o-text: var(--ifm-heading-color);
-  --o-text-2: var(--ifm-font-color-secondary);
-  --o-border: var(--ifm-color-emphasis-400);
-  --o-primary: #f27e20;
-  --o-primary-soft: #fff3e8;
-  --o-success: #0d542b;
-  --o-error: #ed2833;
-  --o-blue: #0b82be;
-  --o-dot: var(--ifm-color-emphasis-300);
-  --o-edge: var(--ifm-color-emphasis-600);
+  --o-bg: var(--ottu-bg-surface);
+  --o-page: var(--ottu-bg-page);
+  --o-text: var(--ottu-text);
+  --o-text-2: var(--ottu-text-secondary);
+  --o-border: var(--ottu-border);
+  --o-primary: var(--ottu-link);
+  --o-primary-soft: var(--ottu-selected);
+  --o-success: var(--ottu-success);
+  --o-error: var(--ottu-error);
+  --o-blue: var(--ottu-api);
+  --o-dot: var(--ottu-border);
+  --o-edge: var(--ottu-text-secondary);
 }
 
 .canvas {
@@ -37,16 +39,6 @@
   --xy-background-color: var(--o-page);
   --xy-controls-button-background-color: var(--o-bg);
   --xy-controls-button-border-color: var(--o-border);
-}
-
-:global(html[data-theme="dark"]) .canvas,
-:global(html[data-theme="dark"]) .storyWrap {
-  --o-bg: var(--ifm-background-surface-color);
-  --o-page: var(--ifm-background-color);
-  --o-primary-soft: #3a2614;
-  --o-success: #7bf1a8;
-  --o-error: #ff5c74;
-  --o-blue: #4fb3e6;
 }
 
 .title {

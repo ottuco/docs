@@ -58,7 +58,7 @@
 }
 
 .summary:hover {
-  color: var(--ifm-color-primary);
+  color: var(--ottu-link);
 }
 
 @media (prefers-reduced-motion: reduce) {

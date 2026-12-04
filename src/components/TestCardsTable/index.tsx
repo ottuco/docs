@@ -24,14 +24,14 @@ function LinkIcon() {
     >
       <path
         d="M13.06 10.94a5.74 5.74 0 0 0-8.12 0l-1.71 1.72a5.75 5.75 0 0 0 8.12 8.12l.88-.88"
-        stroke="#6b7280"
+        stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M10.94 13.06a5.74 5.74 0 0 0 8.12 0l1.71-1.72a5.75 5.75 0 0 0-8.12-8.12l-.88.88"
-        stroke="#6b7280"
+        stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
