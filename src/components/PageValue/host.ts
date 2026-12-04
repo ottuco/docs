@@ -25,3 +25,9 @@ export function isHost(text: string): boolean {
 export function fillValue(template: string, name: string, value: string): string {
   return value ? template.split(`{${name}}`).join(value) : template;
 }
+
+/** The value kept in the browser, if it is a host; anything else under the key (an old format, another
+ *  script) is ignored, so only a host ever reaches a command. */
+export function storedHost(value: string | null): string {
+  return value !== null && isHost(value) ? value : "";
+}

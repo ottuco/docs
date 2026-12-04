@@ -13,7 +13,7 @@
 // value can never change a command beyond the host.
 import React, { useId, useState, useSyncExternalStore } from "react";
 import CodeBlock from "@theme/CodeBlock";
-import { fillValue, isHost, toHost } from "./host";
+import { fillValue, isHost, storedHost, toHost } from "./host";
 import styles from "./styles.module.css";
 
 const listeners = new Set<() => void>();
@@ -23,7 +23,7 @@ const storageKey = (name: string): string => `ottu-docs:${name}`;
 function read(name: string): string {
   if (!(name in values)) {
     try {
-      values[name] = window.localStorage.getItem(storageKey(name)) ?? "";
+      values[name] = storedHost(window.localStorage.getItem(storageKey(name)));
     } catch {
       values[name] = "";
     }
@@ -101,7 +101,7 @@ export function ValueInput({
           write(name, isHost(host) ? host : "");
         }}
       />
-      <p id={hintId} className={styles.hint}>
+      <p id={hintId} className={styles.hint} aria-live="polite">
         {message}
       </p>
     </div>

