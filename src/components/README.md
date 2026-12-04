@@ -25,6 +25,8 @@ added here under a general name, not built for one page.
 | JSON or code in your own component | `ApiPanel` |
 | A screenshot that opens large on click | `ZoomImage` |
 | Two options compared, yes, no or a short label ("Coming soon") | `Comparison` |
+| A sample conversation with an AI tool | `ChatExample` |
+| A merchant ID the reader types once, filling every address on the page | `ValueInput` with `Value` / `ValueCode` (`PageValue/`) |
 | Your own component with a right column | `SplitColumns` |
 
 ## What you get without doing anything
