@@ -1,7 +1,7 @@
 ---
 title: Ottu MCP
 sidebar_label: Ottu MCP
-description: "Connect Claude, ChatGPT, Claude Code or Google Antigravity to your Ottu account: your merchant address or Ottu's address, step by step."
+description: "Connect ChatGPT, Claude, Claude Code, Codex CLI or Google Antigravity to your Ottu account: your merchant address or Ottu's address, step by step."
 hide_table_of_contents: true
 ---
 
@@ -56,60 +56,80 @@ Your address is <Value name="merchant_id" template="https://{merchant_id}/b/mcp/
 
 `https://mcp.ottu.com/mcp` is one address for every Ottu merchant. When you connect, you type the merchant ID you want, then sign in on that merchant's own sign-in page. One connection reaches one merchant: to reach another, add the address again under another name, such as "Ottu Kuwait" and "Ottu Saudi". Several merchants in one connection is coming soon.
 
-Through Ottu's address, connections read only for now, and it works with Claude, ChatGPT and Claude Code. To make changes, or to connect Antigravity, use your merchant address.
+Through Ottu's address, connections read only for now, and it works with ChatGPT, Claude and Claude Code. To make changes, or to connect Codex CLI or Antigravity, use your merchant address.
 
 ## Connect your AI tool {#connect-your-ai-tool}
 
-Pick your AI tool. Each one connects read-only first; [Allow changes](/ai/mcp/access/#allow-changes) says how to let it make changes.
+Pick your AI tool. When you sign in, the consent screen shows what it may do: only read, or also make changes. [Allow changes](/ai/mcp/access/#allow-changes) says how to choose.
 
 <Tabs groupId="ai-client" queryString>
-<TabItem value="claude" label="Claude">
+<TabItem value="chatgpt" label="ChatGPT">
+
+ChatGPT on the web or in the desktop app.
 
 <StepShow>
-<Step image="/img/ai/screenshot-to-come.svg" alt="Claude settings, Connectors">
+<Step image="/img/ai/screenshot-to-come.svg" alt="ChatGPT Plugins, Add custom MCP server">
 
-In Claude (web or desktop), open **Settings**, then **Connectors**, and choose **Add custom connector**. On a Team or Enterprise plan, an owner adds it once for everyone. *(To verify.)*
-
-</Step>
-<Step image="/img/ai/screenshot-to-come.svg" alt="The custom connector form with the Ottu address">
-
-Name it **Ottu** and paste the address: <Value name="merchant_id" template="https://{merchant_id}/b/mcp/" />, or `https://mcp.ottu.com/mcp`.
+In ChatGPT, open **Plugins**, choose **Add**, then **Add custom MCP server**.
 
 </Step>
-<Step image="/img/ai/screenshot-to-come.svg" alt="Advanced settings with the OAuth client ID">
+<Step image="/img/ai/screenshot-to-come.svg" alt="The new MCP server form with the Ottu address">
 
-For your merchant address only: open **Advanced settings** and type `connect-mcp` as the **OAuth Client ID**. Leave the secret empty.
+Type **Ottu** as the **Name** and paste the **Server URL**: <Value name="merchant_id" template="https://{merchant_id}/b/mcp/" />, or `https://mcp.ottu.com/mcp`. Set **Authentication** to **OAuth**.
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="Advanced OAuth settings with the client ID connect-mcp">
+
+For your merchant address, open **Advanced OAuth settings** and set:
+
+- **Registration method:** **User-Defined OAuth Client**. The default does not work with your merchant address.
+- **OAuth client ID:** `connect-mcp`, with the client secret left empty.
+- **Token endpoint auth method:** **none**.
+
+ChatGPT finds the rest by itself, including three permissions: `mcp:read` to read, `mcp:write` to make changes and `offline_access` to stay signed in. To keep the connection read-only, untick `mcp:write`. *(To verify.)* Through Ottu's address, keep the defaults.
 
 </Step>
 <Step image="/img/ai/screenshot-to-come.svg" alt="The merchant's sign-in page">
 
-Choose **Connect** and sign in with your dashboard user. Through Ottu's address, you type your merchant ID first.
+Tick **I understand and want to continue** and choose **Create as a plugin**. Sign in with your dashboard user and allow access. Through Ottu's address, you type your merchant ID first.
 
 </Step>
-<Step image="/img/ai/screenshot-to-come.svg" alt="Claude answering a question with the Ottu connector">
+<Step image="/img/ai/screenshot-to-come.svg" alt="ChatGPT answering a question with the Ottu plugin">
 
-In a new chat, switch the Ottu connector on and ask: "How much did we take today?"
+In a chat, type **@Ottu** to pick the plugin and ask: "Which payments failed today, and why?" Before a change, ChatGPT asks **Allow ChatGPT to use Ottu?**. Read what it is about to send, then choose **Allow once**.
 
 </Step>
 </StepShow>
 
 </TabItem>
-<TabItem value="chatgpt" label="ChatGPT">
+<TabItem value="claude" label="Claude">
+
+Claude on the web (claude.ai) or in Claude Desktop.
 
 <StepShow>
-<Step image="/img/ai/screenshot-to-come.svg" alt="ChatGPT settings, connectors">
+<Step image="/img/ai/screenshot-to-come.svg" alt="Claude Plugins, Add custom connector">
 
-In ChatGPT, open **Settings**, then **Apps & Connectors**, and create a connector. *(Menu names and plan requirements to verify.)*
+In Claude, open **Plugins**, choose **Add**, then **Add custom connector**.
 
 </Step>
-<Step image="/img/ai/screenshot-to-come.svg" alt="The new connector form">
+<Step image="/img/ai/screenshot-to-come.svg" alt="The custom connector form with the Ottu address">
 
-Name it **Ottu**, paste the address, and choose **OAuth** sign-in. For your merchant address, the client ID is `connect-mcp`.
+Paste the **Server URL**: <Value name="merchant_id" template="https://{merchant_id}/b/mcp/" />, or `https://mcp.ottu.com/mcp`. Choose **Continue** and name it **Ottu**.
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="OAuth client settings with the client ID connect-mcp">
+
+Claude finds the OAuth sign-in by itself. For your merchant address, under **OAuth client**, choose **Your own OAuth client**: the default, automatic registration, does not work with your merchant address. Type `connect-mcp` as the **Client ID**, leave the secret empty and choose **Add**. Through Ottu's address, keep the defaults.
 
 </Step>
 <Step image="/img/ai/screenshot-to-come.svg" alt="The merchant's sign-in page">
 
-Sign in with your dashboard user, then ask: "Which payments failed today, and why?"
+Choose **Connect**, sign in with your dashboard user and allow access. Through Ottu's address, you type your merchant ID first.
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="Claude answering a question with the Ottu connector">
+
+In a new chat, switch Ottu on and ask: "How much did we take today?" The first connection only reads: when you ask for a change, Claude says the connector needs more permissions. Choose **Disconnect**, then **Connect**, and allow changes when you sign in again.
 
 </Step>
 </StepShow>
@@ -129,14 +149,23 @@ Or Ottu's address:
 claude mcp add --transport http ottu https://mcp.ottu.com/mcp
 ```
 
-Then run `/mcp` in Claude Code, pick **ottu** and sign in with your dashboard user in the browser that opens.
+Then, in Claude Code, run `/mcp`, choose **ottu**, then **Authenticate**. Sign in with your dashboard user in the browser that opens and allow access.
+
+</TabItem>
+<TabItem value="codex" label="Codex CLI">
+
+Codex CLI connects to your merchant address. *(To verify.)*
+
+<ValueCode template="codex mcp add ottu --url https://{merchant_id}/b/mcp/ --oauth-client-id connect-mcp" />
+
+Codex opens the sign-in in your browser: sign in with your dashboard user and allow access. To sign in again later, run `codex mcp login ottu`.
 
 </TabItem>
 <TabItem value="antigravity" label="Antigravity">
 
-Google Antigravity connects to your merchant address. *(To verify.)*
+Google Antigravity, the app and the CLI (`agy`), connects to your merchant address. *(To verify.)*
 
-Add Ottu to Antigravity's MCP config file, `~/.gemini/config/mcp_config.json`. In the Antigravity app, **Customizations**, then **Installed**: the MCP Servers section has **Copy Config File Path**.
+Both read the same MCP config file, `~/.gemini/config/mcp_config.json`. Add Ottu to it. In the app, **Customizations**, then **Installed**: the MCP Servers section has **Copy Config File Path**.
 
 <ValueCode
   language="json"
@@ -151,7 +180,9 @@ Add Ottu to Antigravity's MCP config file, `~/.gemini/config/mcp_config.json`. I
 }`}
 />
 
-Then, in **Customizations**, **Installed**, **MCP Servers**, choose **Authenticate** next to **ottu**. Sign in with your dashboard user in the browser, paste the code it shows into **Enter authorization code** and choose **Submit**. A green dot shows that Ottu is connected.
+In the app: in **Customizations**, **Installed**, **MCP Servers**, choose **Authenticate** next to **ottu**. Sign in with your dashboard user in the browser, paste the code it shows into **Enter authorization code** and choose **Submit**. A green dot shows that Ottu is connected.
+
+In the CLI: run `/mcp` to see **ottu**. The CLI opens the sign-in in your browser when it connects to Ottu.
 
 </TabItem>
 </Tabs>
@@ -193,7 +224,7 @@ Every tool and what it needs: [Tools](/ai/mcp/tools/).
   </FAQItem>
   <FAQItem question="My AI tool isn't on this page.">
 
-  Ottu connects only AI tools it has reviewed: Claude, ChatGPT, Claude Code and Google Antigravity. Ask [Ottu support](/resources/#contact) to review another tool, or an agent you built.
+  Ottu connects only AI tools it has reviewed: ChatGPT, Claude, Claude Code, Codex CLI and Google Antigravity (the app and the CLI). Ask [Ottu support](/resources/#contact) to review another tool, or an agent you built.
 
   </FAQItem>
   <FAQItem question="I need a tool that isn't there.">

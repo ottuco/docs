@@ -24,11 +24,11 @@ An AI tool connected to the Ottu MCP acts as you: it sees what your dashboard us
 
 ## Read-only by default {#read-only}
 
-A new connection can only read: find payments, total them, read logs. If your AI tool tries a change on a read-only connection, Ottu refuses it and the AI tool tells you: "This connection can only read. Connect again and allow it to make changes."
+A connection only reads (finds payments, totals them, reads logs) until you allow changes on the consent screen when you sign in. What that screen asks depends on your AI tool: Claude asks only to read the first time, and ChatGPT also asks to make changes unless you untick `mcp:write` when you add Ottu. *(To verify.)* If your AI tool tries a change on a read-only connection, Ottu refuses it with: "This connection can only read. Connect again and allow it to make changes."
 
 ## Allow changes {#allow-changes}
 
-To let your AI tool make changes, such as creating a payment link, connect again and allow **Make changes in your Ottu dashboard** on the sign-in's consent screen. The connection keeps everything it could read, and can now call the [change tools](/ai/mcp/tools/#create-a-payment-link).
+To let your AI tool make changes, such as creating a payment link, connect again and allow **Make changes in your Ottu dashboard** on the sign-in's consent screen. In Claude, choose **Disconnect**, then **Connect**: after a refused change, the new sign-in asks for changes too. The connection keeps everything it could read, and can now call the [change tools](/ai/mcp/tools/#create-a-payment-link).
 
 Through Ottu's address (`mcp.ottu.com`), connections read only for now. To make changes, use your merchant address.
 
