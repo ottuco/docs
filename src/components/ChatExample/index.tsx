@@ -15,9 +15,10 @@
 //
 // The messages appear one after another once, as the page loads. Nothing
 // moves with reduced motion, and without scripting (print) the conversation is
-// simply shown. The page's Markdown copy and the docs MCP leave it out, like
-// other visuals: keep what a reader needs in the page's own text. Colours are
-// jobs from src/css/colors.css; the orange mark is the only brand colour.
+// simply shown. The page's Markdown copy and the docs MCP leave it out (the
+// docs-mcp-skip class): its figures are made up. Keep what a reader needs in
+// the page's own text. Colours are jobs from src/css/colors.css; the orange
+// mark is the only brand colour.
 import React from "react";
 import Icon from "@mdi/react";
 import { mdiConnection } from "@mdi/js";
@@ -89,7 +90,7 @@ export default function ChatExample({
   caption?: string;
 }): React.JSX.Element {
   return (
-    <figure className={styles.figure}>
+    <figure className={`${styles.figure} docs-mcp-skip`}>
       <div className={styles.card}>
         <div className={styles.head}>
           <span className={styles.client}>{client}</span>

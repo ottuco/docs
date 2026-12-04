@@ -272,6 +272,19 @@ const config: Config = {
       "docusaurus-plugin-mcp-server",
       {
         server: { name: "ottu-docs", version: "1.0.0" },
+        // The plugin's defaults without "aside": a page's right column (SplitColumns renders it as <aside>:
+        // JSON examples, reference cards) is content. The menu stays out by its class. Sample conversations
+        // (ChatExample, class docs-mcp-skip) stay out: their figures are made up.
+        excludeSelectors: [
+          "nav",
+          "header",
+          "footer",
+          ".theme-doc-sidebar-container",
+          ".docs-mcp-skip",
+          '[role="navigation"]',
+          '[role="banner"]',
+          '[role="contentinfo"]',
+        ],
         excludeRoutes: [
           "/404*",
           "/search*",

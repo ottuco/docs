@@ -11,7 +11,10 @@
 // tabs as labelled sections, FAQs as questions, the webhook event object as a
 // field table plus every example body, the agent prompt as its text, event and
 // tool rows as their name and line, and the merchant ID's addresses and
-// commands with their {merchant_id} placeholder (PageValue).
+// commands with their {merchant_id} placeholder (PageValue), use cases as list
+// items with their title and link, links with their target, event groups with
+// their title, a Comparison as a table. Sample conversations (ChatExample)
+// stay out: their figures are made up.
 // Tests: scripts/md-export.test.ts (npm test).
 //   tsx scripts/md-export.ts build
 import fs from "node:fs";
@@ -19,6 +22,7 @@ import path from "node:path";
 import { EVENT_SCHEMA } from "../src/components/EventObject/schema";
 import { isPromptTopic, PROMPTS } from "../src/components/AgentPrompt/prompts";
 import { OTTU_CONNECT_BASE_URL } from "../src/constants/api";
+import ts from "typescript";
 
 type Schema = {
   type?: string | string[];
@@ -176,7 +180,56 @@ function valueInput(attrs: Record<string, string>): string | null {
   return `Replace \`{${attrs.name}}\` with ${what}${attrs.example ? `, for example \`${attrs.example}\`` : ""}.`;
 }
 
-function render(name: string, attrs: Record<string, string>, route: string): string | null {
+/** The value of a JS literal (arrays, objects, strings, numbers, booleans), read with the TypeScript parser:
+ *  no code runs. Anything else (a variable, a call, JSX) is undefined. */
+function literal(code: string): unknown {
+  const statement = ts.createSourceFile("literal.ts", `(${code})`, ts.ScriptTarget.Latest).statements[0];
+  if (!statement || !ts.isExpressionStatement(statement)) return undefined;
+  const value = (node: ts.Expression): unknown => {
+    if (ts.isParenthesizedExpression(node)) return value(node.expression);
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+    if (ts.isNumericLiteral(node)) return Number(node.text);
+    if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+    if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (ts.isArrayLiteralExpression(node)) return node.elements.map(value);
+    if (ts.isObjectLiteralExpression(node)) {
+      const object: Record<string, unknown> = {};
+      for (const p of node.properties) {
+        if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))) object[p.name.text] = value(p.initializer);
+      }
+      return object;
+    }
+    return undefined;
+  };
+  return value(statement.expression);
+}
+
+/** A Comparison: its rows as a table, each cell Yes, No or its short label ("Coming soon"), as the page shows it. */
+function comparison(attrs: Record<string, string>, rowsCode: string | undefined): string | null {
+  const rows = rowsCode === undefined ? undefined : literal(rowsCode);
+  if (!Array.isArray(rows)) return null;
+  const cell = (v: unknown) => (v === true ? "Yes" : v === false ? "No" : typeof v === "string" ? v : "");
+  // The titles default as in src/components/Comparison.
+  const lines = [`| | ${attrs.withTitle ?? "With AutoPay"} | ${attrs.withoutTitle ?? "Build it yourself"} |`, "|---|---|---|"];
+  for (const row of rows) {
+    if (row && typeof row === "object") {
+      const r = row as Record<string, unknown>;
+      lines.push(`| ${cell(r.label)} | ${cell(r.withOk)} | ${cell(r.withoutOk)} |`);
+    }
+  }
+  return lines.join("\n");
+}
+
+/** Components whose text stays and gets a frame: a link keeps its target, a use case its title and its link. */
+function wrapper(name: string, attrs: Record<string, string>): { before: string; after: string } | null {
+  if (name === "Link" && (attrs.to || attrs.href)) return { before: "[", after: `](${attrs.to ?? attrs.href})` };
+  if (name === "UseCase" && attrs.title) {
+    return { before: `- **${attrs.title}**: `, after: attrs.cta && attrs.href ? ` ([${attrs.cta}](${attrs.href}))` : "" };
+  }
+  return null;
+}
+
+function render(name: string, attrs: Record<string, string>, route: string, expressions: Record<string, string> = {}): string | null {
   if (diagramNames.has(name)) {
     return `_Interactive diagram "${name.replace(/([a-z])([A-Z])/g, "$1 $2")}": open ${SITE}${route} to step through it._`;
   }
@@ -197,6 +250,10 @@ function render(name: string, attrs: Record<string, string>, route: string): str
     case "ValueCode":
       // The template with its {placeholder}, as the page shows it before the reader types a value.
       return attrs.template ? codeBlock(attrs.language ?? "bash", attrs.title, attrs.template) : null;
+    case "EventGroup":
+      return attrs.title ? `**${attrs.title}**` : null;
+    case "Comparison":
+      return comparison(attrs, expressions.rows);
     default:
       return null;
   }
@@ -229,7 +286,16 @@ function readTag(text: string, at: number) {
   for (const a of raw.matchAll(/([A-Za-z_]+)=(?:"([^"]*)"|'([^']*)'|\{"([^"]*)"\}|\{`([^`]*)`\})/g)) {
     if (depthAt[a.index] === 0) attrs[a[1]] = a[2] ?? a[3] ?? a[4] ?? a[5] ?? "";
   }
-  return { end: i + 1, name: match[2], closing: match[1] === "/", selfClosing: raw.endsWith("/>"), attrs };
+  // The source of each `name={…}` expression at the tag's own level (rows={[…]}), for components that render
+  // a literal. Its closing brace is the first one back at depth 1, outside quotes.
+  const expressions: Record<string, string> = {};
+  for (const a of raw.matchAll(/([A-Za-z_]+)=\{/g)) {
+    if (depthAt[a.index] !== 0) continue;
+    const open = a.index + a[0].length - 1;
+    const close = depthAt.findIndex((d, k) => k > open && d === 1 && raw[k] === "}");
+    if (close > open) expressions[a[1]] = raw.slice(open + 1, close);
+  }
+  return { end: i + 1, name: match[2], closing: match[1] === "/", selfClosing: raw.endsWith("/>"), attrs, expressions };
 }
 
 /** Components imported from src/diagrams on the page being converted (set per page in toMarkdown). */
@@ -263,6 +329,8 @@ const CODE_BLOCK = /<CodeBlock([^>]*)>\s*\{`([\s\S]*?)`\}\s*<\/CodeBlock>/g;
 function prose(text: string, route: string): string {
   let out = "";
   let i = 0;
+  // Open components with a frame (wrapper()): what each one adds at its closing tag.
+  const frames: { name: string; after: string }[] = [];
   while (i < text.length) {
     const lt = text.indexOf("<", i);
     if (lt === -1) {
@@ -278,13 +346,22 @@ function prose(text: string, route: string): string {
       continue;
     }
     i = tag.end;
-    if (tag.closing) continue;
+    if (tag.closing) {
+      if (frames.at(-1)?.name === tag.name) out += frames.pop()?.after ?? "";
+      continue;
+    }
     if (tag.name === "Value") {
       // Inline, in its sentence: the template with its {placeholder}, as the page shows it before the reader types.
       out += `\`${tag.attrs.template ?? `{${tag.attrs.name ?? ""}}`}\``;
       continue;
     }
-    const rendered = render(tag.name, tag.attrs, route);
+    const frame = tag.selfClosing ? null : wrapper(tag.name, tag.attrs);
+    if (frame) {
+      out += frame.before;
+      frames.push({ name: tag.name, after: frame.after });
+      continue;
+    }
+    const rendered = render(tag.name, tag.attrs, route, tag.expressions);
     if (rendered !== null) out += `\n${rendered}\n`;
     else if (tag.name === "TabItem") out += `\n**${tag.attrs.label ?? tag.attrs.value ?? ""}**\n`;
     else if (tag.name === "FAQItem") out += `\n**Q: ${tag.attrs.question ?? ""}**\n`;
@@ -293,6 +370,8 @@ function prose(text: string, route: string): string {
     // paired ones are unwrapped so their text stays.
   }
   return out
+    // A multi-line import (import {\n a,\n b,\n} from "x";) first: the line rule below takes only its first line.
+    .replace(/^import\s[^;'"]*?\{[^}]*\}\s*from\s*["'][^"']+["'];?[ \t]*$/gm, "")
     .replace(/^\s*(import|export)\s.+$/gm, "")
     .replace(/\{OTTU_(CONNECT|DEV)_BASE_URL\}/g, OTTU_CONNECT_BASE_URL)
     .replace(/<\/?(details|summary|div|span|br)\b[^>]*>/g, "")
