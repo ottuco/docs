@@ -8,7 +8,7 @@ Reference document for translating Figma designs into this codebase via the Mode
 
 ## 1. Token Definitions
 
-**Source:** `src/css/custom.css` — CSS custom properties overriding the Infima framework.
+**Source:** `src/css/colors.css` (colours) and `src/css/custom.css` (fonts, sizes) — CSS custom properties overriding the Infima framework.
 
 ### Typography
 
@@ -33,78 +33,13 @@ Reference document for translating Figma designs into this codebase via the Mode
 | Small text | 12px | Medium (500) | — | `text-[12px]` on labels |
 | Code | 14px | Regular (400) | — | `Consolas:Regular` on code blocks |
 
-### Color Palette
+### Colours
 
-**Values from Figma** (marked with source) **vs computed shades** (marked as derived):
-
-| Token | Light Mode | Dark Mode | Figma Source |
-|-------|-----------|-----------|--------------|
-| `--ifm-color-primary` | `#f27e20` | `#f27e20` | `text-[#f27e20]` on links, active sidebar |
-| `--ifm-color-primary-dark` | `#da711d` | — | Derived (Infima shade scale) |
-| `--ifm-color-primary-darker` | `#ce6b1b` | — | Derived |
-| `--ifm-color-primary-darkest` | `#a95816` | — | Derived |
-| `--ifm-color-primary-light` | `#f4913d` | — | Derived |
-| `--ifm-color-primary-lighter` | `#f59d52` | — | Derived |
-| `--ifm-color-primary-lightest` | `#f8bc83` | — | Derived |
-| `--ifm-background-color` | `#ffffff` | `#0f1117` | `bg-[var(--background,white)]` on containers |
-| `--ifm-background-surface-color` | `#fafafa` | `#171a21` | `bg-[var(--page-bg,#fafafa)]` on URL bars |
-| `--ifm-font-color-base` | `#4a4a4a` | `#e5e7eb` | `text-[color:var(--secondary-text,#4a4a4a)]` on body text |
-| `--ifm-heading-color` | `#302f37` | `#ffffff` | `text-[#302f37]` on all headings |
-| `--ifm-navbar-background-color` | `#ffffff` | `#0b0d12` | `bg-[var(--background,white)]` on header |
-| `--ifm-footer-background-color` | `#f7f7f7` | `#0b0d12` | `bg-[var(--background,white)]` on footer |
-| `--ifm-link-color` | `#f27e20` | `#f57d2d` | `text-[#f27e20]` on inline links |
-| `--ifm-link-hover-color` | `#da711d` | `#fabf97` | Derived (no hover state in Figma) |
-| `--ifm-global-border-color` | `#e5e5e5` | `#1e2939` | — |
-| `--ifm-code-background` | `#f2f2f2` | `#020617` | — |
-| `--ifm-code-color` | `#1d1d1d` | — | — |
-| `--ifm-menu-color-background-active` | `#f2f2f2` | `#1e2939` | `bg-[...#f2f2f2]` on active sidebar item |
-
-**Note:** Some Figma values differ from what's currently active in the CSS. The Figma design shows:
-- Borders: `#dadada` (from `border-[var(--border,#dadada)]`) — currently `#e5e5e5` in the CSS variable; `#dadada` is used directly for the sidebar container border
-- Dark mode text: `#d1d5dc` — currently `#e5e7eb` in CSS
-- Dark mode headings: `#e5e7eb` — currently `#ffffff` in CSS
-
-These Figma values exist as commented-out alternatives in `custom.css`.
-
-### Figma-Specific Colors (not in CSS variables)
-
-These colors appear in Figma but are used directly in component styles or are commented out:
-
-| Color | Where in Figma | Purpose |
-|-------|---------------|---------|
-| `#8e8e93` | Sidebar category labels | Gray text for "Payments" etc. |
-| `#1a1a1a` | Admonition body text | `var(--basic-text)` in Figma |
-| `#0b82be` | Info admonition border, POST badge | Blue accent |
-| `#f0252b` | Required badge, error status codes | Red accent |
-| `#ffba00` | PATCH/PUT method badge | Amber accent |
-| `#364153` | Inline code text | Dark gray for code |
-| `#e5e7eb` | Inline code background | Light gray for code bg |
-| `#dadada` | Borders (header, sidebar, footer) | Border color |
-| `#0d542b` / `#7bf1a8` | Response 200 OK badge | Green bg / green text |
-| `#51a2ff` | Quick links in API explorer | Blue link color |
-| `#101828` | API explorer sidebar bg | Dark panel bg |
-| `#1e2939` | API explorer secondary bg | Dark secondary bg |
-| `#030712` | API explorer code block bg | Darkest code bg |
-| `#d1d5dc` | API explorer code text | Light code text |
-| `#99a1af` | API explorer labels | Muted label text |
-
-### Admonition / Alert Colors
-
-Only the **info** admonition is directly from Figma. Others use original or partially updated values.
-
-| Type | Background (Light) | Border | Source |
-|------|-------------------|--------|--------|
-| Note | `#f7f7f7` | `#d9d9d9` | Original (no note in Figma) |
-| Info | `rgba(11, 130, 190, 0.08)` | `#0b82be` | **Figma** — `bg-[rgba(11,130,190,0.08)]` + `border-[var(--color,#0b82be)]` |
-| Tip | `#eaf7f0` | `#22c55e` | Original |
-| Warning | `#fff4ed` | `#f27e20` | Border updated to Figma orange |
-| Danger | `#fde8ea` | `#ed2833` | Original |
-
-Alert styling from Figma: `border-left-width: 4px`, `border-radius: 8px`, title `18px bold`, body `14px / 20px line-height`.
+All colours come from **`src/css/colors.css`** (Menna's colour system, 3 Dec 2026, approved by Dacian): 18 colours, one variable per job, light and dark. When a Figma design shows a colour, use the matching job (`--ottu-text`, `--ottu-link`, `--ottu-border`, `--ottu-bg-surface`…), never its hex. The full rule and its exceptions: root `CLAUDE.md`, section "Colours". The older palettes that used to be listed here (`#f27e20`, `#302f37`, the blue info notes, green tips, amber PATCH badges) are retired.
 
 ### Mermaid Diagram Semantic Colors
 
-Colors communicate **responsibility**, not aesthetics:
+Mermaid diagrams keep their own colours (the one exception to `colors.css`). Colors communicate **responsibility**, not aesthetics:
 
 | Role | Hex | Meaning |
 |------|-----|---------|
@@ -130,6 +65,8 @@ No formal spacing scale — uses Infima defaults. Notable custom values:
 
 ## 2. Sidebar Styling (from Figma)
 
+> The colours in this section are the original Figma values, kept for reference. The site now uses the jobs in `src/css/colors.css`.
+
 These are actively applied in the CSS:
 
 | Element | Font | Size | Weight | Color | Figma Source |
@@ -146,6 +83,8 @@ These are actively applied in the CSS:
 
 ## 3. Inline Code Styling (from Figma)
 
+> The colours in this section are the original Figma values, kept for reference. The site now uses the jobs in `src/css/colors.css`.
+
 Actively applied in `.markdown code`:
 
 | Property | Light Mode | Dark Mode | Figma Source |
@@ -161,6 +100,8 @@ Actively applied in `.markdown code`:
 ---
 
 ## 4. OpenAPI Schema Colors (from Figma — currently commented out)
+
+> The colours in this section are the original Figma values, kept for reference. The site now uses the jobs in `src/css/colors.css`.
 
 These values were extracted from Figma but are **commented out** in `custom.css` (using plugin defaults instead):
 
@@ -307,13 +248,14 @@ Located in `static/img/`:
 
 | Layer | File(s) | Scope |
 |-------|---------|-------|
+| Colours | `src/css/colors.css` | Site-wide, light and dark |
 | Global tokens & overrides | `src/css/custom.css` | Site-wide |
 | Component styles | `*.module.css` alongside component | Scoped per component |
 | Schema styles | `src/css/openapi.css` | CSS with nesting |
 
 ### Dark Mode
 
-Toggle via `[data-theme="dark"]` selector in `custom.css`. All color tokens are re-declared — no separate stylesheet.
+Toggle via `html[data-theme="dark"]` in `src/css/colors.css`: every colour variable is re-declared there, so components need no dark colour rules.
 
 ### Responsive Design
 
