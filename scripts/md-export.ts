@@ -9,7 +9,10 @@
 // Here fenced code is copied byte for byte, tags are read as JSX (quotes and
 // braces respected), and the components that carry content are rendered:
 // tabs as labelled sections, FAQs as questions, the webhook event object as a
-// field table plus every example body, the agent prompt as its text.
+// field table plus every example body, the agent prompt as its text, event and
+// tool rows as their name and line, and the merchant ID's addresses and
+// commands with their {merchant_id} placeholder (PageValue).
+// Tests: scripts/md-export.test.ts (npm test).
 //   tsx scripts/md-export.ts build
 import fs from "node:fs";
 import path from "node:path";
@@ -153,6 +156,26 @@ function agentPrompt(topic: string | undefined): string | null {
   return `**Prompt for your coding agent** (copy it into Claude Code, Cursor or Copilot):\n\n\`\`\`text\n${PROMPTS[topic].prompt}\n\`\`\``;
 }
 
+/** A code block, as the page's CodeBlock renders it. */
+function codeBlock(language: string, title: string | undefined, code: string): string {
+  return `\`\`\`${language}${title ? ` title="${title}"` : ""}\n${code.replace(/^\n/, "").replace(/\s+$/, "")}\n\`\`\``;
+}
+
+/** An event or tool row (EventRows): its title and name, its tag and its one line. Its details follow as text. */
+function eventRow(attrs: Record<string, string>): string | null {
+  if (!attrs.name) return null;
+  const name = `\`${attrs.name}\``;
+  const tags = [attrs.title ? name : "", attrs.action ?? ""].filter(Boolean).join(", ");
+  return `**${attrs.title ?? name}**${tags ? ` (${tags})` : ""}${attrs.when ? `: ${attrs.when}` : ""}`;
+}
+
+/** The field that fills a placeholder on the page (PageValue): the copy says what to put in its place. */
+function valueInput(attrs: Record<string, string>): string | null {
+  if (!attrs.name || !attrs.label) return null;
+  const what = attrs.label.charAt(0).toLowerCase() + attrs.label.slice(1);
+  return `Replace \`{${attrs.name}}\` with ${what}${attrs.example ? `, for example \`${attrs.example}\`` : ""}.`;
+}
+
 function render(name: string, attrs: Record<string, string>, route: string): string | null {
   if (diagramNames.has(name)) {
     return `_Interactive diagram "${name.replace(/([a-z])([A-Z])/g, "$1 $2")}": open ${SITE}${route} to step through it._`;
@@ -167,6 +190,13 @@ function render(name: string, attrs: Record<string, string>, route: string): str
     case "AgentPrompt":
       // Each section shows its prompt once (webhooks: the hub's Step-by-Step).
       return agentPrompt(attrs.topic);
+    case "EventRow":
+      return eventRow(attrs);
+    case "ValueInput":
+      return valueInput(attrs);
+    case "ValueCode":
+      // The template with its {placeholder}, as the page shows it before the reader types a value.
+      return attrs.template ? codeBlock(attrs.language ?? "bash", attrs.title, attrs.template) : null;
     default:
       return null;
   }
@@ -180,8 +210,12 @@ function readTag(text: string, at: number) {
   let i = at + match[0].length;
   let quote = "";
   let depth = 0;
+  // The brace depth at each character of the tag, -1 inside a quoted value. Attributes are read at depth 0
+  // only, so a component in an attribute (example={<JsonCard title="…" />}) does not lend the tag its own.
+  const depthAt: number[] = new Array(match[0].length).fill(0);
   for (; i < text.length; i += 1) {
     const ch = text[i];
+    depthAt.push(quote ? -1 : depth);
     if (quote) {
       if (ch === quote && text[i - 1] !== "\\") quote = "";
     } else if (ch === '"' || ch === "'" || (ch === "`" && depth > 0)) quote = ch;
@@ -192,7 +226,9 @@ function readTag(text: string, at: number) {
   if (i >= text.length) return null;
   const raw = text.slice(at, i + 1);
   const attrs: Record<string, string> = {};
-  for (const a of raw.matchAll(/([A-Za-z_]+)=(?:"([^"]*)"|'([^']*)'|\{"([^"]*)"\})/g)) attrs[a[1]] = a[2] ?? a[3] ?? a[4] ?? "";
+  for (const a of raw.matchAll(/([A-Za-z_]+)=(?:"([^"]*)"|'([^']*)'|\{"([^"]*)"\}|\{`([^`]*)`\})/g)) {
+    if (depthAt[a.index] === 0) attrs[a[1]] = a[2] ?? a[3] ?? a[4] ?? a[5] ?? "";
+  }
   return { end: i + 1, name: match[2], closing: match[1] === "/", selfClosing: raw.endsWith("/>"), attrs };
 }
 
@@ -243,6 +279,11 @@ function prose(text: string, route: string): string {
     }
     i = tag.end;
     if (tag.closing) continue;
+    if (tag.name === "Value") {
+      // Inline, in its sentence: the template with its {placeholder}, as the page shows it before the reader types.
+      out += `\`${tag.attrs.template ?? `{${tag.attrs.name ?? ""}}`}\``;
+      continue;
+    }
     const rendered = render(tag.name, tag.attrs, route);
     if (rendered !== null) out += `\n${rendered}\n`;
     else if (tag.name === "TabItem") out += `\n**${tag.attrs.label ?? tag.attrs.value ?? ""}**\n`;
@@ -296,8 +337,7 @@ function toMarkdown(body: string, route: string): string {
   body = body.replace(CODE_BLOCK, (_m, attrs: string, code: string) => {
     const lang = attrs.match(/language=["']([^"']+)["']/)?.[1] ?? "";
     const title = attrs.match(/title=["']([^"']+)["']/)?.[1];
-    const text = templateLiteral(code);
-    return `\n\`\`\`${lang}${title ? ` title="${title}"` : ""}\n${text.replace(/^\n/, "").replace(/\s+$/, "")}\n\`\`\`\n`;
+    return `\n${codeBlock(lang, title, templateLiteral(code))}\n`;
   });
   // Split on fenced code (``` or ~~~, any indent); fences are copied as written.
   const parts: string[] = [];
