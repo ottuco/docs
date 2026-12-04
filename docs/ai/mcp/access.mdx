@@ -1,0 +1,80 @@
+---
+title: Access & Safety
+sidebar_label: Access and safety
+description: "What an AI tool connected to the Ottu MCP may see and do: read-only by default, changes only when you allow them, always within your dashboard permissions."
+hide_table_of_contents: true
+---
+
+import FAQ, { FAQItem } from "@site/src/components/FAQ";
+import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
+
+# Access & Safety
+
+An AI tool connected to the Ottu MCP acts as you: it sees what your dashboard user sees and can do only what that user may do. Three rules decide every call.
+
+<ReferenceAside>
+
+<ReferenceCard title="The three rules">
+
+1. It reads only, until you allow changes.
+2. It follows your dashboard permissions.
+3. Your AI tool asks you before each change.
+
+</ReferenceCard>
+
+## Read-only by default {#read-only}
+
+A new connection can only read: find payments, total them, read logs. If your AI tool tries a change on a read-only connection, Ottu refuses it and the AI tool tells you: "This connection can only read. Connect again and allow it to make changes."
+
+## Allow changes {#allow-changes}
+
+To let your AI tool make changes, such as creating a payment link, connect again and allow **Make changes in your Ottu dashboard** on the sign-in's consent screen. The connection keeps everything it could read, and can now call the [change tools](/ai/mcp/tools/#create-a-payment-link).
+
+Through Ottu's address (`mcp.ottu.com`), connections read only for now. To make changes, use your merchant address.
+
+## Your dashboard permissions apply {#permissions}
+
+Every tool checks the permissions your dashboard user has, the same way the dashboard does. A team member who sees only some connectors' payments sees only those payments in their AI tool. A change needs both a connection that allows changes and the dashboard permission for it. Tools for Ottu's own staff never appear on your connection.
+
+</ReferenceAside>
+
+## API keys for agents {#api-keys}
+
+An agent that Ottu support has [reviewed](/ai/agents/#your-own-agent) and that runs on your server, with no person to sign in, uses an Ottu API key instead, sent as `Authorization: Api-Key {your_api_key}`. An API key is not limited to reading: it can do whatever its permissions allow. Create a key for each agent with only the [permissions](/developers/reference/api-key-permissions) that agent needs, keep it on your server, and never paste it into a chat. See [Agents](/ai/agents/).
+
+## Stay in control {#stay-in-control}
+
+- **Read each change before you allow it.** Your AI tool shows the tool and what it is about to send. Check the amount and the customer.
+- **Keep your AI tool's approval prompts on** for change tools.
+- **Be careful when other servers share the conversation.** Text from a web page, a file or another tool can try to steer your AI tool. Allow changes only in conversations you trust.
+- **Remember where answers go.** What Ottu answers, including customer names, emails and phone numbers, goes to your AI provider as part of your conversation.
+
+## Disconnect {#disconnect}
+
+Remove the Ottu connector in your AI tool's settings to stop it at once. A connection also ends by itself after 7 days without use, and after 14 days at most; your AI tool then asks you to sign in again.
+
+## FAQ {#faq}
+
+<FAQ>
+  <FAQItem question="Can the AI refund, capture or void a payment?">
+
+  No. No Ottu MCP tool moves money. Those stay in the dashboard and the [Operations API](/developers/operations).
+
+  </FAQItem>
+  <FAQItem question="Who did it, the AI or me?">
+
+  Your user. Every change appears in the payment's audit trail under the dashboard user who signed in.
+
+  </FAQItem>
+  <FAQItem question="Can Ottu staff use my connection?">
+
+  No. A connection belongs to the user who signed in, and Ottu's staff tools never appear on it.
+
+  </FAQItem>
+</FAQ>
+
+## What's Next? {#whats-next}
+
+- [Tools](/ai/mcp/tools/): every tool and what it needs.
+- [Agents](/ai/agents/): hand a task to an agent, or bring your own.
+- [API key permissions](/developers/reference/api-key-permissions): what each permission allows.

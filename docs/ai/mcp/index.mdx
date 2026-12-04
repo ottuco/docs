@@ -1,0 +1,210 @@
+---
+title: Ottu MCP
+sidebar_label: Ottu MCP
+description: "Connect Claude, ChatGPT, Claude Code or Google Antigravity to your Ottu account: your merchant address or Ottu's address, step by step."
+hide_table_of_contents: true
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+import Comparison from "@site/src/components/Comparison";
+import FAQ, { FAQItem } from "@site/src/components/FAQ";
+import McpAddressesFlow from "@site/src/diagrams/flow/McpAddressesFlow";
+import { ValueInput, Value, ValueCode } from "@site/src/components/PageValue";
+
+# Ottu MCP
+
+The Ottu MCP lets an AI tool work with your Ottu account: find payments, total them, explain failures and, when you allow it, make changes such as creating a payment link. You sign in once with your own dashboard user, and every answer follows the permissions that user has in the dashboard. [MCP](https://modelcontextprotocol.io/) is the open standard that Claude, ChatGPT and agent frameworks use to call outside tools.
+
+## Two ways to connect {#two-ways-to-connect}
+
+The same tools answer on two addresses. Use your merchant address if you work with one Ottu merchant. Use Ottu's address if you have several, or if you want the one address that works for every merchant.
+
+<McpAddressesFlow />
+
+<Comparison
+  withTitle="Your merchant address"
+  withoutTitle="Ottu's address"
+  ctaLabel="Connect"
+  ctaHref="#your-merchant-address"
+  withoutCtaLabel="Connect"
+  withoutCtaHref="#ottus-address"
+  rows={[
+    { label: "Reads your payments", withOk: true, withoutOk: true },
+    { label: "Makes the changes you allow", withOk: true, withoutOk: "Coming soon" },
+    { label: "One address for all your merchants", withOk: false, withoutOk: true },
+    { label: "Several merchants in one connection", withOk: false, withoutOk: "Coming soon" },
+    { label: "No client ID to type", withOk: false, withoutOk: true },
+    { label: "Free", withOk: true, withoutOk: true },
+  ]}
+/>
+
+### Your merchant address {#your-merchant-address}
+
+Your merchant ID is your Ottu domain: the address of your dashboard without `https://`, for example `sandbox.ottu.net`. Type it here and every address and command on this page uses it:
+
+<ValueInput
+  name="merchant_id"
+  label="Your merchant ID"
+  example="sandbox.ottu.net"
+  hint="Kept in this browser only."
+/>
+
+Your address is <Value name="merchant_id" template="https://{merchant_id}/b/mcp/" />. It reaches that one merchant. You sign in on your merchant's own sign-in page, the same one as your dashboard. Some AI tools ask for an OAuth client ID: it is `connect-mcp`, and there is no client secret.
+
+### Ottu's address {#ottus-address}
+
+`https://mcp.ottu.com/mcp` is one address for every Ottu merchant. When you connect, you type the merchant ID you want, then sign in on that merchant's own sign-in page. One connection reaches one merchant: to reach another, add the address again under another name, such as "Ottu Kuwait" and "Ottu Saudi". Several merchants in one connection is coming soon.
+
+Through Ottu's address, connections read only for now, and it works with Claude, ChatGPT and Claude Code. To make changes, or to connect Antigravity, use your merchant address.
+
+## Connect your AI tool {#connect-your-ai-tool}
+
+Pick your AI tool. Each one connects read-only first; [Allow changes](/ai/mcp/access/#allow-changes) says how to let it make changes.
+
+<Tabs groupId="ai-client" queryString>
+<TabItem value="claude" label="Claude">
+
+<StepShow>
+<Step image="/img/ai/screenshot-to-come.svg" alt="Claude settings, Connectors">
+
+In Claude (web or desktop), open **Settings**, then **Connectors**, and choose **Add custom connector**. On a Team or Enterprise plan, an owner adds it once for everyone. *(To verify.)*
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="The custom connector form with the Ottu address">
+
+Name it **Ottu** and paste the address: <Value name="merchant_id" template="https://{merchant_id}/b/mcp/" />, or `https://mcp.ottu.com/mcp`.
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="Advanced settings with the OAuth client ID">
+
+For your merchant address only: open **Advanced settings** and type `connect-mcp` as the **OAuth Client ID**. Leave the secret empty.
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="The merchant's sign-in page">
+
+Choose **Connect** and sign in with your dashboard user. Through Ottu's address, you type your merchant ID first.
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="Claude answering a question with the Ottu connector">
+
+In a new chat, switch the Ottu connector on and ask: "How much did we take today?"
+
+</Step>
+</StepShow>
+
+</TabItem>
+<TabItem value="chatgpt" label="ChatGPT">
+
+<StepShow>
+<Step image="/img/ai/screenshot-to-come.svg" alt="ChatGPT settings, connectors">
+
+In ChatGPT, open **Settings**, then **Apps & Connectors**, and create a connector. *(Menu names and plan requirements to verify.)*
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="The new connector form">
+
+Name it **Ottu**, paste the address, and choose **OAuth** sign-in. For your merchant address, the client ID is `connect-mcp`.
+
+</Step>
+<Step image="/img/ai/screenshot-to-come.svg" alt="The merchant's sign-in page">
+
+Sign in with your dashboard user, then ask: "Which payments failed today, and why?"
+
+</Step>
+</StepShow>
+
+</TabItem>
+<TabItem value="claude-code" label="Claude Code">
+
+Add the server once, then sign in from Claude Code.
+
+Your merchant address:
+
+<ValueCode template="claude mcp add --transport http ottu https://{merchant_id}/b/mcp/ --client-id connect-mcp" />
+
+Or Ottu's address:
+
+```bash
+claude mcp add --transport http ottu https://mcp.ottu.com/mcp
+```
+
+Then run `/mcp` in Claude Code, pick **ottu** and sign in with your dashboard user in the browser that opens.
+
+</TabItem>
+<TabItem value="antigravity" label="Antigravity">
+
+Google Antigravity connects to your merchant address. *(To verify.)*
+
+Add Ottu to Antigravity's MCP config file, `~/.gemini/config/mcp_config.json`. In the Antigravity app, **Customizations**, then **Installed**: the MCP Servers section has **Copy Config File Path**.
+
+<ValueCode
+  language="json"
+  title="mcp_config.json"
+  template={`{
+  "mcpServers": {
+    "ottu": {
+      "serverUrl": "https://{merchant_id}/b/mcp/",
+      "oauth": { "clientId": "connect-mcp" }
+    }
+  }
+}`}
+/>
+
+Then, in **Customizations**, **Installed**, **MCP Servers**, choose **Authenticate** next to **ottu**. Sign in with your dashboard user in the browser, paste the code it shows into **Enter authorization code** and choose **Submit**. A green dot shows that Ottu is connected.
+
+</TabItem>
+</Tabs>
+
+Ottu connects only the AI tools above. To use another AI tool, or an agent of your own, ask [Ottu support](/resources/#contact) to review it first.
+
+## What to ask first {#what-to-ask}
+
+- "How much did we take today, by connector?"
+- "Find yesterday's failed payments over 100 KWD."
+- "Why are card payments failing this week?"
+- "What happened to order A-1001? Did our server get the webhook?"
+- "Compare this month with last month."
+
+Every tool and what it needs: [Tools](/ai/mcp/tools/).
+
+## FAQ {#faq}
+
+<FAQ>
+  <FAQItem question="Which address should I use?">
+
+  Your merchant address when you work with one merchant, and whenever you want your AI tool to make changes. Ottu's address when you have several merchants and want one address for all of them.
+
+  </FAQItem>
+  <FAQItem question="What is my merchant ID?">
+
+  Your Ottu domain: the address of your dashboard without `https://` and without a path, for example `sandbox.ottu.net`.
+
+  </FAQItem>
+  <FAQItem question="How long does my AI tool stay signed in?">
+
+  Up to 14 days, or 7 days without use. Then it asks you to sign in again.
+
+  </FAQItem>
+  <FAQItem question="Is the Ottu MCP on for my account?">
+
+  Yes. Every Ottu merchant has the Ottu MCP, at no cost. Sign in with your own dashboard user.
+
+  </FAQItem>
+  <FAQItem question="My AI tool isn't on this page.">
+
+  Ottu connects only AI tools it has reviewed: Claude, ChatGPT, Claude Code and Google Antigravity. Ask [Ottu support](/resources/#contact) to review another tool, or an agent you built.
+
+  </FAQItem>
+  <FAQItem question="I need a tool that isn't there.">
+
+  Tell [Ottu support](/resources/#contact) what you want to ask or do. New tools are added to both addresses at once.
+
+  </FAQItem>
+</FAQ>
+
+## What's Next? {#whats-next}
+
+- [Tools](/ai/mcp/tools/): every tool, what to ask, and what it needs.
+- [Access and safety](/ai/mcp/access/): read-only, changes, and your permissions.
+- [Agents](/ai/agents/): Ottu's tools in your own agents.

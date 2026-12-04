@@ -124,8 +124,12 @@ const config: Config = {
           label: "Business",
         },
         {
-          type: "custom-mcpButton" as any,
-          position: "right",
+          // The AI section (Ottu MCP, agents, docs for AI tools). It replaced the
+          // top-bar "MCP" button; the Ottu Docs MCP install menu is on /ai/docs-for-ai/.
+          type: "docSidebar",
+          sidebarId: "aiSidebar",
+          position: "left",
+          label: "AI",
         },
         {
           href: "https://github.com/ottuco",
