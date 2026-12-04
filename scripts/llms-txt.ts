@@ -25,6 +25,7 @@ const SECTIONS: [string, RegExp][] = [
   ["Developers: operations", /^\/developers\/operations/],
   ["Developers", /^\/developers\//],
   ["Business", /^\/business\//],
+  ["AI", /^\/ai\//],
   ["Other", /./],
 ];
 
