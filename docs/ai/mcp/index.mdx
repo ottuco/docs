@@ -156,9 +156,18 @@ Then, in Claude Code, run `/mcp`, choose **ottu**, then **Authenticate**. Sign i
 
 Codex CLI connects to your merchant address. *(To verify.)*
 
-<ValueCode template="codex mcp add ottu --url https://{merchant_id}/b/mcp/ --oauth-client-id connect-mcp" />
+Add the server, then sign in:
 
-Codex opens the sign-in in your browser: sign in with your dashboard user and allow access. To sign in again later, run `codex mcp login ottu`.
+<ValueCode
+  template={`codex mcp add ottu --url https://{merchant_id}/b/mcp/ --oauth-client-id connect-mcp
+codex mcp login ottu`}
+/>
+
+`codex mcp login` opens the sign-in in your browser: sign in with your dashboard user and allow access. This connection only reads. To let Codex make changes, sign in again with the change permission:
+
+```bash
+codex mcp login ottu --scopes mcp:read,mcp:write,offline_access
+```
 
 </TabItem>
 <TabItem value="antigravity" label="Antigravity">
