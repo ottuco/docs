@@ -102,3 +102,13 @@ test("a Comparison becomes a table of its rows", () => {
     md,
   );
 });
+
+test("a ValueCode's code is copied as written: an import line, a {#id} and a <div> stay", () => {
+  const md = markdownOf('<ValueCode language="js" template={`import { x } from "y";\nconst a = "{#b}";\nconst c = "<div>";`} />');
+  assert.ok(md.includes('```js\nimport { x } from "y";\nconst a = "{#b}";\nconst c = "<div>";\n```'), md);
+});
+
+test("a ValueCode written as a template literal keeps an escaped backtick", () => {
+  const md = markdownOf("<ValueCode template={`echo \\`date\\` {merchant_id}`} />");
+  assert.ok(md.includes("```bash\necho `date` {merchant_id}\n```"), md);
+});

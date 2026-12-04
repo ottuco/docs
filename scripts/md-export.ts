@@ -247,9 +247,6 @@ function render(name: string, attrs: Record<string, string>, route: string, expr
       return eventRow(attrs);
     case "ValueInput":
       return valueInput(attrs);
-    case "ValueCode":
-      // The template with its {placeholder}, as the page shows it before the reader types a value.
-      return attrs.template ? codeBlock(attrs.language ?? "bash", attrs.title, attrs.template) : null;
     case "EventGroup":
       return attrs.title ? `**${attrs.title}**` : null;
     case "Comparison":
@@ -283,8 +280,8 @@ function readTag(text: string, at: number) {
   if (i >= text.length) return null;
   const raw = text.slice(at, i + 1);
   const attrs: Record<string, string> = {};
-  for (const a of raw.matchAll(/([A-Za-z_]+)=(?:"([^"]*)"|'([^']*)'|\{"([^"]*)"\}|\{`([^`]*)`\})/g)) {
-    if (depthAt[a.index] === 0) attrs[a[1]] = a[2] ?? a[3] ?? a[4] ?? a[5] ?? "";
+  for (const a of raw.matchAll(/([A-Za-z_]+)=(?:"([^"]*)"|'([^']*)'|\{"([^"]*)"\}|\{`((?:[^`\\]|\\[\s\S])*)`\})/g)) {
+    if (depthAt[a.index] === 0) attrs[a[1]] = a[2] ?? a[3] ?? a[4] ?? (a[5] === undefined ? "" : templateLiteral(a[5]));
   }
   // The source of each `name={…}` expression at the tag's own level (rows={[…]}), for components that render
   // a literal. Its closing brace is the first one back at depth 1, outside quotes.
@@ -325,6 +322,26 @@ function templateLiteral(code: string): string {
 }
 
 const CODE_BLOCK = /<CodeBlock([^>]*)>\s*\{`([\s\S]*?)`\}\s*<\/CodeBlock>/g;
+
+/** Each ValueCode (PageValue) as a code block: its template with the {placeholder}, as the page shows it before
+ *  the reader types a value. Done before the fence split, like CodeBlock, so its code is copied as written. */
+function valueCodes(body: string): string {
+  let out = "";
+  let i = 0;
+  for (;;) {
+    const at = body.indexOf("<ValueCode", i);
+    if (at === -1) return out + body.slice(i);
+    const tag = readTag(body, at);
+    if (!tag || tag.name !== "ValueCode") {
+      out += body.slice(i, at + 1);
+      i = at + 1;
+      continue;
+    }
+    const { language, title, template } = tag.attrs;
+    out += body.slice(i, at) + (template ? `\n${codeBlock(language ?? "bash", title, template)}\n` : "");
+    i = tag.end;
+  }
+}
 
 function prose(text: string, route: string): string {
   let out = "";
@@ -418,6 +435,7 @@ function toMarkdown(body: string, route: string): string {
     const title = attrs.match(/title=["']([^"']+)["']/)?.[1];
     return `\n${codeBlock(lang, title, templateLiteral(code))}\n`;
   });
+  body = valueCodes(body);
   // Split on fenced code (``` or ~~~, any indent); fences are copied as written.
   const parts: string[] = [];
   const lines = body.split("\n");

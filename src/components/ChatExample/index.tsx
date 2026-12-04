@@ -38,9 +38,14 @@ export type ChatMessage =
 
 const ACCESS_LABEL = { read: "Read", change: "Change" } as const;
 
-function Message({ message }: { message: ChatMessage }): React.JSX.Element {
+function Message({ message, client }: { message: ChatMessage; client: string }): React.JSX.Element {
   if (message.from === "you") {
-    return <p className={styles.you}>{message.text}</p>;
+    return (
+      <p className={styles.you}>
+        <span className={styles.speaker}>You: </span>
+        {message.text}
+      </p>
+    );
   }
   if (message.from === "tool") {
     return (
@@ -49,6 +54,7 @@ function Message({ message }: { message: ChatMessage }): React.JSX.Element {
           <Icon path={mdiConnection} size={0.7} />
         </span>
         <span className={styles.toolText}>
+          <span className={styles.speaker}>{client} calls </span>
           <span className={styles.toolTitle}>Ottu: {message.title}</span>
           {message.name && <code className={styles.toolName}>{message.name}</code>}
         </span>
@@ -60,7 +66,10 @@ function Message({ message }: { message: ChatMessage }): React.JSX.Element {
   }
   return (
     <div className={styles.ai}>
-      <p>{message.text}</p>
+      <p>
+        <span className={styles.speaker}>{client}: </span>
+        {message.text}
+      </p>
       {message.facts && (
         <dl className={styles.facts}>
           {message.facts.map(([label, value]) => (
@@ -106,7 +115,7 @@ export default function ChatExample({
               className={styles.step}
               style={{ "--chat-step": index } as React.CSSProperties}
             >
-              <Message message={message} />
+              <Message message={message} client={client} />
             </li>
           ))}
         </ol>
