@@ -154,16 +154,16 @@ Then, in Claude Code, run `/mcp`, choose **ottu**, then **Authenticate**. Sign i
 </TabItem>
 <TabItem value="codex" label="Codex CLI">
 
-Codex CLI connects to your merchant address. *(To verify.)*
-
-Add the server, then sign in:
+Codex CLI connects to your merchant address. Add the server, then sign in:
 
 <ValueCode
   template={`codex mcp add ottu --url https://{merchant_id}/b/mcp/ --oauth-client-id connect-mcp
 codex mcp login ottu`}
 />
 
-`codex mcp login` opens the sign-in in your browser: sign in with your dashboard user and allow access. This connection only reads. To let Codex make changes, sign in again with the change permission:
+Adding the server does not sign you in: `codex mcp login` does. It opens the sign-in in your browser. Sign in with your dashboard user and allow access within about 5 minutes; after that, Codex stops waiting and you run `codex mcp login ottu` again.
+
+This connection only reads. To let Codex make changes, sign in again with the change permission:
 
 ```bash
 codex mcp login ottu --scopes mcp:read,mcp:write,offline_access
@@ -172,9 +172,9 @@ codex mcp login ottu --scopes mcp:read,mcp:write,offline_access
 </TabItem>
 <TabItem value="antigravity" label="Antigravity">
 
-Google Antigravity, the app and the CLI (`agy`), connects to your merchant address. *(To verify.)*
+Google Antigravity, the app and the CLI (`agy`), connects to your merchant address. Both read the same MCP config file, `~/.gemini/config/mcp_config.json`, but each signs in on its own.
 
-Both read the same MCP config file, `~/.gemini/config/mcp_config.json`. Add Ottu to it. In the app, **Customizations**, then **Installed**: the MCP Servers section has **Copy Config File Path**.
+Add Ottu to that file, keeping any servers already in it. Edit the file by hand: `agy mcp add` cannot set the OAuth client ID.
 
 <ValueCode
   language="json"
@@ -189,9 +189,14 @@ Both read the same MCP config file, `~/.gemini/config/mcp_config.json`. Add Ottu
 }`}
 />
 
-In the app: in **Customizations**, **Installed**, **MCP Servers**, choose **Authenticate** next to **ottu**. Sign in with your dashboard user in the browser, paste the code it shows into **Enter authorization code** and choose **Submit**. A green dot shows that Ottu is connected.
+**In the app:**
 
-In the CLI: run `/mcp` to see **ottu**. The CLI opens the sign-in in your browser when it connects to Ottu.
+1. Open **Plugins** in the sidebar, the **Installed** tab, then **MCP Servers**. Ottu shows a red **Unauthorized** until you sign in: that is expected.
+2. Choose **Authenticate** next to **ottu**. The sign-in opens in your browser: sign in with your dashboard user and allow access.
+3. The page you land on shows a code. Copy it, paste it into **Enter authorization code** in Antigravity and choose **Submit**.
+4. A green dot and the number of tools enabled show that Ottu is connected. The first time Antigravity uses each Ottu tool, it asks **Allow using this MCP tool?**
+
+**In the CLI:** the CLI does not use the app's sign-in. Start `agy`, type `/mcp`, choose **ottu**, then **Authenticate**. Sign in in your browser as in the app, then paste the code from the page you land on into the CLI. Ottu's tools work in an interactive `agy` session, not in one-shot mode (`agy -p`).
 
 </TabItem>
 </Tabs>
