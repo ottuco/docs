@@ -1,0 +1,39 @@
+/* Colours are jobs from src/css/colors.css. */
+.field {
+  margin: 1rem 0 1.25rem;
+  max-width: 26rem;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  color: var(--ottu-text);
+}
+
+.input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--ottu-border-control);
+  border-radius: 8px;
+  background: var(--ottu-bg-page);
+  color: var(--ottu-text);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.95rem;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--ottu-focus);
+  outline-offset: 1px;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--ottu-error);
+}
+
+.hint.hint {
+  min-height: 1.2em;
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ottu-text-secondary);
+}

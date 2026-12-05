@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+  <rect width="1200" height="760" rx="24" fill="#F4F4F4"/>
+  <rect x="24" y="24" width="1152" height="56" rx="12" fill="#FFFFFF"/>
+  <circle cx="60" cy="52" r="8" fill="#D9DEE5"/><circle cx="88" cy="52" r="8" fill="#D9DEE5"/><circle cx="116" cy="52" r="8" fill="#D9DEE5"/>
+  <text x="600" y="380" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="600" fill="#302F37">Screenshot to come</text>
+  <text x="600" y="430" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" fill="#6B7280">Taken on sandbox.ottu.net once the Ottu MCP is live there</text>
+</svg>

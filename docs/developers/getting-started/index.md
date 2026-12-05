@@ -80,7 +80,7 @@ Ottu offers multiple integration paths depending on your stack and use case:
 | **Checkout SDK** | Drop-in payment UI for web and mobile | [Web](../payments/checkout-sdk/web.mdx), [iOS](../payments/checkout-sdk/ios.mdx), [Android](../payments/checkout-sdk/android.mdx), [Flutter](../payments/checkout-sdk/flutter.mdx) |
 | **Python SDK** (`ottu-py`) | Python backend integrations | [GitHub](https://github.com/ottuco/ottu-py) |
 | **Django SDK** | Django projects with built-in session management, webhooks, and card operations | [GitHub](https://github.com/ottuco/ottu-py#django-integration) |
-| **MCP Server** | AI-assisted integration with Claude Code, Cursor, or VS Code | Click **MCP** in the navbar |
+| **MCP Server** | AI-assisted integration with Claude Code, Cursor, or VS Code | [Docs for AI tools](/ai/docs-for-ai/#docs-mcp) |
 
 ### Python SDK (`ottu-py`)
 
@@ -112,7 +112,7 @@ The documentation site includes an [MCP server](https://modelcontextprotocol.io/
 claude mcp add --transport http ottu-docs https://docs.ottu.com/mcp
 ```
 
-Or click the **MCP** button in the navbar for setup instructions for Cursor, VS Code, and other tools.
+For Cursor, VS Code and other tools, see [Docs for AI tools](/ai/docs-for-ai/#docs-mcp).
 
 ## What's Next?
 

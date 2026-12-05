@@ -3,7 +3,8 @@
    SymptomList), Beside, EventObject, StepShow and
    ApiReference read it, so a page needs no CSS of its own. Business pages keep
    each component's own default. How to use the parts: src/components/README.md. */
-html[class*="docs-doc-id-developers/"] {
+html[class*="docs-doc-id-developers/"],
+html[class*="docs-doc-id-ai/"] {
   --doc-split: minmax(0, 55fr) minmax(0, 45fr);
   --doc-split-gap: 40px;
 }

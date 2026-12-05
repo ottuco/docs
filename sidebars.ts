@@ -868,23 +868,6 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: "category",
-          label: "MCP Tools",
-          link: { type: "doc", id: "developers/mcp-tools/index" },
-          items: [
-            {
-              type: "doc",
-              id: "developers/mcp-tools/index",
-              label: "Overview",
-            },
-            {
-              type: "doc",
-              id: "developers/mcp-tools/pg-capabilities",
-              label: "Connector Capabilities",
-            },
-          ],
-        },
-        {
-          type: "category",
           label: "Reference",
           link: { type: "doc", id: "developers/reference/error-codes" },
           items: [
@@ -1302,6 +1285,32 @@ const sidebars: SidebarsConfig = {
           ],
         },
         "business/compliance",
+      ],
+    },
+  ],
+
+  // AI and agents: the Ottu MCP, agents, and the docs for AI tools. Its own
+  // section after Business (Dacian, 4 Dec 2026). The root category mirrors the
+  // Developers and Business wrappers so the tree indent matches.
+  aiSidebar: [
+    {
+      type: "category",
+      label: "AI",
+      link: { type: "doc", id: "ai/index" },
+      collapsible: false,
+      items: [
+        {
+          type: "category",
+          label: "Ottu MCP",
+          link: { type: "doc", id: "ai/mcp/index" },
+          collapsed: false,
+          items: [
+            { type: "doc", id: "ai/mcp/tools", label: "Tools" },
+            { type: "doc", id: "ai/mcp/access", label: "Access & safety" },
+          ],
+        },
+        { type: "doc", id: "ai/agents", label: "Agents" },
+        { type: "doc", id: "ai/docs-for-ai", label: "Docs for AI tools" },
       ],
     },
   ],

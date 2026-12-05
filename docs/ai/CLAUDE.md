@@ -1,0 +1,19 @@
+# AI section rules
+
+Supplements the root `CLAUDE.md`. The section documents the Ottu MCP (the Connect MCP for merchants), agents, and the docs for AI tools. Design: `docs/superpowers/specs/2026-12-04-ai-section-design.md`.
+
+## What the pages may say (Dacian, 2026-12-04)
+
+- **Clients:** only ChatGPT (web and desktop app), Claude (claude.ai and Claude Desktop), Claude Code, Codex CLI and Google Antigravity (the app and the CLI, `agy`) are named on Ottu MCP pages, each with step-by-step setup (Dacian's update of 2026-12-04, through the "ottu mcp" coordinator). Never Gemini CLI (retired). Codex CLI and Antigravity use the merchant address only. ChatGPT and Claude need their own-client option (User-Defined OAuth Client, Your own OAuth client) with `connect-mcp`: their default automatic registration does not work with the merchant address. No other client and no bridge such as mcp-remote. Anything else: "ask Ottu support to review it". The Ottu Docs MCP page may name coding tools, because the docs MCP is public and needs no sign-in.
+- **Addresses:** your merchant address `https://{merchant_id}/b/mcp/` (the merchant ID is the merchant's Ottu domain; OAuth client ID `connect-mcp`, no secret) and Ottu's address `https://mcp.ottu.com/mcp`. Antigravity uses the merchant address only.
+- **One sign-in, the user's own permissions** (Dacian, 2026-12-05): no read-only default, no "allow changes" step and no scopes to pick. The AI tool can do what the signed-in dashboard user can do, and nothing more; a refused action comes back as a permission error. Ottu's address still only reads. Each AI tool may still ask before it runs a tool.
+- **Coming soon,** and only these: changes through Ottu's address, several merchants in one connection, Ottu's assistant in the dashboard, Ottu's assistant on WhatsApp (as a preview), A2A. Every Ottu merchant has the Ottu MCP, free.
+- **Never:** "Echo" or any internal service name, a `*.ottu.dev` host, the Claude, ChatGPT or Google directory listings before Ottu is listed. Example hosts are `sandbox.ottu.net` and `{merchant_id}` only.
+
+## Where the facts come from
+
+Tools, titles and Read/Change: Connect `contrib/mcp/annotations.py` and `contrib/mcp/toolsets/`. Sign-in, scopes and consent wording: Connect `contrib/mcp/auth/` and `contrib/keycloak/realm_template/template.py`. Ottu's address: Echo `app/central_mcp/`. Re-check them before changing a page: the Tools page lists 12 read and 5 change tools and leaves out three reads that are no use to a merchant and the two staff-only tools.
+
+## Layout
+
+Developer layout (55/45 split from `src/css/split.css`, no right-hand contents column, React Flow diagrams, calm pages) with headings written for business readers too. Shared parts only (`src/components/README.md`); the section's own are `ChatExample` and `PageValue`.

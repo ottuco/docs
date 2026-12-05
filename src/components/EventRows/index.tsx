@@ -56,6 +56,7 @@ const ExampleContext = createContext<((example: React.ReactNode) => void) | null
 export function EventRow({
   id,
   name,
+  title,
   when,
   action,
   example,
@@ -65,6 +66,8 @@ export function EventRow({
   id: string;
   /** The event name, e.g. "payment.paid". */
   name: string;
+  /** A plain title shown before the name, which then shows small (a tool's title, e.g. "Find payments"). */
+  title?: string;
   /** One line: when it is sent. */
   when: React.ReactNode;
   /** What to do with it, e.g. "Grant access". */
@@ -88,7 +91,14 @@ export function EventRow({
   const content = (
     <>
       <span className={styles.line}>
-        <code className={styles.name}>{name}</code>
+        {title ? (
+          <>
+            <span className={styles.title}>{title}</span>
+            <code className={styles.subName}>{name}</code>
+          </>
+        ) : (
+          <code className={styles.name}>{name}</code>
+        )}
         {action && <ActionTag>{action}</ActionTag>}
       </span>
       <span className={styles.when}>{when}</span>

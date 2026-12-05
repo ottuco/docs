@@ -1,0 +1,53 @@
+---
+title: Docs for AI tools
+sidebar_label: Docs for AI tools
+description: "Give Claude Code, Cursor, VS Code or any AI tool the Ottu documentation: the Ottu Docs MCP, llms.txt, Markdown pages and integration prompts."
+hide_table_of_contents: true
+---
+
+import McpButton from "@site/src/components/McpButton";
+import FAQ, { FAQItem } from "@site/src/components/FAQ";
+
+# Docs for AI tools
+
+Coding assistants write a better Ottu integration when they can read these docs. There are four ways to give them the docs. None of them reaches your Ottu account: for that, connect the [Ottu MCP](/ai/mcp/).
+
+## Ottu Docs MCP {#docs-mcp}
+
+The Ottu Docs MCP lets an AI tool search and read every page of these docs while it works. It is public, needs no sign-in, and is separate from the [Ottu MCP](/ai/mcp/), which reaches your account.
+
+```bash
+claude mcp add --transport http ottu-docs https://docs.ottu.com/mcp
+```
+
+For Cursor, VS Code and other tools, add `https://docs.ottu.com/mcp` as an HTTP MCP server, or use the menu below.
+
+<McpButton label="Add the Ottu Docs MCP" />
+
+## llms.txt {#llms-txt}
+
+[`https://docs.ottu.com/llms.txt`](https://docs.ottu.com/llms.txt) lists every page with a one-line summary, following the [llms.txt](https://llmstxt.org) convention. [`llms-full.txt`](https://docs.ottu.com/llms-full.txt) has every page in full, in one file, for tools that read a whole site at once.
+
+## Any page as Markdown {#markdown}
+
+Every page has a Markdown copy: use the Markdown button at the top of the page, or add `intro.md` to its address. Pages with a **Build with AI** menu can also be copied whole as Markdown, ready to paste into any AI tool.
+
+## Integration prompts {#prompts}
+
+Some pages have a ready prompt for your coding agent in their **Build with AI** menu: it tells the agent what to build and which pages to read. Today: [AutoPay](/developers/payments/autopay/) and [Webhooks](/developers/webhooks/).
+
+## FAQ {#faq}
+
+<FAQ>
+  <FAQItem question="What is the difference between the Ottu MCP and the Ottu Docs MCP?">
+
+  The [Ottu MCP](/ai/mcp/) reaches your Ottu account: your payments, with your sign-in. The Ottu Docs MCP reads these public docs only, with no sign-in. Add both to a coding assistant to let it read the docs and check your sandbox account.
+
+  </FAQItem>
+</FAQ>
+
+## What's Next? {#whats-next}
+
+- [Ottu MCP](/ai/mcp/): connect your AI tool to your account.
+- [Tools](/ai/mcp/tools/): what an AI tool can do in your account once connected.
+- [Getting started](/developers/getting-started/): your first API call.
