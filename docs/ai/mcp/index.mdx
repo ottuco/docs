@@ -14,7 +14,7 @@ import { ValueInput, Value, ValueCode } from "@site/src/components/PageValue";
 
 # Ottu MCP
 
-The Ottu MCP lets an AI tool work with your Ottu account: find payments, total them, explain failures and, when you allow it, make changes such as creating a payment link. You sign in once with your own dashboard user, and every answer follows the permissions that user has in the dashboard. [MCP](https://modelcontextprotocol.io/) is the open standard that Claude, ChatGPT and agent frameworks use to call outside tools.
+The Ottu MCP lets an AI tool work with your Ottu account: find payments, total them, explain failures and make changes such as creating a payment link. You sign in once with your own dashboard user, and your AI tool can then do what that user can do in the dashboard, and nothing more. [MCP](https://modelcontextprotocol.io/) is the open standard that Claude, ChatGPT and agent frameworks use to call outside tools.
 
 ## Two ways to connect {#two-ways-to-connect}
 
@@ -31,7 +31,7 @@ The same tools answer on two addresses. Use your merchant address if you work wi
   withoutCtaHref="#ottus-address"
   rows={[
     { label: "Reads your payments", withOk: true, withoutOk: true },
-    { label: "Makes the changes you allow", withOk: true, withoutOk: "Coming soon" },
+    { label: "Makes changes, such as payment links", withOk: true, withoutOk: "Coming soon" },
     { label: "One address for all your merchants", withOk: false, withoutOk: true },
     { label: "Several merchants in one connection", withOk: false, withoutOk: "Coming soon" },
     { label: "No client ID to type", withOk: false, withoutOk: true },
@@ -60,7 +60,7 @@ Through Ottu's address, connections read only for now, and it works with ChatGPT
 
 ## Connect your AI tool {#connect-your-ai-tool}
 
-Pick your AI tool. When you sign in, the consent screen shows what it may do: only read, or also make changes. [Allow changes](/ai/mcp/access/#allow-changes) says how to choose.
+Pick your AI tool. Once you sign in, it can do what your dashboard user can do, and nothing more: see [Access and safety](/ai/mcp/access/#permissions).
 
 <Tabs groupId="ai-client" queryString>
 <TabItem value="chatgpt" label="ChatGPT">
@@ -86,7 +86,7 @@ For your merchant address, open **Advanced OAuth settings** and set:
 - **OAuth client ID:** `connect-mcp`, with the client secret left empty.
 - **Token endpoint auth method:** **none**.
 
-ChatGPT finds the rest by itself, including three permissions: `mcp:read` to read, `mcp:write` to make changes and `offline_access` to stay signed in. To keep the connection read-only, untick `mcp:write`. *(To verify.)* Through Ottu's address, keep the defaults.
+ChatGPT finds the rest by itself. Through Ottu's address, keep the defaults.
 
 </Step>
 <Step image="/img/ai/screenshot-to-come.svg" alt="The merchant's sign-in page">
@@ -129,7 +129,7 @@ Choose **Connect**, sign in with your dashboard user and allow access. Through O
 </Step>
 <Step image="/img/ai/screenshot-to-come.svg" alt="Claude answering a question with the Ottu connector">
 
-In a new chat, switch Ottu on and ask: "How much did we take today?" The first connection only reads: when you ask for a change, Claude says the connector needs more permissions. Choose **Disconnect**, then **Connect**, and allow changes when you sign in again.
+In a new chat, switch Ottu on and ask: "How much did we take today?"
 
 </Step>
 </StepShow>
@@ -151,6 +151,8 @@ claude mcp add --transport http ottu https://mcp.ottu.com/mcp
 
 Then, in Claude Code, run `/mcp`, choose **ottu**, then **Authenticate**. Sign in with your dashboard user in the browser that opens and allow access.
 
+Claude Code asks you before it runs each tool, unless you've let it run tools without asking.
+
 </TabItem>
 <TabItem value="codex" label="Codex CLI">
 
@@ -162,12 +164,6 @@ codex mcp login ottu`}
 />
 
 Adding the server does not sign you in: `codex mcp login` does. It opens the sign-in in your browser. Sign in with your dashboard user and allow access within about 5 minutes; after that, Codex stops waiting and you run `codex mcp login ottu` again.
-
-This connection only reads. To let Codex make changes, sign in again with the change permission:
-
-```bash
-codex mcp login ottu --scopes mcp:read,mcp:write,offline_access
-```
 
 Codex asks you to approve each change, such as creating a payment link, before it runs. Make changes in an interactive `codex` session: `codex exec` cancels them.
 
@@ -253,5 +249,5 @@ Every tool and what it needs: [Tools](/ai/mcp/tools/).
 ## What's Next? {#whats-next}
 
 - [Tools](/ai/mcp/tools/): every tool, what to ask, and what it needs.
-- [Access and safety](/ai/mcp/access/): read-only, changes, and your permissions.
+- [Access and safety](/ai/mcp/access/): what your AI tool can see and do.
 - [Agents](/ai/agents/): Ottu's tools in your own agents.

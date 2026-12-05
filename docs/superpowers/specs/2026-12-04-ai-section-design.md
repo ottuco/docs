@@ -41,7 +41,7 @@ Navbar: Overview, Developers, Business, **AI**. The top-bar "MCP" button, which 
 | AI | `/ai/`, "AI & Agents" | a sample conversation as the hero; four use cases; one line on what is coming; the "how the Ottu MCP answers you" story diagram; free; FAQ |
 | Ottu MCP | `/ai/mcp/` | the two addresses (diagram and comparison); the merchant ID field; steps for Claude, ChatGPT, Claude Code and Antigravity; "ask Ottu support to review any other"; what to ask first; FAQ |
 | Tools | `/ai/mcp/tools/` | every tool, grouped, tagged Read or Change, with what to ask and what it needs, and an example conversation beside it; "need a tool? tell Ottu support" |
-| Access & safety | `/ai/mcp/access/` | read-only by default, allowing changes, dashboard permissions, API keys for reviewed agents, staying in control, disconnecting |
+| Access & safety | `/ai/mcp/access/` | what the AI tool can do (the signed-in user's own dashboard permissions; no read-only split since Dacian's 2026-12-05 decision), API keys for reviewed agents, staying in control, disconnecting |
 | Agents | `/ai/agents/` | an agent working through a task; the supported clients as agents; your own agent through a review; coming soon: Ottu's assistant in the dashboard and on WhatsApp, A2A |
 | Docs for AI tools | `/ai/docs-for-ai/` | Ottu Docs MCP, `llms.txt`, Markdown pages, integration prompts |
 

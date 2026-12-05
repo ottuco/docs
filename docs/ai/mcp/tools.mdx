@@ -13,7 +13,7 @@ import FAQ, { FAQItem } from "@site/src/components/FAQ";
 
 These are the tools your AI tool can call once it is connected to the Ottu MCP. You don't call them yourself: ask in plain words and your AI tool picks the right one. Each tool answers with what your own dashboard user may see.
 
-**Read** tools only look. **Change** tools need a connection you [allowed to make changes](/ai/mcp/access/#allow-changes), and your AI tool asks you before each one while its approval prompts are on. Open a tool to see what to ask and what it needs.
+**Read** tools only look. **Change** tools need the [dashboard permission](/ai/mcp/access/#permissions) for that change, and your AI tool asks you before each one while its approval prompts are on. Open a tool to see what to ask and what it needs.
 
 <EventList
   example={
@@ -290,7 +290,7 @@ Tell [Ottu support](/resources/#contact) what you want to ask or do from your AI
 <FAQ>
   <FAQItem question="Why doesn't my AI tool list a tool from this page?">
 
-  Change tools need a connection that allows changes, and some tools need a dashboard permission your user doesn't have. Ask your account's admin.
+  Some tools need a dashboard permission your user doesn't have. Ask your account's admin.
 
   </FAQItem>
   <FAQItem question="Can it refund, capture or void a payment?">
@@ -302,6 +302,6 @@ Tell [Ottu support](/resources/#contact) what you want to ask or do from your AI
 
 ## What's Next? {#whats-next}
 
-- [Access and safety](/ai/mcp/access/): read-only, changes, and your permissions.
+- [Access and safety](/ai/mcp/access/): what your AI tool can see and do.
 - [Ottu MCP](/ai/mcp/#connect-your-ai-tool): connect your AI tool.
 - [Agents](/ai/agents/): hand a task to an agent.

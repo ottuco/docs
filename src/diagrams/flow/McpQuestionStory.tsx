@@ -101,7 +101,7 @@ const steps: StoryStep[] = [
     sub: "As in the dashboard",
     icon: mdiShieldCheckOutline,
     detail:
-      "The tool sees exactly the payments your dashboard shows you. A change also needs a connection you allowed to make changes.",
+      "The tool sees exactly the payments your dashboard shows you, and makes only the changes your user may make.",
   },
   {
     lane: 2,
@@ -151,7 +151,7 @@ const journeys: StoryJourney[] = [
       { step: 2, text: "Your AI tool picks Create a payment link, a change tool." },
       { step: 3, text: "It shows you the amount, the currency and the customer before it calls Ottu." },
       { step: 4, text: "You allow it. If you refuse, nothing is sent." },
-      { step: 5, text: "Ottu checks the sign-in, and that this connection may make changes." },
+      { step: 5, text: "Ottu checks who signed in." },
       { step: 6, text: "Ottu checks that your dashboard user may create payment links." },
       { step: 7, text: "Ottu creates the link." },
       { step: 8, text: "Your AI tool gives you the link to send to Sara." },
