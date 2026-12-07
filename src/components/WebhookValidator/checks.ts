@@ -1,0 +1,128 @@
+// Signing and the six checks for the webhook URL validator. Page logic only.
+// The docs server relays a body only if it equals JSON.stringify({ ...template, id, created }).
+import templates from "../../../mcp-server/validator-templates.json";
+
+export type CheckId = 1 | 2 | 3 | 4 | 5 | 6;
+
+export interface PlannedSend {
+  check: CheckId;
+  raw: string;
+  headers: { "Ottu-Signature": string; "Idempotency-Key": string };
+}
+
+export interface Verdict {
+  pass: boolean;
+  warn?: string;
+  note?: string;
+  hint?: { text: string; href: string };
+}
+
+const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const OLD_TIMESTAMP_SECONDS = 600;
+
+const hex = (bytes: ArrayBuffer) =>
+  Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+
+/** v2 = HMAC-SHA256(key, "<t>." + raw), lowercase hex. */
+export async function signV2(key: string, t: number, raw: string): Promise<string> {
+  const enc = new TextEncoder();
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(key),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return hex(await crypto.subtle.sign("HMAC", cryptoKey, enc.encode(`${t}.${raw}`)));
+}
+
+/** evt_test_ plus 26 Crockford base32 characters. */
+export function newTestEventId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(26));
+  return "evt_test_" + Array.from(bytes, (b) => CROCKFORD[b & 31]).join("");
+}
+
+function fill(template: Record<string, unknown>, id: string, created: string): string {
+  // Spreading keeps the template's key order; the placeholders are replaced in place.
+  return JSON.stringify({ ...template, id, created });
+}
+
+export async function planRun(key: string, nowSeconds: number, newId: () => string): Promise<PlannedSend[]> {
+  const realKey = key.trim();
+  const created = new Date(nowSeconds * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const idA = newId();
+  const idB = newId();
+  const paid = fill(templates.paid, idA, created);
+  const unknown = fill(templates.unknown, idB, created);
+
+  const send = async (check: CheckId, raw: string, id: string, t: number, signKey: string): Promise<PlannedSend> => ({
+    check,
+    raw,
+    headers: { "Ottu-Signature": `t=${t},v2=${await signV2(signKey, t, raw)}`, "Idempotency-Key": id },
+  });
+
+  const wrongKey = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
+  const check2 = await send(2, paid, idA, nowSeconds, realKey);
+  return [
+    check2,
+    await send(3, paid, idA, nowSeconds, wrongKey),
+    await send(4, paid, idA, nowSeconds - OLD_TIMESTAMP_SECONDS, realKey),
+    { ...check2, check: 5, headers: { ...check2.headers } },
+    await send(6, unknown, idB, nowSeconds, realKey),
+  ];
+}
+
+const is2xx = (s: number | null): s is number => s !== null && s >= 200 && s < 300;
+const is5xx = (s: number | null): s is number => s !== null && s >= 500 && s < 600;
+
+const V2 = "/developers/webhooks/verify-signatures#verify-v2";
+
+const REJECT_HINTS = {
+  3: "Your receiver accepted an event signed with the wrong key. If it drops duplicates first, verify the signature before you drop duplicates.",
+  4: "Reject a t more than 300 seconds from your clock.",
+} as const;
+
+export function verdict(check: CheckId, status: number | null, error?: string): Verdict {
+  switch (check) {
+    case 1:
+      return status !== null
+        ? { pass: true }
+        : { pass: false, hint: { text: error || "Ottu could not reach this URL.", href: "/developers/webhooks#admin-setup" } };
+    case 2:
+      return is2xx(status)
+        ? { pass: true }
+        : {
+            pass: false,
+            hint: {
+              text: "Answer any 2xx to a valid event. Check the HMAC key you pasted and that you verify the raw body.",
+              href: V2,
+            },
+          };
+    case 3:
+    case 4:
+      if (status !== null && !is2xx(status)) {
+        return is5xx(status) ? { pass: true, warn: "Answer 401, not 5xx: a 5xx makes Ottu retry." } : { pass: true };
+      }
+      return { pass: false, hint: { text: REJECT_HINTS[check], href: V2 } };
+    case 5:
+      return is2xx(status)
+        ? { pass: true, note: "We can't see whether you processed it twice: make sure you didn't." }
+        : {
+            pass: false,
+            hint: {
+              text: "Answer 2xx to an event you already handled, and change nothing.",
+              href: "/developers/webhooks/reference#drop-duplicates",
+            },
+          };
+    case 6:
+      return is2xx(status)
+        ? { pass: true }
+        : {
+            pass: false,
+            hint: {
+              text: "Answer 2xx to an event name you don't know yet.",
+              href: "/developers/webhooks/reference#ordering",
+            },
+          };
+  }
+}
