@@ -24,7 +24,7 @@ cd remotion
 npm install        # into remotion/node_modules only (gitignored)
 ```
 
-Node 20.19+ and Google Chrome (for recordings). Rendering a reel downloads a
+Node 22 or newer (the recorder uses Node's built-in WebSocket; the docs site itself stays on Node 20) and Google Chrome (for recordings). Rendering a reel downloads a
 headless Chromium the first time, so it needs network access.
 
 ## Rules for every clip
