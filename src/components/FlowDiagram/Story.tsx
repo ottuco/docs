@@ -264,12 +264,20 @@ export default function Story(input: StoryProps): React.JSX.Element {
   // Clicking the pinned thing again unpins it. A click also drops the hover
   // preview: touch never sends mouseleave, and after unpinning the reader
   // should see the whole story.
+  // The reader acting in the diagram takes over from the page text: whatever
+  // step the text lit (`marked`) is dropped.
+  const hoverHere = (next: Hover) => {
+    setMarked(null);
+    setHover(next);
+  };
   const toggle = (next: NonNullable<Pin>) => {
+    setMarked(null);
     setHover(null);
     setStop(0);
     setPin(pinnedOf(next.kind) === next.i ? null : next);
   };
   const showAll = () => {
+    setMarked(null);
     setHover(null);
     setPin(null);
   };
@@ -282,7 +290,6 @@ export default function Story(input: StoryProps): React.JSX.Element {
   // Page text lights a step: pointing at it previews it, a click pins it.
   useStoryLightRequests(name, ({ step, pin: keep }) => {
     if (keep) {
-      setMarked(null);
       if (step === null) showAll();
       else toggle({ kind: "step", i: step });
       return;
@@ -337,10 +344,10 @@ export default function Story(input: StoryProps): React.JSX.Element {
             type="button"
             className={`${styles.chip} ${pinnedOf("lane") === i ? styles.chipOn : ""}`}
             aria-pressed={pinnedOf("lane") === i}
-            onMouseEnter={() => setHover({ kind: "lane", i })}
-            onMouseLeave={() => setHover(null)}
-            onFocus={() => setHover({ kind: "lane", i })}
-            onBlur={() => setHover(null)}
+            onMouseEnter={() => hoverHere({ kind: "lane", i })}
+            onMouseLeave={() => hoverHere(null)}
+            onFocus={() => hoverHere({ kind: "lane", i })}
+            onBlur={() => hoverHere(null)}
             onClick={() => toggle({ kind: "lane", i })}
           >
             <Icon path={l.icon} size={controls === "side" ? 0.65 : 0.55} />
@@ -396,9 +403,9 @@ export default function Story(input: StoryProps): React.JSX.Element {
           {...readOnlyFlow}
           onNodeMouseEnter={(_, n) => {
             const step = stepOf(n.id);
-            if (step !== null) setHover({ kind: "step", i: step });
+            if (step !== null) hoverHere({ kind: "step", i: step });
           }}
-          onNodeMouseLeave={() => setHover(null)}
+          onNodeMouseLeave={() => hoverHere(null)}
           onNodeClick={(_, n) => pickNode(n.id)}
           onPaneClick={showAll}
         >
