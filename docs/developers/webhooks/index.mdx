@@ -758,7 +758,7 @@ Do not book the refund yet. The payment provider decides later, and Ottu then se
 
 ## Testing {#testing}
 
-- **Validate your webhook URL:** enter your receiver's URL and HMAC key and press **Run**. The docs send six signed test events and check each answer.
+- **Validate your webhook URL:** enter your receiver's URL and HMAC key and press **Run**. The docs send five signed test events and run six checks on the answers.
 - **On the sandbox:** pay with a [test card](/developers/payments/sandbox); `payment.paid` arrives with `is_sandbox: true`.
 - **A webhook endpoint:** press **Send a test event**; Ottu sends one [`webhook.ping`](/developers/webhooks/reference#webhook-ping).
 
