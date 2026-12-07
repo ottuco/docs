@@ -937,7 +937,7 @@ const sidebars: SidebarsConfig = {
             {
               type: "doc",
               id: "developers/reference/v3-errors",
-              label: "Error Reference (v3)",
+              label: "Error Reference",
             },
             {
               type: "doc",
