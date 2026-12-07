@@ -39,7 +39,7 @@ export async function relaySend(base: string, runId: string, url: string, s: Pla
     res = await fetch(`${base}/webhook/validate/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ run_id: runId, url, check: s.check, body: s.raw, headers: s.headers }),
+      body: JSON.stringify({ run_id: runId, url, check: s.check, template: s.template, body: s.raw, headers: s.headers }),
       signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
     });
   } catch {

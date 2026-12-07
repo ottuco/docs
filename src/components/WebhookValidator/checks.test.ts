@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { signV2, planRun, verdict, notRunReason, newTestEventId, type CheckId } from "./checks";
+import { signV2, planRun, verdict, notRunReason, newTestEventId, EVENT_OPTIONS, type CheckId } from "./checks";
 // @ts-ignore the server module is plain JS
 import { checkSend } from "../../../mcp-server/validator.mjs";
 import templates from "../../../mcp-server/validator-templates.json";
@@ -68,9 +68,40 @@ describe("planRun", () => {
     const plan = await planRun("k", NOW, ids());
     const created = new Date(NOW * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
     for (const p of plan) {
-      const tpl = p.check === 6 ? templates.unknown : templates.paid;
+      const tpl = p.check === 6 ? templates.unknown : templates.events["payment.paid"];
       const id = parse(p.raw).id;
       assert.equal(p.raw, JSON.stringify({ ...tpl, id, created }));
+    }
+  });
+
+  it("defaults to payment.paid and names it on checks 2-5 only", async () => {
+    const plan = await planRun("k", NOW, ids());
+    assert.deepEqual(plan.map((p) => p.template), ["payment.paid", "payment.paid", "payment.paid", "payment.paid", undefined]);
+    assert.equal(parse(plan[0].raw).event, "payment.paid");
+    assert.equal(parse(plan[4].raw).event, "test.unknown_event");
+  });
+
+  it("sends the chosen event on checks 2-5 and the unknown event on check 6", async () => {
+    const plan = await planRun("k", NOW, ids(), "payment.refund_rejected");
+    const created = new Date(NOW * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    for (const p of plan.slice(0, 4)) {
+      assert.equal(p.template, "payment.refund_rejected");
+      assert.equal(p.raw, JSON.stringify({ ...templates.events["payment.refund_rejected"], id: parse(p.raw).id, created }));
+    }
+    assert.equal(plan[4].template, undefined);
+    assert.equal(plan[4].raw, JSON.stringify({ ...templates.unknown, id: parse(plan[4].raw).id, created }));
+  });
+
+  it("every option's planned sends are accepted by the server gate", async () => {
+    for (const { value } of EVENT_OPTIONS) {
+      const plan = await planRun("k", NOW, newTestEventId, value);
+      for (const p of plan) {
+        const r = checkSend(
+          { run_id: RUN_ID, url: "https://example.com/hook", check: p.check, template: p.template, body: p.raw, headers: p.headers },
+          NOW,
+        );
+        assert.equal(r.ok, true, `${value} check ${p.check}: ${r.error}`);
+      }
     }
   });
 
@@ -78,7 +109,7 @@ describe("planRun", () => {
     const plan = await planRun("k", NOW, newTestEventId);
     for (const p of plan) {
       const r = checkSend(
-        { run_id: RUN_ID, url: "https://example.com/hook", check: p.check, body: p.raw, headers: p.headers },
+        { run_id: RUN_ID, url: "https://example.com/hook", check: p.check, template: p.template, body: p.raw, headers: p.headers },
         NOW,
       );
       assert.equal(r.ok, true, `check ${p.check}: ${r.error}`);
@@ -88,6 +119,36 @@ describe("planRun", () => {
   it("never exposes the real key on the plan", async () => {
     const plan = await planRun("topsecretkey", NOW, ids());
     assert.equal(JSON.stringify(plan).includes("topsecretkey"), false);
+  });
+});
+
+describe("EVENT_OPTIONS", () => {
+  it("lists every payment event once, in lifecycle order, labelled by event name", () => {
+    assert.deepEqual(
+      EVENT_OPTIONS.map((o) => o.label),
+      [
+        "payment.created",
+        "payment.pending",
+        "payment.attempted",
+        "payment.authorized",
+        "payment.paid",
+        "payment.paid (capture)",
+        "payment.failed",
+        "payment.cod",
+        "payment.canceled",
+        "payment.expired",
+        "payment.invalidated",
+        "payment.refund_pending",
+        "payment.refunded",
+        "payment.refund_rejected",
+        "payment.voided",
+        "payment.deleted",
+      ],
+    );
+    assert.deepEqual(EVENT_OPTIONS.map((o) => o.value).sort(), Object.keys(templates.events).sort());
+    for (const { value, label } of EVENT_OPTIONS) {
+      assert.equal(label.replace(" (capture)", ""), templates.events[value as keyof typeof templates.events].event);
+    }
   });
 });
 

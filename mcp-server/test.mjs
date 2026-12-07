@@ -244,17 +244,18 @@ const VALIDATOR_TEMPLATES = JSON.parse(
 );
 const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
-function validatorSend({ url, check = 2, runId = crypto.randomUUID(), body } = {}) {
+function validatorSend({ url, check = 2, template = "payment.paid", runId = crypto.randomUUID(), body } = {}) {
   const id = "evt_test_" + Array.from(crypto.randomBytes(26), (b) => CROCKFORD[b % 32]).join("");
   const now = Math.floor(Date.now() / 1000);
   const created = new Date(now * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
-  const template = check === 6 ? VALIDATOR_TEMPLATES.unknown : VALIDATOR_TEMPLATES.paid;
-  const raw = body ?? JSON.stringify({ ...template, id, created });
+  const source = check === 6 ? VALIDATOR_TEMPLATES.unknown : VALIDATOR_TEMPLATES.events[template];
+  const raw = body ?? JSON.stringify({ ...source, id, created });
   const v2 = crypto.createHmac("sha256", "test-key").update(`${now}.${raw}`).digest("hex");
   return {
     run_id: runId,
     url,
     check,
+    ...(check === 6 ? {} : { template }),
     body: raw,
     headers: { "Idempotency-Key": id, "Ottu-Signature": `t=${now},v2=${v2}` },
   };
@@ -509,7 +510,7 @@ async function test404() {
 // spelling of it, 127.1, 0x7f.0.0.1, 127.0.0.1., parses to the same key). The
 // suite spends 8 of the 10: http URL 1 (counted before the scheme is judged),
 // 2xx 1, slow 1, redirect 1, run limit 3 (the 4th is refused by the per-IP
-// limit and uses nothing), unknown CA 1. The template mismatch is refused
+// limit and uses nothing), unknown CA 1. The template mismatches are refused
 // before the limiter, and the lookup test targets another host. More than 2
 // new 127.0.0.1 sends will get 429: add them with this count in mind.
 
@@ -525,6 +526,24 @@ async function testValidatorTemplateMismatch() {
   const { res, json } = await postSend(payload, "203.0.113.1");
   if (res.status !== 400) return fail(name, `status ${res.status}`);
   if (json?.error !== "not a test event") return fail(name, `error ${JSON.stringify(json)}`);
+  if (received.length !== before) return fail(name, "the receiver got a request");
+  pass(name);
+}
+
+async function testValidatorUnknownTemplate() {
+  const name = "validator: a template that is not a test event is 400 and nothing is sent";
+  const before = received.length;
+  const payload = validatorSend({ url: receiverUrl("/ok"), template: "payment.failed" });
+  payload.template = "payment.paid";
+  const wrong = await postSend(payload, "203.0.113.1");
+  if (wrong.res.status !== 400 || wrong.json?.error !== "not a test event") {
+    return fail(name, `body of another event: ${wrong.res.status} ${wrong.text}`);
+  }
+  payload.template = "payment.nope";
+  const unknown = await postSend(payload, "203.0.113.1");
+  if (unknown.res.status !== 400 || unknown.json?.error !== "not a test event") {
+    return fail(name, `unknown key: ${unknown.res.status} ${unknown.text}`);
+  }
   if (received.length !== before) return fail(name, "the receiver got a request");
   pass(name);
 }
@@ -721,6 +740,7 @@ async function run() {
   await testSearchNoMatch();
   await test404();
   await testValidatorTemplateMismatch();
+  await testValidatorUnknownTemplate();
   await testValidatorHttpUrl();
   await testValidatorOk();
   await testValidatorBodyNotReturned();

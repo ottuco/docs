@@ -12,13 +12,26 @@ function iso(seconds) {
   return new Date(seconds * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
-function build({ template = "paid", check = 2, mutate, id = ID, created = iso(NOW), headers = {}, run_id = RUN } = {}) {
-  const event = { ...structuredClone(templates[template]), id, created };
+// `template` picks the body; `requestTemplate` is what the request names (by default
+// the same key for checks 2-5, nothing for check 6).
+function build({
+  template = "payment.paid",
+  check = 2,
+  requestTemplate = template === "unknown" ? undefined : template,
+  mutate,
+  id = ID,
+  created = iso(NOW),
+  headers = {},
+  run_id = RUN,
+} = {}) {
+  const source = template === "unknown" ? templates.unknown : templates.events[template];
+  const event = { ...structuredClone(source), id, created };
   if (mutate) mutate(event);
   return {
     run_id,
     url: "https://merchant.example/webhooks/ottu",
     check,
+    ...(requestTemplate === undefined ? {} : { template: requestTemplate }),
     body: JSON.stringify(event),
     headers: {
       "Idempotency-Key": id,
@@ -28,7 +41,7 @@ function build({ template = "paid", check = 2, mutate, id = ID, created = iso(NO
   };
 }
 
-test("accepts the paid template with a fresh id", () => {
+test("accepts the payment.paid template with a fresh id", () => {
   const input = build();
   const result = checkSend(input, NOW);
   assert.deepEqual(result, { ok: true, raw: input.body, url: input.url, check: 2, runId: RUN });
@@ -50,9 +63,45 @@ test("rejects a changed event name for check 2", () => {
   assert.deepEqual(result, { ok: false, error: "not a test event" });
 });
 
-test("rejects the unknown template for a paid check and the paid template for check 6", () => {
-  assert.equal(checkSend(build({ template: "unknown", check: 3 }), NOW).ok, false);
-  assert.equal(checkSend(build({ template: "paid", check: 6 }), NOW).ok, false);
+test("rejects the unknown template for a payment check and a payment template for check 6", () => {
+  assert.equal(checkSend(build({ template: "unknown", check: 3, requestTemplate: "payment.paid" }), NOW).ok, false);
+  const paidAs6 = build({ template: "payment.paid", check: 6 });
+  delete paidAs6.template;
+  assert.equal(checkSend(paidAs6, NOW).ok, false);
+});
+
+test("accepts each payment event for checks 2-5 when the request names it", () => {
+  for (const template of ["payment.created", "payment.failed", "payment.paid.capture", "payment.refund_rejected"]) {
+    for (const check of [2, 3, 4, 5]) {
+      assert.equal(checkSend(build({ template, check }), NOW).ok, true, `${template} check ${check}`);
+    }
+  }
+});
+
+test("rejects a template that is not a test event", () => {
+  for (const requestTemplate of ["payment.unknown", "paid", "unknown", "constructor", "__proto__", "", 3, null]) {
+    assert.deepEqual(
+      checkSend(build({ requestTemplate }), NOW),
+      { ok: false, error: "not a test event" },
+      String(requestTemplate),
+    );
+  }
+  const missing = build();
+  delete missing.template;
+  assert.deepEqual(checkSend(missing, NOW), { ok: false, error: "not a test event" });
+});
+
+test("rejects the body of one event sent as another", () => {
+  assert.deepEqual(
+    checkSend(build({ template: "payment.failed", requestTemplate: "payment.paid" }), NOW),
+    { ok: false, error: "not a test event" },
+  );
+  assert.equal(checkSend(build({ template: "payment.paid", requestTemplate: "payment.paid.capture" }), NOW).ok, false);
+});
+
+test("check 6 must not name a template", () => {
+  assert.equal(checkSend(build({ template: "unknown", check: 6, requestTemplate: "payment.paid" }), NOW).ok, false);
+  assert.equal(checkSend(build({ template: "unknown", check: 6, requestTemplate: "unknown" }), NOW).ok, false);
 });
 
 test("rejects check 1 and out-of-range checks", () => {
@@ -117,7 +166,7 @@ test("rejects missing input", () => {
 });
 
 test("accepts a body built exactly as JSON.stringify of the template", () => {
-  const body = JSON.stringify({ ...templates.paid, id: ID, created: iso(NOW) });
+  const body = JSON.stringify({ ...templates.events["payment.paid"], id: ID, created: iso(NOW) });
   assert.equal(checkSend({ ...build(), body }, NOW).ok, true);
 });
 
@@ -128,7 +177,8 @@ test("rejects duplicate key smuggling", () => {
 
 test("rejects reordered keys", () => {
   const e = JSON.parse(build().body);
-  const body = JSON.stringify({ event: e.event, id: e.id, created: e.created, version: e.version, is_sandbox: e.is_sandbox, data: e.data });
+  const { event, ...rest } = e;
+  const body = JSON.stringify({ event, ...rest });
   assert.equal(checkSend({ ...build(), body }, NOW).ok, false);
 });
 

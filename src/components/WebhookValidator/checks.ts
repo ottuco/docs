@@ -4,8 +4,38 @@ import templates from "../../../mcp-server/validator-templates.json";
 
 export type CheckId = 1 | 2 | 3 | 4 | 5 | 6;
 
+/** A payment event example's file name, e.g. "payment.paid" or "payment.paid.capture". */
+export type TemplateKey = keyof typeof templates.events;
+
+/** The Event select: every payment example, in the order a payment moves through them. */
+export const EVENT_OPTIONS: { value: TemplateKey; label: string }[] = (
+  [
+    "payment.created",
+    "payment.pending",
+    "payment.attempted",
+    "payment.authorized",
+    "payment.paid",
+    "payment.paid.capture",
+    "payment.failed",
+    "payment.cod",
+    "payment.canceled",
+    "payment.expired",
+    "payment.invalidated",
+    "payment.refund_pending",
+    "payment.refunded",
+    "payment.refund_rejected",
+    "payment.voided",
+    "payment.deleted",
+  ] as const satisfies readonly TemplateKey[]
+).map((value) => ({
+  value,
+  label: value === "payment.paid.capture" ? "payment.paid (capture)" : templates.events[value].event,
+}));
+
 export interface PlannedSend {
   check: CheckId;
+  /** The event checks 2-5 send; none on check 6, which sends the unknown event. */
+  template?: TemplateKey;
   raw: string;
   headers: { "Ottu-Signature": string; "Idempotency-Key": string };
 }
@@ -48,28 +78,41 @@ function fill(template: Record<string, unknown>, id: string, created: string): s
   return JSON.stringify({ ...template, id, created });
 }
 
-export async function planRun(key: string, nowSeconds: number, newId: () => string): Promise<PlannedSend[]> {
+export async function planRun(
+  key: string,
+  nowSeconds: number,
+  newId: () => string,
+  templateKey: TemplateKey = "payment.paid",
+): Promise<PlannedSend[]> {
   const realKey = key.trim();
   const created = new Date(nowSeconds * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
   const idA = newId();
   const idB = newId();
-  const paid = fill(templates.paid, idA, created);
+  const event = fill(templates.events[templateKey], idA, created);
   const unknown = fill(templates.unknown, idB, created);
 
-  const send = async (check: CheckId, raw: string, id: string, t: number, signKey: string): Promise<PlannedSend> => ({
+  const send = async (
+    check: CheckId,
+    template: TemplateKey | undefined,
+    raw: string,
+    id: string,
+    t: number,
+    signKey: string,
+  ): Promise<PlannedSend> => ({
     check,
+    ...(template && { template }),
     raw,
     headers: { "Ottu-Signature": `t=${t},v2=${await signV2(signKey, t, raw)}`, "Idempotency-Key": id },
   });
 
   const wrongKey = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
-  const check2 = await send(2, paid, idA, nowSeconds, realKey);
+  const check2 = await send(2, templateKey, event, idA, nowSeconds, realKey);
   return [
     check2,
-    await send(3, paid, idA, nowSeconds, wrongKey),
-    await send(4, paid, idA, nowSeconds - OLD_TIMESTAMP_SECONDS, realKey),
+    await send(3, templateKey, event, idA, nowSeconds, wrongKey),
+    await send(4, templateKey, event, idA, nowSeconds - OLD_TIMESTAMP_SECONDS, realKey),
     { ...check2, check: 5, headers: { ...check2.headers } },
-    await send(6, unknown, idB, nowSeconds, realKey),
+    await send(6, undefined, unknown, idB, nowSeconds, realKey),
   ];
 }
 

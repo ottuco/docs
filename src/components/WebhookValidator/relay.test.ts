@@ -8,6 +8,7 @@ const RUN_ID = "3f2b8c1e-5a4d-4e6f-8a1b-9c0d1e2f3a4b";
 const URL_ = "https://example.org/hooks/ottu";
 const SEND: PlannedSend = {
   check: 2,
+  template: "payment.paid",
   raw: '{"id":"evt_test_01ARZ3NDEKTSV4RRFFQ69G5FAV"}',
   headers: {
     "Ottu-Signature": "t=1792417440,v2=" + "a".repeat(64),
@@ -47,9 +48,17 @@ describe("relaySend", () => {
       run_id: RUN_ID,
       url: URL_,
       check: 2,
+      template: "payment.paid",
       body: SEND.raw,
       headers: SEND.headers,
     });
+  });
+
+  it("names no template for check 6", async () => {
+    const calls = stubFetch(() => json(200, { status: 200, ms: 12 }));
+    const { template: _, ...rest } = SEND;
+    await relaySend(BASE, RUN_ID, URL_, { ...rest, check: 6 });
+    assert.equal("template" in JSON.parse(String(calls[0].init.body)), false);
   });
 
   it("200 maps to answered", async () => {

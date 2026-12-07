@@ -1,6 +1,8 @@
 // Template check for the webhook URL validator relay.
 // The browser signs fixed test events; the relay forwards a body only if it is
-// one of them, byte for byte. validator-templates.json holds the two events with "{id}" and
+// one of them, byte for byte. validator-templates.json (generated from the docs' event
+// examples by `npm run sync-validator-templates`) holds the payment events under
+// `events`, keyed by example name, and the unknown event for check 6, with "{id}" and
 // "{created}" as placeholders for the two fields the page fills in.
 import { readFileSync } from "node:fs";
 
@@ -18,7 +20,7 @@ const fail = (error) => ({ ok: false, error });
 
 export function checkSend(input, nowSeconds) {
   if (!input || typeof input !== "object") return fail("invalid request");
-  const { run_id: runId, url, check, body, headers } = input;
+  const { run_id: runId, url, check, template: templateKey, body, headers } = input;
 
   if (!Number.isInteger(check) || check < 2 || check > 6) return fail("invalid check");
   if (typeof runId !== "string" || !UUID_V4.test(runId)) return fail("invalid run_id");
@@ -41,7 +43,17 @@ export function checkSend(input, nowSeconds) {
     return fail("not a test event");
   }
 
-  const template = check === 6 ? templates.unknown : templates.paid;
+  // Checks 2-5 send the payment event the request names; check 6 names none.
+  let template;
+  if (check === 6) {
+    if (templateKey !== undefined) return fail("not a test event");
+    template = templates.unknown;
+  } else {
+    if (typeof templateKey !== "string" || !Object.hasOwn(templates.events, templateKey)) {
+      return fail("not a test event");
+    }
+    template = templates.events[templateKey];
+  }
   const expected = JSON.stringify({ ...template, id, created });
   if (body !== expected) return fail("not a test event");
 

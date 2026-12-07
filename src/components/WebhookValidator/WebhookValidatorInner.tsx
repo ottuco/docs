@@ -7,7 +7,16 @@ import { getWebhookRelayUrl } from "@site/src/utils/sandbox";
 // The Run panel's look, as is (no new look: rule 7.9).
 import run from "../ApiExecute/styles.module.css";
 import styles from "./styles.module.css";
-import { newTestEventId, notRunReason, planRun, verdict, type CheckId, type PlannedSend } from "./checks";
+import {
+  EVENT_OPTIONS,
+  newTestEventId,
+  notRunReason,
+  planRun,
+  verdict,
+  type CheckId,
+  type PlannedSend,
+  type TemplateKey,
+} from "./checks";
 import { relaySend } from "./relay";
 
 const CHECKS: { id: CheckId; title: string }[] = [
@@ -72,6 +81,7 @@ function StepIcon({ state }: { state: StepState }) {
 }
 
 export default function WebhookValidatorInner(): React.JSX.Element {
+  const [event, setEvent] = useState<TemplateKey>("payment.paid");
   const [url, setUrl] = useState("");
   // Lives only here, for the input. Cleared when a run ends.
   const [key, setKey] = useState("");
@@ -94,7 +104,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
     try {
       const runId = crypto.randomUUID();
       const base = getWebhookRelayUrl();
-      const plan = await planRun(key, Math.floor(Date.now() / 1000), newTestEventId);
+      const plan = await planRun(key, Math.floor(Date.now() / 1000), newTestEventId, event);
       for (const send of plan) {
         if (send.check === 2) patch(1, { state: "running" });
         patch(send.check, { state: "running", sent: send });
@@ -166,6 +176,21 @@ export default function WebhookValidatorInner(): React.JSX.Element {
   return (
     <div className={run.panel}>
       <div className={run.box} role="group" aria-label="Validate your webhook URL">
+        <label className={styles.label}>
+          Event{" "}
+          <select
+            className={run.select}
+            value={event}
+            disabled={running}
+            onChange={(e) => setEvent(e.target.value as TemplateKey)}
+          >
+            {EVENT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className={styles.label}>
           Webhook URL
           <input
