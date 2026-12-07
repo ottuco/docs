@@ -1,3 +1,9 @@
+import { loadFont } from "@remotion/google-fonts/Poppins";
+
+// Poppins, the docs' font, loaded into every render (the render waits for it),
+// so a clip looks the same on any machine, Poppins installed or not.
+const poppins = loadFont("normal", { weights: ["400", "500", "700"], subsets: ["latin"] });
+
 // Ottu colours for the clips: orange, blue and charcoal from the Ottu brand
 // page, the greys from the docs site (src/css/custom.css).
 export const ottu = {
@@ -11,7 +17,7 @@ export const ottu = {
   background: "#FAFAFA",
   surface: "#FFFFFF",
   border: "#E5E7EB",
-  fontFamily: 'Poppins, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  fontFamily: `${poppins.fontFamily}, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`,
 };
 
 /** Default frame size and rate of a clip. A clip can set its own width and height. */
