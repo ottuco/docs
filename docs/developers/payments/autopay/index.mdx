@@ -69,11 +69,7 @@ Related guide: [AutoPay for merchants](/business/autopay/), with what your custo
 
 <ReferenceCard title="Is AutoPay on?">
 
-```http
-GET /b/api/v1/config/
-```
-
-The response has `autopay_api_url` only when AutoPay is switched on for your account.
+AutoPay is part of your Ottu plan. Ottu support switches it on and confirms that it is enabled for your account.
 
 </ReferenceCard>
 
@@ -92,7 +88,7 @@ and send one of the returned codes in `pg_codes`.
 Before your first call:
 
 1. **An Ottu API key.** See [Authentication](/developers/getting-started/authentication).
-2. **AutoPay switched on for your account.** Ottu support switches it on. To check, call `GET /b/api/v1/config/`: the response has `autopay_api_url` only when AutoPay is on ([FAQ](#faq)).
+2. **AutoPay switched on for your account.** AutoPay is part of your Ottu plan. Ottu support switches it on and confirms that it is enabled.
 3. **A `pg_code` with auto-debit.** Call [Payment Methods](/developers/payments/payment-methods/) with `auto_debit: true` and use a code it returns ([Limits](#limits)).
 4. **Optional: a `webhook_url`** for the first-payment result. See [Webhooks](/developers/webhooks/).
 
@@ -1035,7 +1031,7 @@ Same key and body: the first response. Same key, other body: `409`.
     Not to your `webhook_url`. Only the first payment, made through your checkout session, calls your [`webhook_url`](/developers/webhooks/). Ottu charges renewals itself. Ottu sends [`subscription.renewed`](#event-renewed) to your [events endpoint](#webhook-events) when a renewal is paid, and [`subscription.payment_failed`](#event-payment-failed) or [`subscription.past_due`](#event-past-due) when it fails. If you have no events endpoint, send one URL to Ottu support. Ottu sends every `subscription.*` event to that URL.
   </FAQItem>
   <FAQItem question="How do I check that AutoPay is enabled on my account?">
-    Call `GET /b/api/v1/config/`. The response includes `autopay_api_url` when AutoPay is enabled, and leaves the key out entirely when it is not. Test for the key, not its value.
+    AutoPay is part of your Ottu plan. Ask Ottu support: they switch it on for your account and confirm that it is enabled.
   </FAQItem>
   <FAQItem question="Where do I see AutoPay charges in the dashboard?">
     In Payment Management, as normal transactions. Each billing cycle is one transaction with order number `<subscription ID>-c<cycle number>` (for example `sub_…-c2`) and payment type auto-debit, and every retry attempt sits on that one transaction. The first payment is your own checkout transaction. A refund on a renewal is a normal [refund](/business/payment-management/) of that transaction, and it does not cancel the subscription.

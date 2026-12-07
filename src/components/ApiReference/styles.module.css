@@ -55,6 +55,7 @@
   padding: 0;
   border: 0;
   background: none;
+  box-shadow: none; /* the inline-code edge (src/css/custom.css) */
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -359,12 +360,16 @@
    otherwise. */
 .shortcutsBox .shortcutPath code {
   overflow: hidden;
-  padding: 0;
+  padding: 1px 6px;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
   border: 0;
-  background: none;
+  border-radius: 4px;
+  /* A white chip with the inline-code edge, padded so the path never
+     touches it. */
+  background: var(--ottu-bg-page);
+  box-shadow: inset 0 0 0 1px var(--ottu-border);
   color: inherit;
 }
 
@@ -386,12 +391,15 @@
 }
 
 .shortcutsBox .event code {
-  padding: 0;
+  padding: 1px 6px;
   border: 0;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
   color: var(--ifm-heading-color);
-  background: none;
+  /* The same white chip as the endpoint paths. */
+  background: var(--ottu-bg-page);
+  box-shadow: inset 0 0 0 1px var(--ottu-border);
 }
 
 .shortcutsBox .event:hover code {
