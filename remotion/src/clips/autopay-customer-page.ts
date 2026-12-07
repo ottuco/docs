@@ -17,7 +17,10 @@ export const autopayCustomerPage: CaptionedClip = {
     { from: 0, to: 7.5, text: "Your customer's own page: plan, status, next charge and saved cards" },
     { from: 7.5, to: 22.8, text: "Add a card: Ottu's secure checkout saves it, no payment taken" },
     { from: 22.8, to: 29.8, text: "Switch the active card: the next charge uses it" },
-    { from: 29.8, to: 43.5, text: "Cancel: an optional reason, and access lasts to the end of the paid period" },
-    { from: 43.5, to: 49.8, text: "Changed their mind? Reactivate in one click, no new checkout" },
+    // From here the page is scrolled to its top and its toasts and the
+    // Reactivate button sit at the bottom: the captions go to the top.
+    { from: 29.8, to: 38, text: "Cancel: your customer can say why", place: "top" },
+    { from: 38, to: 43.5, text: "Access lasts to the end of the paid period", place: "top" },
+    { from: 43.5, to: 49.8, text: "Changed their mind? Reactivate in one click, no new checkout", place: "top" },
   ],
 };

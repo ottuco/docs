@@ -11,16 +11,18 @@ import {
 import { ottu } from "../theme";
 import type { Caption } from "../clips/types";
 
-// A screen recording with one caption at a time near the bottom: a dark pill,
-// numbered in Ottu orange, that fades in and out. The recording comes from
+// A screen recording with one caption at a time, near the bottom edge (or the
+// top, per caption): a see-through charcoal pill, numbered in Ottu orange, that
+// fades in and out. See-through and small so it never hides what it describes. The recording comes from
 // remotion/sources/ (the public folder when rendering a captioned clip).
 
 const FADE_FRAMES = 8;
 
-const CaptionPill: React.FC<{ number: number; text: string; frames: number }> = ({
+const CaptionPill: React.FC<{ number: number; text: string; frames: number; place: "top" | "bottom" }> = ({
   number,
   text,
   frames,
+  place,
 }) => {
   const frame = useCurrentFrame();
   const opacity = interpolate(
@@ -29,41 +31,50 @@ const CaptionPill: React.FC<{ number: number; text: string; frames: number }> = 
     [0, 1, 1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
-  const rise = interpolate(frame, [0, FADE_FRAMES], [8, 0], { extrapolateRight: "clamp" });
+  const rise = interpolate(frame, [0, FADE_FRAMES], [place === "top" ? -8 : 8, 0], { extrapolateRight: "clamp" });
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 34 }}>
+    <AbsoluteFill
+      style={{
+        justifyContent: place === "top" ? "flex-start" : "flex-end",
+        alignItems: "center",
+        padding: place === "top" ? "14px 0 0" : "0 0 14px",
+      }}
+    >
       <div
         style={{
           opacity,
           transform: `translateY(${rise}px)`,
           display: "flex",
           alignItems: "center",
-          gap: 14,
-          maxWidth: "78%",
-          padding: "12px 22px 12px 12px",
+          gap: 12,
+          // At the top, between the page's logo and its language switch.
+          maxWidth: place === "top" ? "56%" : "78%",
+          padding: "8px 18px 8px 8px",
           borderRadius: 999,
-          background: `${ottu.ink}EB`, // charcoal, 92% opaque
-          boxShadow: "0 10px 30px rgba(0, 0, 0, 0.25)",
+          background: `${ottu.ink}B3`, // charcoal, 70% opaque: the page shows through
+          boxShadow: "0 4px 14px rgba(0, 0, 0, 0.18)",
           fontFamily: ottu.fontFamily,
         }}
       >
         <span
           style={{
             flex: "none",
-            width: 34,
-            height: 34,
+            width: 28,
+            height: 28,
             borderRadius: "50%",
             display: "grid",
             placeItems: "center",
             background: ottu.primary,
             color: "#fff",
             fontWeight: 700,
-            fontSize: 18,
+            fontSize: 15,
           }}
         >
           {number}
         </span>
-        <span style={{ color: "#fff", fontSize: 24, fontWeight: 500, lineHeight: 1.3 }}>{text}</span>
+        <span style={{ color: "#fff", fontSize: 21, fontWeight: 500, lineHeight: 1.3, textShadow: "0 1px 2px rgba(0, 0, 0, 0.35)" }}>
+          {text}
+        </span>
       </div>
     </AbsoluteFill>
   );
@@ -87,7 +98,7 @@ export const CaptionedVideo: React.FC<CaptionedVideoProps> = ({ video, captions 
         const frames = Math.round((caption.to - caption.from) * fps);
         return (
           <Sequence key={i} from={from} durationInFrames={frames} layout="none">
-            <CaptionPill number={i + 1} text={caption.text} frames={frames} />
+            <CaptionPill number={i + 1} text={caption.text} frames={frames} place={caption.place ?? "bottom"} />
           </Sequence>
         );
       })}

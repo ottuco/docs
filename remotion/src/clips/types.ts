@@ -13,7 +13,16 @@ export type Slide = {
 };
 
 /** A caption shown over a recording from one second to another. */
-export type Caption = { from: number; to: number; text: string };
+export type Caption = {
+  from: number;
+  to: number;
+  text: string;
+  /**
+   * Where the caption sits: "bottom" (default) or "top", for a stretch where
+   * the product shows something at the bottom (a toast, a button).
+   */
+  place?: "top" | "bottom";
+};
 
 /** What every clip has, whatever it is made of. */
 type ClipBase = {
