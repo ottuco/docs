@@ -68,7 +68,8 @@ docs/developers/
 │   └── _*.mdx                      # Code samples shared between pages (partials, not routed)
 │
 ├── reference/
-│   ├── error-codes.md              # Error code reference (EMPTY — needs content)
+│   ├── v3-errors.mdx               # Error Reference (/errors): the current error format and every code
+│   ├── error-codes.md              # Error Codes (legacy): unlisted, not in the menu; reached from the /errors old-docs note
 │   ├── payment-states.mdx          # Payment state machine, attempt states, v3 names
 │   └── glossary.md                 # Developer glossary (EMPTY — needs content)
 │
@@ -218,7 +219,7 @@ These links are mandatory whenever the topic is mentioned:
 | Authentication / API keys | `getting-started/authentication.md` |
 | pg_codes / payment gateways | `payments/payment-methods.md` |
 | Webhook events / notifications | `webhooks/` (specific events page) |
-| Error responses / error codes | `reference/error-codes.md` |
+| Error responses / error codes | `/errors` (`reference/v3-errors.mdx`). Link the old `reference/error-codes.md` only for the Checkout API and the other APIs not on that format, labelled "Error Codes (legacy)" |
 | Payment states (created, paid, etc.) | `reference/payment-states.mdx` |
 | Domain terms (MID, PG, PCI DSS, tokenization) | Glossary (first use per page) |
 | Checkout API / session_id | `payments/checkout-api.mdx` |
@@ -246,7 +247,6 @@ These files exist but are empty (0 bytes). Priority for content creation:
 |------|---------|
 | `index.md` | Developer hub landing page — overview of all developer resources |
 | `payments/index.md` | Payments section overview — what Ottu's payment capabilities are |
-| `reference/error-codes.md` | Comprehensive error code reference table |
 | `reference/glossary.md` | Developer-focused payment glossary |
 | `cards-and-tokens/recurring-payments.mdx` | Auto-debit and recurring payment guide |
 

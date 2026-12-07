@@ -113,7 +113,7 @@ curl -X POST "https://<your-domain>.ottu.net/b/checkout/v1/pymt-txn/" \
 }
 ```
 
-For the complete error reference, see [Error Codes](/developers/reference/error-codes).
+These error bodies are described in [Error Codes (legacy)](/developers/reference/error-codes). Operations and the Payment Status Query answer in one newer format, with every code on the [Error Reference](/errors).
 
 ## Amounts & Currencies
 
@@ -221,5 +221,5 @@ For test card numbers per payment provider, see [Sandbox & Test Cards](/develope
 - [**Authentication**](/developers/getting-started/authentication/) — Set up API keys and permissions
 - [**Payment Journey**](/developers/payments/payment-journey/) — Interactive integration walkthrough
 - [**Checkout API**](/developers/payments/checkout-api/) — Create your first payment transaction
-- [**Error Codes**](/developers/reference/error-codes) — Error response reference
+- [**Error Reference**](/errors) — the error format and every code
 - [**Payment States**](/developers/reference/payment-states) — Transaction lifecycle and state machine
