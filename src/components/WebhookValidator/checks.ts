@@ -18,6 +18,7 @@ export interface Verdict {
 }
 
 const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+// Receivers must reject a `t` older than 300 s; the relay itself accepts up to 900 s of clock skew, so a slightly wrong browser clock still works.
 const OLD_TIMESTAMP_SECONDS = 600;
 
 const hex = (bytes: ArrayBuffer) =>

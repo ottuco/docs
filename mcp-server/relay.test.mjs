@@ -34,19 +34,19 @@ const T0 = 1_800_000_000_000;
 test("an IP gets 3 runs per 10 minutes; the 4th waits for the oldest to expire", () => {
   const limits = new Limits();
   for (const [i, run] of ["r1", "r2", "r3"].entries()) {
-    assert.deepEqual(limits.take("1.1.1.1", run, `h${i}`, T0 + i * MIN), { ok: true });
+    assert.equal(limits.take("1.1.1.1", run, `h${i}`, T0 + i * MIN).ok, true);
   }
   assert.deepEqual(limits.take("1.1.1.1", "r4", "h9", T0 + 3 * MIN), { ok: false, retryAfter: 420 });
   // another IP is not affected
-  assert.deepEqual(limits.take("2.2.2.2", "r4", "h9", T0 + 3 * MIN), { ok: true });
+  assert.equal(limits.take("2.2.2.2", "r4", "h9", T0 + 3 * MIN).ok, true);
   // once r1 is 10 minutes old, a new run fits
-  assert.deepEqual(limits.take("1.1.1.1", "r4", "h9", T0 + 10 * MIN), { ok: true });
+  assert.equal(limits.take("1.1.1.1", "r4", "h9", T0 + 10 * MIN).ok, true);
 });
 
 test("a run gets at most 6 sends", () => {
   const limits = new Limits();
   for (let i = 0; i < 6; i++) {
-    assert.deepEqual(limits.take("1.1.1.1", "r1", `h${i}`, T0 + i), { ok: true });
+    assert.equal(limits.take("1.1.1.1", "r1", `h${i}`, T0 + i).ok, true);
   }
   const result = limits.take("1.1.1.1", "r1", "h7", T0 + 6);
   assert.equal(result.ok, false);
@@ -56,11 +56,11 @@ test("a run gets at most 6 sends", () => {
 test("a target host gets 10 sends per minute, whoever sends them", () => {
   const limits = new Limits();
   for (let i = 0; i < 10; i++) {
-    assert.deepEqual(limits.take(`10.0.0.${i}`, `r${i}`, "merchant.example", T0 + i * 1000), { ok: true });
+    assert.equal(limits.take(`10.0.0.${i}`, `r${i}`, "merchant.example", T0 + i * 1000).ok, true);
   }
   assert.deepEqual(limits.take("9.9.9.9", "rx", "merchant.example", T0 + 10_000), { ok: false, retryAfter: 50 });
-  assert.deepEqual(limits.take("9.9.9.9", "rx", "other.example", T0 + 10_000), { ok: true });
-  assert.deepEqual(limits.take("9.9.9.8", "ry", "merchant.example", T0 + MIN), { ok: true });
+  assert.equal(limits.take("9.9.9.9", "rx", "other.example", T0 + 10_000).ok, true);
+  assert.equal(limits.take("9.9.9.8", "ry", "merchant.example", T0 + MIN).ok, true);
 });
 
 test("the relay sends at most 300 times an hour in total", () => {
@@ -140,4 +140,54 @@ test("the limiter keys IPv6 clients by their /64 and IPv4 clients by the full ad
   }
   assert.equal(limits.take(limiterKey("2a01:4f8:1:2::99"), "r4", "h9", T0).ok, false);
   assert.equal(limits.take(limiterKey("2a01:4f8:1:3::1"), "r4", "h9", T0).ok, true);
+});
+
+test("a refunded send frees its run, host and global slots", () => {
+  const limits = new Limits();
+  // Per-IP runs: 3 runs used, refund the third run's only send, a new run fits.
+  const t1 = limits.take("ip", "r1", "h1", T0);
+  limits.take("ip", "r2", "h2", T0);
+  const t3 = limits.take("ip", "r3", "h3", T0);
+  assert.equal(limits.take("ip", "r4", "h4", T0).ok, false);
+  limits.refund(t3.ticket);
+  assert.equal(limits.take("ip", "r4", "h4", T0).ok, true);
+
+  // Sends per run: fill r1, refund one, one more fits.
+  for (let i = 1; i < 6; i++) assert.equal(limits.take("ip", "r1", `x${i}`, T0).ok, true);
+  assert.equal(limits.take("ip", "r1", "x9", T0).ok, false);
+  limits.refund(t1.ticket);
+  assert.equal(limits.take("ip", "r1", "x9", T0).ok, true);
+
+  // Per host.
+  const other = new Limits();
+  const tickets = [];
+  for (let i = 0; i < 10; i++) tickets.push(other.take(`ip${i}`, "r", "same.example", T0).ticket);
+  assert.equal(other.take("fresh", "r", "same.example", T0).ok, false);
+  other.refund(tickets[0]);
+  assert.equal(other.take("fresh", "r", "same.example", T0).ok, true);
+
+  // Global.
+  const g = new Limits();
+  const gt = [];
+  for (let i = 0; i < 300; i++) gt.push(g.take(`ip${i}`, "r", `h${i}`, T0).ticket);
+  assert.equal(g.take("fresh", "r", "hx", T0).ok, false);
+  g.refund(gt[5]);
+  assert.equal(g.take("fresh", "r", "hx", T0).ok, true);
+});
+
+test("refunding the only send of a run removes the run and empty keys", () => {
+  const limits = new Limits();
+  const { ticket } = limits.take("ip", "r1", "h1", T0);
+  limits.refund(ticket);
+  assert.deepEqual(limits.size(), { ips: 0, hosts: 0, sends: 0, addresses: 0 });
+});
+
+test("two host names resolving to one address share the address budget", () => {
+  const limits = new Limits();
+  for (let i = 0; i < 10; i++) assert.equal(limits.takeAddress("203.0.113.50", T0).ok, true);
+  const over = limits.takeAddress("203.0.113.50", T0);
+  assert.equal(over.ok, false);
+  assert.ok(over.retryAfter >= 1 && over.retryAfter <= 60);
+  assert.equal(limits.takeAddress("203.0.113.51", T0).ok, true);
+  assert.equal(limits.takeAddress("203.0.113.50", T0 + 61 * MIN).ok, true);
 });

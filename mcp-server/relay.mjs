@@ -166,6 +166,7 @@ export class Limits {
   constructor() {
     this.ips = new Map(); // ip -> [{ runId, at, sends }]
     this.hosts = new Map(); // host -> [timestamps]
+    this.addresses = new Map(); // resolved address -> [timestamps]
     this.sends = []; // global timestamps
     this.lastSweep = 0;
   }
@@ -179,10 +180,12 @@ export class Limits {
       if (live.length) this.ips.set(ip, live);
       else this.ips.delete(ip);
     }
-    for (const [host, times] of this.hosts) {
-      const live = times.filter((t) => now - t < HOST_WINDOW_MS);
-      if (live.length) this.hosts.set(host, live);
-      else this.hosts.delete(host);
+    for (const map of [this.hosts, this.addresses]) {
+      for (const [key, times] of map) {
+        const live = times.filter((t) => now - t < HOST_WINDOW_MS);
+        if (live.length) map.set(key, live);
+        else map.delete(key);
+      }
     }
   }
 
@@ -195,6 +198,7 @@ export class Limits {
 
     const runs = (this.ips.get(ip) || []).filter((r) => now - r.at < RUN_WINDOW_MS);
     let run = runs.find((r) => r.runId === runId);
+    const newRun = !run;
     if (run && run.sends >= SENDS_PER_RUN) {
       return { ok: false, retryAfter: seconds(run.at + RUN_WINDOW_MS - now) };
     }
@@ -220,10 +224,48 @@ export class Limits {
     times.push(now);
     this.hosts.set(host, times);
     this.sends.push(now);
+    return { ok: true, ticket: { ip, runId, host, at: now, newRun } };
+  }
+
+  // Gives back exactly what one successful take() recorded (per-IP run and
+  // send, per-host and global counts), e.g. when the host name then fails to
+  // resolve so nothing was sent.
+  refund({ ip, runId, host, at, newRun }) {
+    const runs = this.ips.get(ip) || [];
+    const run = runs.find((r) => r.runId === runId);
+    if (run) {
+      run.sends -= 1;
+      if (run.sends <= 0 && newRun) runs.splice(runs.indexOf(run), 1);
+      if (runs.length) this.ips.set(ip, runs);
+      else this.ips.delete(ip);
+    }
+    const times = this.hosts.get(host);
+    if (times) {
+      const i = times.indexOf(at);
+      if (i !== -1) times.splice(i, 1);
+      if (!times.length) this.hosts.delete(host);
+    }
+    const g = this.sends.indexOf(at);
+    if (g !== -1) this.sends.splice(g, 1);
+  }
+
+  // The per-target budget also applies to the resolved address, so many host
+  // names pointing at one server share it. Counted only once the name resolved.
+  takeAddress(address, now = Date.now()) {
+    this.sweep(now);
+    const times = (this.addresses.get(address) || []).filter((t) => now - t < HOST_WINDOW_MS);
+    if (times.length >= SENDS_PER_HOST) {
+      return { ok: false, retryAfter: seconds(times[0] + HOST_WINDOW_MS - now) };
+    }
+    if (!this.addresses.has(address) && this.addresses.size >= MAX_KEYS) {
+      return { ok: false, retryAfter: seconds(SWEEP_EVERY_MS) };
+    }
+    times.push(now);
+    this.addresses.set(address, times);
     return { ok: true };
   }
 
   size() {
-    return { ips: this.ips.size, hosts: this.hosts.size, sends: this.sends.length };
+    return { ips: this.ips.size, hosts: this.hosts.size, addresses: this.addresses.size, sends: this.sends.length };
   }
 }

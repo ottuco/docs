@@ -114,6 +114,9 @@ const SEED_LIMIT_MAX = 30;
 
 // DO App Platform's edge sets do-connecting-ip to the real client address. The
 // leftmost X-Forwarded-For is whatever the client chose to send, so never that.
+// Assumption: this service is reachable only through that edge, which sets the
+// header on every request. The validator limiter and the seed-wallet limiter
+// both rely on this helper.
 function clientIp(req) {
   const edge = req.headers["do-connecting-ip"];
   if (typeof edge === "string" && edge.trim().length > 0) return edge.trim();
@@ -244,7 +247,7 @@ async function resolveValidatorTarget(url) {
 
 // Reads the request body as bytes, giving up (null) past maxBytes so a huge
 // POST never reaches memory or JSON.parse.
-function readBodyCapped(req, maxBytes) {
+function readBodyCapped(req, res, maxBytes) {
   return new Promise((resolve) => {
     const chunks = [];
     let total = 0;
@@ -256,6 +259,9 @@ function readBodyCapped(req, maxBytes) {
         done = true;
         chunks.length = 0;
         resolve(null);
+        // Stop the upload once the caller has had its 413 (sendJson runs right
+        // after this resolves; the socket is closed when the answer is flushed).
+        res.once("finish", () => req.destroy());
         return;
       }
       chunks.push(chunk);
@@ -282,7 +288,7 @@ function sendJson(res, status, body, headers = {}) {
 }
 
 async function handleValidatorSend(req, res) {
-  const text = await readBodyCapped(req, VALIDATOR_MAX_REQUEST_BYTES);
+  const text = await readBodyCapped(req, res, VALIDATOR_MAX_REQUEST_BYTES);
   if (text === null) return sendJson(res, 413, { error: "Request too large" }, { Connection: "close" });
 
   let input;
@@ -313,7 +319,18 @@ async function handleValidatorSend(req, res) {
   }
 
   const target = await resolveValidatorTarget(checked.url);
-  if (!target.ok) return sendJson(res, 400, { error: target.error });
+  if (!target.ok) {
+    // Nothing is sent, so a mistyped host name does not use up the reader's budget.
+    validatorLimits.refund(limit.ticket);
+    return sendJson(res, 400, { error: target.error });
+  }
+
+  const addressLimit = validatorLimits.takeAddress(target.address);
+  if (!addressLimit.ok) {
+    return sendJson(res, 429, { error: "Limit reached", retry_after: addressLimit.retryAfter }, {
+      "Retry-After": String(addressLimit.retryAfter),
+    });
+  }
 
   const result = await sendPinned(
     { ...target, raw: checked.raw, headers: input.headers },

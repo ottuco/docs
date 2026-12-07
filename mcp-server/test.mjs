@@ -616,18 +616,25 @@ async function testValidatorRunLimit() {
 }
 
 async function testValidatorLimitBeforeLookup() {
-  const name = "validator: with lookup failing, the 4th run_id from one IP is still 429";
-  const ip = "203.0.113.9";
+  const name = "validator: limits are checked before the lookup (4th run_id with an unresolvable host is 429)";
+  const ip = "203.0.113.6"; // its 3 runs were used up by the run limit test
   const url = "https://does-not-resolve.invalid/webhook"; // .invalid never resolves
-  for (let i = 0; i < 3; i++) {
+  const { res, json, text } = await postSend(validatorSend({ url }), ip);
+  if (res.status !== 429 || json?.error !== "Limit reached") return fail(name, `4th run: status ${res.status} ${text}`);
+  if (!res.headers.get("retry-after")) return fail(name, "no Retry-After");
+  pass(name);
+}
+
+async function testValidatorUnresolvedRefunded() {
+  const name = "validator: sends to a host that does not resolve are given back, so they never use up the run limit";
+  const ip = "203.0.113.9";
+  const url = "https://does-not-resolve.invalid/webhook";
+  for (let i = 0; i < 5; i++) {
     const { res, json, text } = await postSend(validatorSend({ url }), ip);
     if (res.status !== 400 || json?.error !== "The host name does not resolve.") {
       return fail(name, `run ${i + 1}: status ${res.status} ${text}`);
     }
   }
-  const { res, json, text } = await postSend(validatorSend({ url }), ip);
-  if (res.status !== 429 || json?.error !== "Limit reached") return fail(name, `4th run: status ${res.status} ${text}`);
-  if (!res.headers.get("retry-after")) return fail(name, "no Retry-After");
   pass(name);
 }
 
@@ -701,6 +708,7 @@ async function run() {
   await testValidatorRedirect();
   await testValidatorRunLimit();
   await testValidatorLimitBeforeLookup();
+  await testValidatorUnresolvedRefunded();
   await testValidatorLogLine();
   await testValidatorUnknownCa();
   await testValidatorOversizedRequest();
