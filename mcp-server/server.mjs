@@ -222,6 +222,7 @@ async function handleSeedWallet(req, res) {
 const VALIDATOR_MAX_REQUEST_BYTES = 16 * 1024;
 const validatorConfig = relayConfig();
 const validatorLimits = new Limits();
+const UNUSABLE_TARGET_ERROR = "This URL does not point to a public internet address.";
 
 // Under the test seam (see relayConfig) https://127.0.0.1:<any port> is
 // allowed so test.mjs can run a local receiver; everything else goes through
@@ -311,7 +312,14 @@ async function handleValidatorSend(req, res) {
   }
 
   const ip = clientIp(req);
-  const limit = validatorLimits.take(limiterKey(ip), checked.runId, hostname);
+  const key = limiterKey(ip);
+  const failed = validatorLimits.checkFailedLookups(key);
+  if (!failed.ok) {
+    return sendJson(res, 429, { error: "Limit reached", retry_after: failed.retryAfter }, {
+      "Retry-After": String(failed.retryAfter),
+    });
+  }
+  const limit = validatorLimits.take(key, checked.runId, hostname);
   if (!limit.ok) {
     return sendJson(res, 429, { error: "Limit reached", retry_after: limit.retryAfter }, {
       "Retry-After": String(limit.retryAfter),
@@ -320,9 +328,15 @@ async function handleValidatorSend(req, res) {
 
   const target = await resolveValidatorTarget(checked.url);
   if (!target.ok) {
-    // Nothing is sent, so a mistyped host name does not use up the reader's budget.
-    validatorLimits.refund(limit.ticket);
-    return sendJson(res, 400, { error: target.error });
+    // One text for both causes, so a caller cannot tell a name that does not
+    // exist from one that points inside a network. The log keeps them apart.
+    // Nothing is refunded; the failure is counted against its own budget.
+    const unusable = target.error === URL_ERRORS.unresolved || target.error === URL_ERRORS.notPublic;
+    if (!unusable) return sendJson(res, 400, { error: target.error });
+    validatorLimits.recordFailedLookup(key);
+    const cause = target.error === URL_ERRORS.unresolved ? "unresolved" : "not_public";
+    console.log(`validator send host=${logToken(hostname)} check=${checked.check} status=${cause} ip=${logToken(ip)}`);
+    return sendJson(res, 400, { error: UNUSABLE_TARGET_ERROR });
   }
 
   const addressLimit = validatorLimits.takeAddress(target.address);

@@ -80,7 +80,7 @@ describe("relaySend", () => {
   });
 
   it("400 with a URL error stays rejected", async () => {
-    for (const error of ["Use port 443 or 8443.", "The host name does not resolve.", "This address is not reachable from the internet."]) {
+    for (const error of ["Use port 443 or 8443.", "This URL does not point to a public internet address."]) {
       stubFetch(() => json(400, { error }));
       assert.deepEqual(await relaySend(BASE, RUN_ID, URL_, SEND), { kind: "rejected", error }, error);
     }

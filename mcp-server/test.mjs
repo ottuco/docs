@@ -625,16 +625,36 @@ async function testValidatorLimitBeforeLookup() {
   pass(name);
 }
 
-async function testValidatorUnresolvedRefunded() {
-  const name = "validator: sends to a host that does not resolve are given back, so they never use up the run limit";
+const GENERIC_URL_ERROR = "This URL does not point to a public internet address.";
+
+async function testValidatorUnusableTargetsAnswerOneError() {
+  const name = "validator: an unresolvable host and a non-public target both answer 400 with the same generic text";
+  const unresolved = await postSend(validatorSend({ url: "https://does-not-resolve.invalid/webhook" }), "203.0.113.11");
+  if (unresolved.res.status !== 400 || unresolved.json?.error !== GENERIC_URL_ERROR) {
+    return fail(name, `unresolved: ${unresolved.res.status} ${unresolved.text}`);
+  }
+  const notPublic = await postSend(validatorSend({ url: "https://10.0.0.5/webhook" }), "203.0.113.12");
+  if (notPublic.res.status !== 400 || notPublic.json?.error !== GENERIC_URL_ERROR) {
+    return fail(name, `non-public: ${notPublic.res.status} ${notPublic.text}`);
+  }
+  if (!/status=unresolved/.test(serverOut) || !/status=not_public/.test(serverOut)) {
+    return fail(name, "the log line does not keep the two causes apart");
+  }
+  pass(name);
+}
+
+async function testValidatorFailedLookupsAreBounded() {
+  const name = "validator: repeated failed lookups from one IP are cut off with 429 (nothing is refunded)";
   const ip = "203.0.113.9";
   const url = "https://does-not-resolve.invalid/webhook";
+  const runId = crypto.randomUUID();
   for (let i = 0; i < 5; i++) {
-    const { res, json, text } = await postSend(validatorSend({ url }), ip);
-    if (res.status !== 400 || json?.error !== "The host name does not resolve.") {
-      return fail(name, `run ${i + 1}: status ${res.status} ${text}`);
-    }
+    const { res, json, text } = await postSend(validatorSend({ url, runId }), ip);
+    if (res.status !== 400 || json?.error !== GENERIC_URL_ERROR) return fail(name, `try ${i + 1}: ${res.status} ${text}`);
   }
+  const { res, json, text } = await postSend(validatorSend({ url, runId }), ip);
+  if (res.status !== 429 || json?.error !== "Limit reached") return fail(name, `6th try: ${res.status} ${text}`);
+  if (!res.headers.get("retry-after")) return fail(name, "no Retry-After");
   pass(name);
 }
 
@@ -708,7 +728,8 @@ async function run() {
   await testValidatorRedirect();
   await testValidatorRunLimit();
   await testValidatorLimitBeforeLookup();
-  await testValidatorUnresolvedRefunded();
+  await testValidatorUnusableTargetsAnswerOneError();
+  await testValidatorFailedLookupsAreBounded();
   await testValidatorLogLine();
   await testValidatorUnknownCa();
   await testValidatorOversizedRequest();

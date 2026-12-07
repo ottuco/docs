@@ -133,13 +133,14 @@ export function sendPinned(
 }
 
 // ── Limits ──
-// In memory (single instance). Windows slide; a refused send uses up nothing.
+// In memory (single instance). Windows slide; a refused send uses up nothing, and nothing is ever refunded.
 // Entries are only added when every limit passes, so the global cap bounds how
 // many keys can be live; expired keys are swept at most once a minute.
 
 const RUN_WINDOW_MS = 10 * 60_000;
 const RUNS_PER_IP = 3;
 const SENDS_PER_RUN = 6;
+const FAILED_LOOKUPS_PER_IP = 5; // per RUN_WINDOW_MS
 const HOST_WINDOW_MS = 60_000;
 const SENDS_PER_HOST = 10;
 const GLOBAL_WINDOW_MS = 60 * 60_000;
@@ -167,6 +168,7 @@ export class Limits {
     this.ips = new Map(); // ip -> [{ runId, at, sends }]
     this.hosts = new Map(); // host -> [timestamps]
     this.addresses = new Map(); // resolved address -> [timestamps]
+    this.failures = new Map(); // ip -> [timestamps of failed lookups]
     this.sends = []; // global timestamps
     this.lastSweep = 0;
   }
@@ -179,6 +181,11 @@ export class Limits {
       const live = runs.filter((r) => now - r.at < RUN_WINDOW_MS);
       if (live.length) this.ips.set(ip, live);
       else this.ips.delete(ip);
+    }
+    for (const [ip, times] of this.failures) {
+      const live = times.filter((t) => now - t < RUN_WINDOW_MS);
+      if (live.length) this.failures.set(ip, live);
+      else this.failures.delete(ip);
     }
     for (const map of [this.hosts, this.addresses]) {
       for (const [key, times] of map) {
@@ -224,29 +231,29 @@ export class Limits {
     times.push(now);
     this.hosts.set(host, times);
     this.sends.push(now);
-    return { ok: true, ticket: { ip, runId, host, at: now, newRun } };
+    return { ok: true };
   }
 
-  // Gives back exactly what one successful take() recorded (per-IP run and
-  // send, per-host and global counts), e.g. when the host name then fails to
-  // resolve so nothing was sent.
-  refund({ ip, runId, host, at, newRun }) {
-    const runs = this.ips.get(ip) || [];
-    const run = runs.find((r) => r.runId === runId);
-    if (run) {
-      run.sends -= 1;
-      if (run.sends <= 0 && newRun) runs.splice(runs.indexOf(run), 1);
-      if (runs.length) this.ips.set(ip, runs);
-      else this.ips.delete(ip);
+  // Failed lookups (the name did not resolve, or resolved to a non-public
+  // address) have their own per-IP budget, so typos do not use up the run
+  // budget but a caller cannot make us resolve names without limit. Nothing
+  // is ever given back. Checked before the lookup; recorded after it fails.
+  checkFailedLookups(ip, now = Date.now()) {
+    this.sweep(now);
+    const times = (this.failures.get(ip) || []).filter((t) => now - t < RUN_WINDOW_MS);
+    if (times.length >= FAILED_LOOKUPS_PER_IP) {
+      return { ok: false, retryAfter: seconds(times[0] + RUN_WINDOW_MS - now) };
     }
-    const times = this.hosts.get(host);
-    if (times) {
-      const i = times.indexOf(at);
-      if (i !== -1) times.splice(i, 1);
-      if (!times.length) this.hosts.delete(host);
+    if (!this.failures.has(ip) && this.failures.size >= MAX_KEYS) {
+      return { ok: false, retryAfter: seconds(SWEEP_EVERY_MS) };
     }
-    const g = this.sends.indexOf(at);
-    if (g !== -1) this.sends.splice(g, 1);
+    return { ok: true };
+  }
+
+  recordFailedLookup(ip, now = Date.now()) {
+    const times = (this.failures.get(ip) || []).filter((t) => now - t < RUN_WINDOW_MS);
+    times.push(now);
+    this.failures.set(ip, times);
   }
 
   // The per-target budget also applies to the resolved address, so many host
@@ -266,6 +273,6 @@ export class Limits {
   }
 
   size() {
-    return { ips: this.ips.size, hosts: this.hosts.size, addresses: this.addresses.size, sends: this.sends.length };
+    return { ips: this.ips.size, hosts: this.hosts.size, addresses: this.addresses.size, failures: this.failures.size, sends: this.sends.length };
   }
 }

@@ -142,44 +142,37 @@ test("the limiter keys IPv6 clients by their /64 and IPv4 clients by the full ad
   assert.equal(limits.take(limiterKey("2a01:4f8:1:3::1"), "r4", "h9", T0).ok, true);
 });
 
-test("a refunded send frees its run, host and global slots", () => {
+test("failed lookups: the 6th within 10 minutes from one IP is refused", () => {
   const limits = new Limits();
-  // Per-IP runs: 3 runs used, refund the third run's only send, a new run fits.
-  const t1 = limits.take("ip", "r1", "h1", T0);
-  limits.take("ip", "r2", "h2", T0);
-  const t3 = limits.take("ip", "r3", "h3", T0);
-  assert.equal(limits.take("ip", "r4", "h4", T0).ok, false);
-  limits.refund(t3.ticket);
-  assert.equal(limits.take("ip", "r4", "h4", T0).ok, true);
-
-  // Sends per run: fill r1, refund one, one more fits.
-  for (let i = 1; i < 6; i++) assert.equal(limits.take("ip", "r1", `x${i}`, T0).ok, true);
-  assert.equal(limits.take("ip", "r1", "x9", T0).ok, false);
-  limits.refund(t1.ticket);
-  assert.equal(limits.take("ip", "r1", "x9", T0).ok, true);
-
-  // Per host.
-  const other = new Limits();
-  const tickets = [];
-  for (let i = 0; i < 10; i++) tickets.push(other.take(`ip${i}`, "r", "same.example", T0).ticket);
-  assert.equal(other.take("fresh", "r", "same.example", T0).ok, false);
-  other.refund(tickets[0]);
-  assert.equal(other.take("fresh", "r", "same.example", T0).ok, true);
-
-  // Global.
-  const g = new Limits();
-  const gt = [];
-  for (let i = 0; i < 300; i++) gt.push(g.take(`ip${i}`, "r", `h${i}`, T0).ticket);
-  assert.equal(g.take("fresh", "r", "hx", T0).ok, false);
-  g.refund(gt[5]);
-  assert.equal(g.take("fresh", "r", "hx", T0).ok, true);
+  for (let i = 0; i < 5; i++) {
+    assert.equal(limits.checkFailedLookups("1.1.1.1", T0 + i).ok, true);
+    limits.recordFailedLookup("1.1.1.1", T0 + i);
+  }
+  const over = limits.checkFailedLookups("1.1.1.1", T0 + 5);
+  assert.equal(over.ok, false);
+  assert.equal(over.retryAfter, 600);
+  assert.equal(limits.checkFailedLookups("2.2.2.2", T0 + 5).ok, true);
+  // the oldest failure ages out after 10 minutes
+  assert.equal(limits.checkFailedLookups("1.1.1.1", T0 + 10 * MIN).ok, true);
 });
 
-test("refunding the only send of a run removes the run and empty keys", () => {
+test("failed lookups are counted per IPv6 /64", () => {
   const limits = new Limits();
-  const { ticket } = limits.take("ip", "r1", "h1", T0);
-  limits.refund(ticket);
-  assert.deepEqual(limits.size(), { ips: 0, hosts: 0, sends: 0, addresses: 0 });
+  for (let i = 0; i < 5; i++) limits.recordFailedLookup(limiterKey(`2a01:4f8:1:2::${i + 1}`), T0);
+  assert.equal(limits.checkFailedLookups(limiterKey("2a01:4f8:1:2::99"), T0).ok, false);
+  assert.equal(limits.checkFailedLookups(limiterKey("2a01:4f8:1:3::1"), T0).ok, true);
+});
+
+test("failed-lookup keys are swept once old and bounded", () => {
+  const limits = new Limits();
+  limits.recordFailedLookup("1.1.1.1", T0);
+  assert.equal(limits.size().failures, 1);
+  limits.take("9.9.9.9", "r", "h", T0 + 11 * MIN);
+  assert.equal(limits.size().failures, 0);
+  const full = new Limits();
+  for (let i = 0; i < 10_000; i++) full.recordFailedLookup(`k${i}`, T0);
+  assert.equal(full.checkFailedLookups("new", T0).ok, false);
+  assert.equal(full.checkFailedLookups("k1", T0).ok, true);
 });
 
 test("two host names resolving to one address share the address budget", () => {
