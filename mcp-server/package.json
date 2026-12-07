@@ -6,7 +6,7 @@
   "scripts": {
     "postinstall": "patch-package",
     "start": "node server.mjs",
-    "test": "node --test validator.test.mjs && node test.mjs"
+    "test": "node --test validator.test.mjs public-url.test.mjs && node test.mjs"
   },
   "dependencies": {
     "docusaurus-plugin-mcp-server": "^0.13.0",
