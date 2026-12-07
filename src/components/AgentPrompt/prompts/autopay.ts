@@ -41,7 +41,7 @@ The full reference, with every field: ${PAGE}
 - A running subscription cannot be edited. To change the amount or plan, cancel it and create a new one.
 
 ## 5. Tests
-- On the sandbox, use pg_codes ["ottu-sandbox-kwd"] and pay with card 411111111111111 (success). 411111111111114, 411111111111115 and 411111111111116 save on the first payment and decline every renewal.
+- On the sandbox, use pg_codes ["{sandbox_pg_code}"] (our Ottu Sandbox pg_code, with card saving and auto-debit on) and pay with card 411111111111111 (success). 411111111111114, 411111111111115 and 411111111111116 save on the first payment and decline every renewal.
 - Unit test: the status-to-access mapping for all seven statuses, the double-submit guard, the cancel retry with the same Idempotency-Key, and the subscription.past_due handler.
 
 Do not invent field names. If something here is unclear or a field is missing from the reference, stop and ask me.`;
