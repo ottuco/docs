@@ -1,17 +1,21 @@
 ---
-title: Error Reference (v3)
-sidebar_label: Error Reference (v3)
+title: Error Reference
+sidebar_label: Error Reference
 slug: /errors
-description: Every error code Operations v3 and the Payment Status Query v3 return, with its HTTP status, what it means and what to do about it.
+description: The one error format of Operations and the Payment Status Query, which errors you can retry, and what to do about each code.
 hide_table_of_contents: true
 ---
 
 import FAQ, { FAQItem } from "@site/src/components/FAQ";
 import Beside, { Visual } from "@site/src/components/Beside";
+import AttributeList, { Attribute } from "@site/src/components/AttributeList";
+import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
+import JsonCard from "@site/src/components/JsonCard";
+import Anchor from "@site/src/components/Anchor";
 
-# Error Reference (v3)
+# Error Reference
 
-[Operations](/developers/operations) and the [Payment Status Query](/developers/payments/psq) answer every failure in **one format**. Every error carries a `code`, and its `doc_url` points at that code's entry on this page, for example `https://docs.ottu.com/errors#amount_exceeds_refundable`. Branch your code on `code`, never on the `detail` text.
+[Operations](/developers/operations) and the [Payment Status Query (PSQ)](/developers/payments/psq) answer every failure in one format. Branch your code on `errors[].code`, never on the `detail` text. Each error's `doc_url` opens its code on this page.
 
 The Checkout API and the other Ottu APIs have their own errors: see [Error codes](/developers/reference/error-codes).
 
@@ -19,57 +23,38 @@ The Checkout API and the other Ottu APIs have their own errors: see [Error codes
 
 <Beside>
 
-Every error answer is one JSON object with four keys.
+Every error answer is one JSON object.
 
-#### `type` {#key-type}
-
-The category: `validation_error` (every `400`), `client_error` (other `4xx`), `gateway_error` (`502` and `504`) or `server_error` (`500`).
-
-#### `status` {#key-status}
-
-The HTTP status, repeated in the body.
-
-#### `request_id` {#key-request-id}
-
-Identifies this request. Quote it when you contact [support](mailto:support@ottu.com).
-
-#### `errors` {#key-errors}
-
-One or more errors. A validation failure can list one per invalid field, so handle every entry.
-
-#### `errors[].code` {#key-code}
-
-A stable, machine-readable code. **Branch on this.**
-
-#### `errors[].detail` {#key-detail}
-
-A message for a person, in English or Arabic, following your `Accept-Language` header. It can change, so do not parse it.
-
-#### `errors[].attr` {#key-attr}
-
-The request field the error is about, for example `amount`. A nested field is `parent.child`, and a list item is `items.1`. It is `null` when the error is not about one field.
-
-#### `errors[].doc_url` {#key-doc-url}
-
-The link to the code's entry on this page.
+<AttributeList>
+  <Attribute name="type" type="string" id="key-type">
+    The category: `validation_error` (every `400`), `client_error` (other `4xx`), `gateway_error` (`502` and `504`) or `server_error` (`500`).
+  </Attribute>
+  <Attribute name="status" type="integer" id="key-status">
+    The HTTP status, repeated in the body.
+  </Attribute>
+  <Attribute name="request_id" type="string" id="key-request-id">
+    Identifies this request. Quote it when you contact [support](mailto:support@ottu.com).
+  </Attribute>
+  <Attribute name="errors" type="array of objects" id="key-errors">
+    One or more errors. A `400` can list one per invalid field, so handle every entry.
+  </Attribute>
+  <Attribute name="errors[].code" type="string" id="key-code">
+    A stable, machine-readable code. Branch on this.
+  </Attribute>
+  <Attribute name="errors[].detail" type="string" id="key-detail">
+    A message for a person, in English or Arabic, following your `Accept-Language` header. It can change, so do not parse it.
+  </Attribute>
+  <Attribute name="errors[].attr" type="string or null" id="key-attr">
+    The request field the error is about, for example `amount`. A nested field is `parent.child` and a list item is `items.1`. `null` when the error is not about one field.
+  </Attribute>
+  <Attribute name="errors[].doc_url" type="string" id="key-doc-url">
+    The link to the code's entry on this page. It always points at docs.ottu.com, whichever environment answered.
+  </Attribute>
+</AttributeList>
 
 <Visual>
 
-```json title="An error answer"
-{
-  "type": "validation_error",
-  "status": 400,
-  "request_id": "b7ad6b7169203331b7ad6b7169203331",
-  "errors": [
-    {
-      "code": "amount_exceeds_refundable",
-      "detail": "Refund 150.000 exceeds the refundable 100.000 KWD.",
-      "attr": "amount",
-      "doc_url": "https://docs.ottu.com/errors#amount_exceeds_refundable"
-    }
-  ]
-}
-```
+<JsonCard title="400: refund above the refundable amount" json={{ type: "validation_error", status: 400, request_id: "b7ad6b7169203331b7ad6b7169203331", errors: [{ code: "amount_exceeds_refundable", detail: "Refund 150.000 exceeds the refundable 100.000 KWD.", attr: "amount", doc_url: "https://docs.ottu.com/errors#amount_exceeds_refundable" }] }} />
 
 </Visual>
 
@@ -78,357 +63,155 @@ The link to the code's entry on this page.
 ## Which errors can I retry? {#handling}
 
 - **`400`, `401`, `403`, `404`, `405`, `406`, `415`:** no. Fix the request first. Nothing was stored, so the corrected request can use the same `Idempotency-Key`.
-- **`409 operation_in_progress`, `409 request_in_progress`:** yes, the **same** request and key, after a short wait.
+- **`409 operation_in_progress`, `409 request_in_progress`:** yes, the same request and key, after a short wait.
 - **`409 payment_not_refundable`, `409 operation_not_allowed`:** no. The payment's state does not allow it.
 - **`422 idempotency_key_reused`:** no. You changed the body under a used key. Use a new key for a new operation.
 - **`422 operation_declined`:** only as a new operation with a new key, once the cause is fixed.
 - **`429 throttled`:** yes, after the wait in `Retry-After`.
-- **`500`, `502`, `504`:** check the payment with the [Payment Status Query](/developers/payments/psq) first. Retry with a new key only when the operation did not happen.
+- **`500`, `502`, `504`:** the result is unknown. Check the payment with the [PSQ](/developers/payments/psq) first, and retry with a new key only when the operation did not happen. The same key may replay the stored error.
+
+<EventList example={<JsonCard title="409: another operation is running" json={{ type: "client_error", status: 409, request_id: "5c0e9a2f41d84b6e9f3a7c1d2b8e6f40", errors: [{ code: "operation_in_progress", detail: "An operation is already in progress for this payment.", attr: null, doc_url: "https://docs.ottu.com/errors#operation_in_progress" }] }} />}>
 
 ## Every code {#summary}
 
-- [`operation_declined`](#operation_declined) (`422`): The payment provider refused a capture or a void, or the wallet refused a refund to the wallet.
-- [`gateway_timeout`](#gateway_timeout) (`504`): The payment provider (or the wallet, for a refund to the wallet) did not answer in time.
-- [`gateway_error`](#gateway_error) (`502`): The payment provider answered something Ottu could not use as a result.
-- [`amount_exceeds_refundable`](#amount_exceeds_refundable) (`400`): The refund `amount` is greater than what is still refundable.
-- [`amount_exceeds_capturable`](#amount_exceeds_capturable) (`400`): The capture `amount` is greater than what is still available to capture.
-- [`wallet_not_available`](#wallet_not_available) (`400`): `destination: wallet` cannot be served.
-- [`payment_not_refundable`](#payment_not_refundable) (`409`): The payment cannot be refunded in its current state, for example it was never paid.
-- [`operation_not_allowed`](#operation_not_allowed) (`409`): The operation is not allowed for the payment in its current state: for example capturing a payment that is not `authorized`, or cancelling one that is already paid.
-- [`idempotency_key_required`](#idempotency_key_required) (`400`): Capture, refund and void need the `Idempotency-Key` header and the request did not send it.
-- [`idempotency_key_invalid`](#idempotency_key_invalid) (`400`): The `Idempotency-Key` header is longer than 255 characters or contains a NUL character.
-- [`idempotency_key_reused`](#idempotency_key_reused) (`422`): The key was already used (within 24 hours) with a **different** request body on this endpoint.
-- [`request_in_progress`](#request_in_progress) (`409`): A request with this key is still being processed, or its answer could not be stored after a failure on Ottu's side.
-- [`operation_in_progress`](#operation_in_progress) (`409`): Another capture, refund or void is already running on this payment, under any key.
-- [`payment_not_found`](#payment_not_found) (`404`): No payment matches the `session_id` or `order_no`.
-- [`server_error`](#server_error) (`500`): Something went wrong on Ottu's side.
+Each row opens to what to do, and the retry rules above apply to every code. Every code under Request checks is about the field named in `attr`: read `detail`, fix that field and send again.
 
-The generic codes in [Request and framework errors](#generic) can appear on any v3 endpoint.
+<Anchor id="operation-errors" />
 
-## Operation and payment errors {#operation-errors}
+<EventGroup title="Operation and payment errors">
+<EventRow id="operation_declined" name="operation_declined" when={<><code>422</code> The payment provider refused a capture or a void, or the wallet refused a refund to the wallet.</>} action="New key">
 
-### `operation_declined` {#operation_declined}
+**What to do:** read `detail`, which holds the payment provider's own message. Nothing changed on the payment: fix the cause and send a new request with a new `Idempotency-Key`. A declined card refund is not this error: it answers `200` with `status: refund_rejected`.
 
-**HTTP 422** · `type`: `client_error`
+</EventRow>
+<EventRow id="gateway_timeout" name="gateway_timeout" when={<><code>504</code> The payment provider (or the wallet, for a refund to the wallet) did not answer in time.</>} action="Check, then retry">
 
-The payment provider refused a capture or a void, or the wallet refused a refund to the wallet. `detail` holds the payment provider's own message. (A declined card refund is not this error: it answers `200` with `status: refund_rejected`.)
+**What to do:** the operation may or may not have happened. Check the payment with the [PSQ](/developers/payments/psq) before you retry.
 
-**What to do:** Read `detail`. Nothing was changed on the payment, so fix the cause (for example the amount or the payment's state at the payment provider) and send a new request with a **new** `Idempotency-Key`. The answer is stored under the key you used.
+</EventRow>
+<EventRow id="gateway_error" name="gateway_error" when={<><code>502</code> The payment provider answered something Ottu could not use as a result.</>} action="Check, then retry">
 
-### `gateway_timeout` {#gateway_timeout}
+**What to do:** the same as [`gateway_timeout`](#gateway_timeout).
 
-**HTTP 504** · `type`: `gateway_error`
+</EventRow>
+<EventRow id="amount_exceeds_refundable" name="amount_exceeds_refundable" when={<><code>400</code> The refund <code>amount</code> is greater than what is still refundable.</>} action="Fix request">
 
-The payment provider (or the wallet, for a refund to the wallet) did not answer in time. The result is **unknown**: the operation may or may not have happened.
+**What to do:** send an amount up to the refundable amount that `detail` states.
 
-**What to do:** Do not retry blindly. Check the payment with the [Payment Status Query](/developers/payments/psq). Only if the operation did not happen, retry with a **new** `Idempotency-Key`. The same key replays this answer.
+</EventRow>
+<EventRow id="amount_exceeds_capturable" name="amount_exceeds_capturable" when={<><code>400</code> The capture <code>amount</code> is greater than what is still available to capture.</>} action="Fix request">
 
-### `gateway_error` {#gateway_error}
+**What to do:** send an amount up to the capturable amount that `detail` states.
 
-**HTTP 502** · `type`: `gateway_error`
+</EventRow>
+<EventRow id="wallet_not_available" name="wallet_not_available" when={<><code>400</code> <code>destination: wallet</code> cannot be served.</>} action="Fix request">
 
-The payment provider answered something Ottu could not use as a result. The result is **unknown**.
+**What to do:** `detail` says why: the operation is not a refund, the payment method has no wallet, or the payment has no `customer_id`. Refund with `destination: pg` (or omit it), or fix the cause. See [M-Wallet](/developers/payments/wallet/).
 
-**What to do:** Same as `gateway_timeout`: check the payment with the [Payment Status Query](/developers/payments/psq) before you retry with a new key.
+</EventRow>
+<EventRow id="payment_not_refundable" name="payment_not_refundable" when={<><code>409</code> The payment cannot be refunded in its current state, for example it was never paid.</>} action="Do not retry">
 
-### `amount_exceeds_refundable` {#amount_exceeds_refundable}
+**What to do:** check the payment's `status` and `totals` with the [PSQ](/developers/payments/psq).
 
-**HTTP 400** · `type`: `validation_error`
+</EventRow>
+<EventRow id="operation_not_allowed" name="operation_not_allowed" when={<><code>409</code> The payment's state does not allow the operation, for example capturing a payment that is not <code>authorized</code>, or cancelling one that is already paid.</>} action="Do not retry">
 
-The refund `amount` is greater than what is still refundable. `attr` is `amount`; `detail` states both numbers.
+**What to do:** `detail` gives the reason. Check the payment's `status` and the states each operation accepts on [Operations](/developers/operations).
 
-**What to do:** Send an amount up to the refundable amount in `detail`. Nothing was stored, so you can use the same key.
+</EventRow>
+<EventRow id="idempotency_key_required" name="idempotency_key_required" when={<><code>400</code> A capture, refund or void was sent without the <code>Idempotency-Key</code> header.</>} action="Fix request">
 
-### `amount_exceeds_capturable` {#amount_exceeds_capturable}
+**What to do:** add the header with a unique value, such as a UUID. See [Idempotency](/developers/operations#idempotency).
 
-**HTTP 400** · `type`: `validation_error`
+</EventRow>
+<EventRow id="idempotency_key_invalid" name="idempotency_key_invalid" when={<><code>400</code> The <code>Idempotency-Key</code> header is longer than 255 characters or contains a NUL character.</>} action="Fix request">
 
-The capture `amount` is greater than what is still available to capture. `attr` is `amount`.
+**What to do:** use a shorter key, such as a UUID.
 
-**What to do:** Send an amount up to the capturable amount in `detail`. Nothing was stored, so you can use the same key.
+</EventRow>
+<EventRow id="idempotency_key_reused" name="idempotency_key_reused" when={<><code>422</code> The key was already used, within 24 hours, with a different request body on this endpoint.</>} action="New key">
 
-### `wallet_not_available` {#wallet_not_available}
+**What to do:** use a new key for a new operation. Use the same key only to retry the same request, unchanged.
 
-**HTTP 400** · `type`: `validation_error`
+</EventRow>
+<EventRow id="request_in_progress" name="request_in_progress" when={<><code>409</code> A request with this key is still running, or its answer could not be stored after a failure on Ottu's side.</>} action="Retry same key">
 
-`destination: wallet` cannot be served. `attr` is `destination`; `detail` says why: the operation is not a refund, the payment method has no wallet, or the payment has no `customer_id`.
+**What to do:** wait a moment and send the same request again. If it keeps answering `409`, check the payment with the [PSQ](/developers/payments/psq): the key frees itself 24 hours after its first use, and if the operation did not happen you can retry with a new key.
 
-**What to do:** Refund with `destination: pg` (or omit it), or fix the cause named in `detail`. See [M-Wallet](/developers/payments/wallet/).
+</EventRow>
+<EventRow id="operation_in_progress" name="operation_in_progress" when={<><code>409</code> Another capture, refund or void is already running on this payment, under any key.</>} action="Retry same key">
 
-### `payment_not_refundable` {#payment_not_refundable}
+**What to do:** send the same request with the same key once the other operation has finished.
 
-**HTTP 409** · `type`: `client_error`
+</EventRow>
+<EventRow id="payment_not_found" name="payment_not_found" when={<><code>404</code> No payment matches the <code>session_id</code> or <code>order_no</code>.</>} action="Fix request">
 
-The payment cannot be refunded in its current state, for example it was never paid.
+**What to do:** check the identifier. A payment of a unit your user may not use answers the same way, so if the payment exists, check in the Ottu dashboard that your user or private key is allowed that unit.
 
-**What to do:** Check the payment's `status` and `totals` with the [Payment Status Query](/developers/payments/psq). Nothing was stored.
+</EventRow>
+<EventRow id="server_error" name="server_error" when={<><code>500</code> Something went wrong on Ottu's side. Nothing internal is shown.</>} action="Check, then retry">
 
-### `operation_not_allowed` {#operation_not_allowed}
+**What to do:** a capture, refund or void may have been done: check the payment with the [PSQ](/developers/payments/psq) before you retry. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
 
-**HTTP 409** · `type`: `client_error`
+</EventRow>
+</EventGroup>
 
-The operation is not allowed for the payment in its current state: for example capturing a payment that is not `authorized`, or cancelling one that is already paid. `detail` gives the reason.
+<Anchor id="generic" />
 
-**What to do:** Check the payment's `status` and the states each operation accepts on [Operations](/developers/operations). Nothing was stored.
+<EventGroup title="Request checks">
+<EventRow id="required" name="required" when={<><code>400</code> A required field is missing, for example <code>amount</code> on a capture.</>} action="Fix request" />
+<EventRow id="null" name="null" when={<><code>400</code> A field that cannot be <code>null</code> was sent as <code>null</code>.</>} action="Fix request" />
+<EventRow id="blank" name="blank" when={<><code>400</code> A text field was sent empty.</>} action="Fix request" />
+<EventRow id="invalid" name="invalid" when={<><code>400</code> A value has the wrong type or format, such as an <code>amount</code> that is not a number, or the request breaks a rule across fields (<code>attr</code> is then <code>null</code>), such as sending neither <code>session_id</code> nor <code>order_no</code>.</>} action="Fix request" />
+<EventRow id="invalid_choice" name="invalid_choice" when={<><code>400</code> The value is not one of the allowed choices, for example <code>destination</code> other than <code>pg</code> or <code>wallet</code>.</>} action="Fix request" />
+<EventRow id="max_length" name="max_length" when={<><code>400</code> A text value is too long, for example a <code>session_id</code> over 128 characters.</>} action="Fix request" />
+<EventRow id="max_string_length" name="max_string_length" when={<><code>400</code> The <code>amount</code> text is far too long. Send a decimal string such as <code>"3.000"</code>.</>} action="Fix request" />
+<EventRow id="min_value" name="min_value" when={<><code>400</code> The <code>amount</code> is below <code>0.001</code>.</>} action="Fix request" />
+<EventRow id="max_value" name="max_value" when={<><code>400</code> A number is above its allowed maximum.</>} action="Fix request" />
+<EventRow id="max_digits" name="max_digits" when={<><code>400</code> The <code>amount</code> has more than 16 digits in total.</>} action="Fix request" />
+<EventRow id="max_decimal_places" name="max_decimal_places" when={<><code>400</code> The <code>amount</code> has more than 3 decimal places.</>} action="Fix request" />
+<EventRow id="max_whole_digits" name="max_whole_digits" when={<><code>400</code> The <code>amount</code> has too many digits before the decimal point.</>} action="Fix request" />
+<EventRow id="null_characters_not_allowed" name="null_characters_not_allowed" when={<><code>400</code> A text value contains a NUL character.</>} action="Fix request" />
+<EventRow id="not_a_dict" name="not_a_dict" when={<><code>400</code> A field that takes an object was sent as another type, for example <code>extra</code> sent as a string.</>} action="Fix request" />
+<EventRow id="parse_error" name="parse_error" when={<><code>400</code> The body is not valid JSON, is not a JSON object, or is nested too deeply.</>} action="Fix request" />
+</EventGroup>
 
-### `idempotency_key_required` {#idempotency_key_required}
+<EventGroup title="Access and limits">
+<EventRow id="not_authenticated" name="not_authenticated" when={<><code>401</code> No valid credentials: the <code>Authorization</code> header is missing, uses another scheme, or carries a private key, Bearer token or Basic login that is wrong, revoked, expired or of a deactivated user.</>} action="Fix request">
 
-**HTTP 400** · `type`: `validation_error`
+**What to do:** send a current private key or token. See [Authentication](/developers/getting-started/authentication).
 
-Capture, refund and void need the `Idempotency-Key` header and the request did not send it.
+</EventRow>
+<EventRow id="authentication_failed" name="authentication_failed" when={<><code>401</code> Reserved: Ottu answers <a href="#not_authenticated"><code>not_authenticated</code></a> today. Handle both the same way.</>} action="Fix request" />
+<EventRow id="permission_denied" name="permission_denied" when={<><code>403</code> Your user or key lacks the permission for the operation, or your IP address is not on the plugin's allowlist.</>} action="Fix request">
 
-**What to do:** Add the header with a unique value, such as a UUID. See [Idempotency](/developers/operations#idempotency).
+**What to do:** ask an administrator for the permission (`payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.expire`, `payment.delete` or `payment.inquiry`), or, for Payment Request and E-commerce payments, call from an allowed IP address. See [API Key Permissions](/developers/reference/api-key-permissions).
 
-### `idempotency_key_invalid` {#idempotency_key_invalid}
+</EventRow>
+<EventRow id="not_found" name="not_found" when={<><code>404</code> The URL does not exist. The paths are <code>/b/pbl/v3/operation/&#123;operation&#125;/</code> and <code>/b/pbl/v3/inquiry/</code>.</>} action="Fix request" />
+<EventRow id="method_not_allowed" name="method_not_allowed" when={<><code>405</code> The endpoint only accepts <code>POST</code>.</>} action="Fix request" />
+<EventRow id="not_acceptable" name="not_acceptable" when={<><code>406</code> The <code>Accept</code> header asks for a format other than JSON.</>} action="Fix request" />
+<EventRow id="unsupported_media_type" name="unsupported_media_type" when={<><code>415</code> The <code>Content-Type</code> is not <code>application/json</code>.</>} action="Fix request" />
+<EventRow id="throttled" name="throttled" when={<><code>429</code> Too many requests: each endpoint allows 30 per minute by default.</>} action="Retry later">
 
-**HTTP 400** · `type`: `validation_error`
+**What to do:** wait for the time in `Retry-After` (also in `detail`), then retry with the same key. Spread requests out.
 
-The `Idempotency-Key` header is longer than 255 characters or contains a NUL character.
+</EventRow>
+</EventGroup>
 
-**What to do:** Use a shorter key, such as a UUID.
-
-### `idempotency_key_reused` {#idempotency_key_reused}
-
-**HTTP 422** · `type`: `client_error`
-
-The key was already used (within 24 hours) with a **different** request body on this endpoint.
-
-**What to do:** Use a new key for a new operation. Use the same key only to retry the **same** request, unchanged.
-
-### `request_in_progress` {#request_in_progress}
-
-**HTTP 409** · `type`: `client_error`
-
-A request with this key is still being processed, or its answer could not be stored after a failure on Ottu's side.
-
-**What to do:** Wait a moment and send the same request again. If it keeps answering `409` after a failure, check the payment with the [Payment Status Query](/developers/payments/psq); the key frees itself 24 hours after its first use, and if the operation did not happen you can retry with a **new** key.
-
-### `operation_in_progress` {#operation_in_progress}
-
-**HTTP 409** · `type`: `client_error`
-
-Another capture, refund or void is already running on this payment, under any key.
-
-**What to do:** Nothing was stored under your key. Send the **same** request with the **same** key again once the other operation has finished.
-
-### `payment_not_found` {#payment_not_found}
-
-**HTTP 404** · `type`: `client_error`
-
-No payment matches the `session_id` or `order_no`. The same answer is given when your API user is limited to certain units and the payment belongs to another unit, so a payment you may not use looks exactly like one that does not exist.
-
-**What to do:** Check the identifier. If the payment exists, check that your API user or key is allowed to use the payment's unit in the Ottu dashboard.
-
-### `server_error` {#server_error}
-
-**HTTP 500** · `type`: `server_error`
-
-Something went wrong on Ottu's side. Nothing internal is shown.
-
-**What to do:** Check the payment with the [Payment Status Query](/developers/payments/psq) before you retry a capture, refund or void: the operation may have been done. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
-
-## Request and framework errors {#generic}
-
-These codes come from checking the request itself. They can appear on every v3 endpoint, and on any field.
-
-### `required` {#required}
-
-**HTTP 400** · `type`: `validation_error`
-
-A required field is missing. `attr` names it (for example `amount` on a capture or refund).
-
-**What to do:** Send the field.
-
-### `null` {#null}
-
-**HTTP 400** · `type`: `validation_error`
-
-A field that cannot be `null` was sent as `null`.
-
-**What to do:** Send a value or omit the field.
-
-### `blank` {#blank}
-
-**HTTP 400** · `type`: `validation_error`
-
-A text field was sent empty.
-
-**What to do:** Send a value or omit the field.
-
-### `invalid` {#invalid}
-
-**HTTP 400** · `type`: `validation_error`
-
-A value has the wrong type or format, or the request breaks a rule that spans several fields (then `attr` is `null`). Examples: `amount` is not a number, no `session_id` or `order_no` was sent.
-
-**What to do:** Read `detail` and `attr`, and fix the request.
-
-### `invalid_choice` {#invalid_choice}
-
-**HTTP 400** · `type`: `validation_error`
-
-The value is not one of the allowed choices, for example `destination` other than `pg` or `wallet`.
-
-**What to do:** Send one of the allowed values.
-
-### `max_length` {#max_length}
-
-**HTTP 400** · `type`: `validation_error`
-
-A text value is too long, for example a `session_id` of more than 128 characters.
-
-**What to do:** Shorten the value.
-
-### `max_string_length` {#max_string_length}
-
-**HTTP 400** · `type`: `validation_error`
-
-The `amount` text is far too long.
-
-**What to do:** Send a normal decimal string such as `"3.000"`.
-
-### `min_value` {#min_value}
-
-**HTTP 400** · `type`: `validation_error`
-
-The `amount` is below `0.001`.
-
-**What to do:** Send an amount of at least `0.001`.
-
-### `max_value` {#max_value}
-
-**HTTP 400** · `type`: `validation_error`
-
-A number is above its allowed maximum.
-
-**What to do:** Send a smaller value.
-
-### `max_digits` {#max_digits}
-
-**HTTP 400** · `type`: `validation_error`
-
-The `amount` has too many digits in total (the limit is 16).
-
-**What to do:** Send a smaller amount.
-
-### `max_decimal_places` {#max_decimal_places}
-
-**HTTP 400** · `type`: `validation_error`
-
-The `amount` has more than 3 decimal places.
-
-**What to do:** Send at most 3 decimal places.
-
-### `max_whole_digits` {#max_whole_digits}
-
-**HTTP 400** · `type`: `validation_error`
-
-The `amount` has too many digits before the decimal point.
-
-**What to do:** Send a smaller amount.
-
-### `null_characters_not_allowed` {#null_characters_not_allowed}
-
-**HTTP 400** · `type`: `validation_error`
-
-A text value contains a NUL character.
-
-**What to do:** Remove it.
-
-### `not_a_dict` {#not_a_dict}
-
-**HTTP 400** · `type`: `validation_error`
-
-A field that takes an object was sent as another type. `attr` names it (for example `extra` sent as a string).
-
-**What to do:** Send the field as a JSON object, or omit it.
-
-### `parse_error` {#parse_error}
-
-**HTTP 400** · `type`: `validation_error`
-
-The body is not valid JSON, is not a JSON object, or is nested too deeply.
-
-**What to do:** Send a JSON object with `Content-Type: application/json`.
-
-### `authentication_failed` {#authentication_failed}
-
-**HTTP 401** · `type`: `client_error`
-
-Reserved. Ottu does not return this code today: a wrong, revoked or expired credential of any kind answers [`not_authenticated`](#not_authenticated). Handle both codes the same way.
-
-**What to do:** Check the `Authorization` header: see [Authentication](/developers/getting-started/authentication).
-
-### `not_authenticated` {#not_authenticated}
-
-**HTTP 401** · `type`: `client_error`
-
-No valid credentials were sent: the `Authorization` header is missing, uses a scheme Ottu does not accept, or carries an API key, a Bearer token or a Basic username and password that Ottu does not accept (wrong, revoked, expired, or a deactivated user).
-
-**What to do:** Send the `Authorization` header with a current API key or token: see [Authentication](/developers/getting-started/authentication).
-
-### `permission_denied` {#permission_denied}
-
-**HTTP 403** · `type`: `client_error`
-
-You are authenticated but may not do this: the user or key lacks the permission for the operation (`payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.expire`, `payment.delete`, `payment.inquiry`), or, for Payment Request and E-commerce payments, your IP address is not on the plugin's allowlist.
-
-**What to do:** Ask an administrator for the permission, or call from an allowed IP address. See [API Key Permissions](/developers/reference/api-key-permissions).
-
-### `not_found` {#not_found}
-
-**HTTP 404** · `type`: `client_error`
-
-The URL does not exist.
-
-**What to do:** Check the path: `/b/pbl/v3/operation/<operation>/` or `/b/pbl/v3/inquiry/`.
-
-### `method_not_allowed` {#method_not_allowed}
-
-**HTTP 405** · `type`: `client_error`
-
-The endpoint only accepts `POST`.
-
-**What to do:** Use `POST`.
-
-### `not_acceptable` {#not_acceptable}
-
-**HTTP 406** · `type`: `client_error`
-
-The `Accept` header asks for a format other than JSON.
-
-**What to do:** Accept `application/json`.
-
-### `unsupported_media_type` {#unsupported_media_type}
-
-**HTTP 415** · `type`: `client_error`
-
-The `Content-Type` is not supported.
-
-**What to do:** Send `Content-Type: application/json`.
-
-### `throttled` {#throttled}
-
-**HTTP 429** · `type`: `client_error`
-
-Too many requests: each endpoint allows 30 requests per minute by default.
-
-**What to do:** Wait for the time in `detail` and the `Retry-After` header, then retry with the same key. Spread requests out.
+</EventList>
 
 ## FAQ
 
 <FAQ>
-  <FAQItem question="Why do I get a code that is not in the list of codes?">
-    Checking a single field can return a generic code such as `required` or `invalid`. They are all under [Request and framework errors](#generic). If you see a code that is not on this page, send the `request_id` to [support](mailto:support@ottu.com).
+  <FAQItem question="I got a code that is not on this page. What now?">
+    Send its `request_id` to [support](mailto:support@ottu.com).
   </FAQItem>
   <FAQItem question="Can an answer have more than one error?">
     Yes. A `400` can list one error per invalid field in `errors`. Handle every entry.
   </FAQItem>
-  <FAQItem question="Is the detail text translated?">
-    Yes. It follows your `Accept-Language` header, English or Arabic. The `code` never changes.
-  </FAQItem>
   <FAQItem question="Do all Ottu APIs use this format?">
-    No. Operations v3 and the Payment Status Query v3 do. The other APIs keep their own error bodies: see [Error codes](/developers/reference/error-codes).
+    No. Operations and the PSQ do. The other APIs keep their own error bodies: see [Error codes](/developers/reference/error-codes).
   </FAQItem>
 </FAQ>
 
@@ -437,4 +220,4 @@ Too many requests: each endpoint allows 30 requests per minute by default.
 - [**Operations**](/developers/operations): refund, capture, void, cancel, expire and delete.
 - [**Payment Status Query**](/developers/payments/psq): check what happened after a `502` or `504`.
 - [**Error codes**](/developers/reference/error-codes): the errors of the other APIs.
-- [**Authentication**](/developers/getting-started/authentication): API keys and permissions.
+- [**Authentication**](/developers/getting-started/authentication): private keys and permissions.
