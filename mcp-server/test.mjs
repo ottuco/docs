@@ -504,6 +504,14 @@ async function test404() {
 }
 
 // ── Validator relay ──
+// Per-host budget: the relay allows 10 sends per minute to one host, and every
+// receiver here is 127.0.0.1 (the test seam accepts no other host, and every
+// spelling of it, 127.1, 0x7f.0.0.1, 127.0.0.1., parses to the same key). The
+// suite spends 8 of the 10: http URL 1 (counted before the scheme is judged),
+// 2xx 1, slow 1, redirect 1, run limit 3 (the 4th is refused by the per-IP
+// limit and uses nothing), unknown CA 1. The template mismatch is refused
+// before the limiter, and the lookup test targets another host. More than 2
+// new 127.0.0.1 sends will get 429: add them with this count in mind.
 
 let okSend = null; // the 2xx send, reused by the body and log-line tests
 

@@ -9,6 +9,7 @@ import https from "node:https";
 import tls from "node:tls";
 import { isIP } from "node:net";
 import { readFileSync } from "node:fs";
+import { ipv6Hextets } from "./public-url.mjs";
 
 export const USER_AGENT = "Ottu-Webhook-Validator/1 (+https://docs.ottu.com/developers/webhooks/#testing)";
 export const TIMEOUT_ERROR = "No answer within 10 seconds";
@@ -145,6 +146,19 @@ const GLOBAL_WINDOW_MS = 60 * 60_000;
 const SENDS_GLOBAL = 300;
 const SWEEP_EVERY_MS = 60_000;
 const MAX_KEYS = 10_000; // fail closed if the maps ever grow past this
+
+// The per-IP limiter key: an IPv4 client by its full address, an IPv6 client by
+// its /64 (one subscriber usually holds a whole /64, so per-address keys would
+// let one reader rotate addresses). An IPv4-mapped address counts as IPv4.
+export function limiterKey(ip) {
+  const text = String(ip).split("%")[0];
+  if (isIP(text) !== 6) return String(ip);
+  const h = ipv6Hextets(text);
+  if (h.slice(0, 5).every((x) => x === 0) && h[5] === 0xffff) {
+    return [h[6] >> 8, h[6] & 255, h[7] >> 8, h[7] & 255].join(".");
+  }
+  return `${h.slice(0, 4).map((x) => x.toString(16)).join(":")}::/64`;
+}
 
 const seconds = (ms) => Math.max(1, Math.ceil(ms / 1000));
 

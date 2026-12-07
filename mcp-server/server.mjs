@@ -8,7 +8,7 @@ import { getKeycloakToken } from "./keycloak.mjs";
 import { createProvider } from "./search.mjs";
 import { checkSend } from "./validator.mjs";
 import { resolveTarget, ERRORS as URL_ERRORS } from "./public-url.mjs";
-import { CONNECT_ERROR, Limits, TIMEOUT_ERROR, relayConfig, sendPinned } from "./relay.mjs";
+import { CONNECT_ERROR, Limits, TIMEOUT_ERROR, limiterKey, relayConfig, sendPinned } from "./relay.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3456;
@@ -305,7 +305,7 @@ async function handleValidatorSend(req, res) {
   }
 
   const ip = clientIp(req);
-  const limit = validatorLimits.take(ip, checked.runId, hostname);
+  const limit = validatorLimits.take(limiterKey(ip), checked.runId, hostname);
   if (!limit.ok) {
     return sendJson(res, 429, { error: "Limit reached", retry_after: limit.retryAfter }, {
       "Retry-After": String(limit.retryAfter),

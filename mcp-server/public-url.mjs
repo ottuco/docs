@@ -79,7 +79,7 @@ function inetAton(text) {
 }
 
 // Expand an IPv6 address (possibly with a dotted IPv4 tail) to 8 hextets.
-function ipv6Hextets(ip) {
+export function ipv6Hextets(ip) {
   let text = ip.split("%")[0];
   const tail = text.match(/(\d+\.\d+\.\d+\.\d+)$/);
   if (tail) {
@@ -124,7 +124,28 @@ function isLocalhostName(host) {
   return name === "localhost" || name.endsWith(".localhost");
 }
 
-export async function resolveTarget(url, lookup = dns.promises.lookup) {
+// c-ares, not getaddrinfo: each query gives up after 2 s instead of tying up
+// the libuv thread pool for as long as a slow name server takes.
+export const DEFAULT_RESOLVER_OPTIONS = Object.freeze({ timeout: 2000, tries: 1 });
+
+// A lookup(host) built on a dns.promises.Resolver: A then AAAA answers as
+// [{ address, family }]. No records of one family (ENODATA) counts as empty;
+// any other failure (NXDOMAIN, timeout, SERVFAIL) throws.
+export function resolverLookup(resolver) {
+  const orEmpty = (pending) =>
+    pending.catch((err) => {
+      if (err && err.code === "ENODATA") return [];
+      throw err;
+    });
+  return async (host) => {
+    const [v4, v6] = await Promise.all([orEmpty(resolver.resolve4(host)), orEmpty(resolver.resolve6(host))]);
+    return [...v4.map((address) => ({ address, family: 4 })), ...v6.map((address) => ({ address, family: 6 }))];
+  };
+}
+
+const defaultLookup = resolverLookup(new dns.promises.Resolver(DEFAULT_RESOLVER_OPTIONS));
+
+export async function resolveTarget(url, lookup = defaultLookup) {
   let parsed;
   try {
     parsed = new URL(url);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPublicAddress, resolveTarget } from "./public-url.mjs";
+import { isPublicAddress, resolveTarget, resolverLookup, DEFAULT_RESOLVER_OPTIONS } from "./public-url.mjs";
 
 const NOT_REACHABLE = "This address is not reachable from the internet.";
 
@@ -181,4 +181,67 @@ test('NXDOMAIN gives "The host name does not resolve."', async () => {
     assert.deepEqual(await resolveTarget("https://x.example/", lookup), resolveError, code);
   }
   assert.deepEqual(await resolveTarget("https://empty.example/", fakeLookup({ "empty.example": [] })), resolveError);
+});
+
+// The default lookup: c-ares A + AAAA queries with a short timeout.
+function fakeResolver(answers) {
+  const answer = (rrtype) => async (host) => {
+    const result = answers[host]?.[rrtype];
+    if (result instanceof Error) throw result;
+    if (result === undefined) throw Object.assign(new Error(`query ENOTFOUND ${host}`), { code: "ENOTFOUND" });
+    return result;
+  };
+  return { resolve4: answer("A"), resolve6: answer("AAAA") };
+}
+const noData = () => Object.assign(new Error("ENODATA"), { code: "ENODATA" });
+
+test("the resolver lookup returns A then AAAA answers in the guard's shape", async () => {
+  const lookup = resolverLookup(
+    fakeResolver({ "m.example": { A: ["93.184.215.14"], AAAA: ["2606:2800:21f:cb07:6820:80da:af6b:8b2c"] } })
+  );
+  assert.deepEqual(await lookup("m.example"), [
+    { address: "93.184.215.14", family: 4 },
+    { address: "2606:2800:21f:cb07:6820:80da:af6b:8b2c", family: 6 },
+  ]);
+  const r = await resolveTarget("https://m.example/hook", lookup);
+  assert.equal(r.ok, true);
+  assert.equal(r.address, "93.184.215.14");
+});
+
+test("ENODATA on one family counts as empty", async () => {
+  const v6only = resolverLookup(fakeResolver({ "v6.example": { A: noData(), AAAA: ["2606:4700::1111"] } }));
+  assert.deepEqual(await resolveTarget("https://v6.example/", v6only), {
+    ok: true,
+    host: "v6.example",
+    port: 443,
+    path: "/",
+    address: "2606:4700::1111",
+    family: 6,
+  });
+  const v4only = resolverLookup(fakeResolver({ "v4.example": { A: ["93.184.215.14"], AAAA: noData() } }));
+  assert.equal((await resolveTarget("https://v4.example/", v4only)).address, "93.184.215.14");
+});
+
+test("the resolver lookup still judges every address", async () => {
+  const lookup = resolverLookup(fakeResolver({ "mix.example": { A: ["93.184.215.14"], AAAA: ["fd00::1"] } }));
+  assert.deepEqual(await resolveTarget("https://mix.example/", lookup), { ok: false, error: NOT_REACHABLE });
+});
+
+test("both families empty, NXDOMAIN or a timeout gives does-not-resolve", async () => {
+  const resolveError = { ok: false, error: "The host name does not resolve." };
+  const timeout = Object.assign(new Error("ETIMEOUT"), { code: "ETIMEOUT" });
+  const lookup = resolverLookup(
+    fakeResolver({
+      "empty.example": { A: noData(), AAAA: noData() },
+      "slow.example": { A: timeout, AAAA: noData() },
+    })
+  );
+  for (const host of ["empty.example", "missing.example", "slow.example"]) {
+    assert.deepEqual(await resolveTarget(`https://${host}/`, lookup), resolveError, host);
+  }
+});
+
+test("the default lookup is a c-ares resolver with a 2 s timeout and one try", () => {
+  assert.equal(DEFAULT_RESOLVER_OPTIONS.timeout, 2000);
+  assert.equal(DEFAULT_RESOLVER_OPTIONS.tries, 1);
 });

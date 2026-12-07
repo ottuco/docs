@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Limits, relayConfig, sendPinned } from "./relay.mjs";
+import { Limits, limiterKey, relayConfig, sendPinned } from "./relay.mjs";
 
 test("a request that fails to start resolves as not connected, and no timer fires later", async () => {
   const uncaught = [];
@@ -122,4 +122,22 @@ test("under the seam the timeout and test CA apply, on top of the system roots",
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("the limiter keys IPv6 clients by their /64 and IPv4 clients by the full address", () => {
+  assert.equal(limiterKey("203.0.113.7"), "203.0.113.7");
+  assert.equal(limiterKey("::ffff:203.0.113.7"), "203.0.113.7");
+  assert.equal(limiterKey("2001:db8:1:2:aaaa::1"), "2001:db8:1:2::/64");
+  assert.equal(limiterKey("2001:0DB8:0001:0002:ffff:ffff:ffff:ffff"), "2001:db8:1:2::/64");
+  assert.equal(limiterKey("2001:db8::1"), "2001:db8:0:0::/64");
+  assert.equal(limiterKey("fe80::1%eth0"), "fe80:0:0:0::/64");
+  assert.equal(limiterKey("unknown"), "unknown");
+
+  // Two addresses in one /64 share the 3-runs budget.
+  const limits = new Limits();
+  for (const [i, run] of ["r1", "r2", "r3"].entries()) {
+    assert.equal(limits.take(limiterKey(`2a01:4f8:1:2::${i + 1}`), run, `h${i}`, T0).ok, true);
+  }
+  assert.equal(limits.take(limiterKey("2a01:4f8:1:2::99"), "r4", "h9", T0).ok, false);
+  assert.equal(limits.take(limiterKey("2a01:4f8:1:3::1"), "r4", "h9", T0).ok, true);
 });
