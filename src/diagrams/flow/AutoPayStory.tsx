@@ -221,7 +221,7 @@ export default function AutoPayStory(): React.JSX.Element {
   return (
     <StoryDiagram
       title="How AutoPay works"
-      sub="You make one call, Ottu runs the rest · click a side or a step, or walk a journey"
+      sub={`"You" is the merchant: your server makes one call, Ottu runs the rest · click a side or a step, or walk a journey`}
       lanes={autopayLanes}
       steps={autopaySteps}
       links={autopayLinks}

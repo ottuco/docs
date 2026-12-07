@@ -359,12 +359,13 @@ export default function ApiReference({
           </Section>
         </div>
         <div className={styles.right}>
-          {/* The object's example, not a response: no "Response" label and no
-              status code in the picker (#161109 R14). */}
+          {/* The object itself, not a response: titled with the object's name,
+              one example, no picker and no status code (#161109 R14, R27). */}
           <ResponseExamplesBox
             examples={examples.filter((example) => example.code === ok)}
-            title="Example"
+            title={object.title}
             showStatus={false}
+            showPicker={false}
           />
         </div>
       </div>
