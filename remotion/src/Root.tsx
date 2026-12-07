@@ -1,21 +1,48 @@
 import React from "react";
 import { Composition } from "remotion";
 import { VIDEO } from "./theme";
-import { reelDuration } from "./components/Reel";
-import { SetupSubscription } from "./compositions/SetupSubscription";
-import { SelfServiceTour } from "./compositions/SelfServiceTour";
-import { RetryToRecovery } from "./compositions/RetryToRecovery";
-import { NotificationEmails } from "./compositions/NotificationEmails";
-import { AddCardFlow } from "./compositions/AddCardFlow";
+import { Reel, reelFrames } from "./components/Reel";
+import { CaptionedVideo } from "./components/CaptionedVideo";
+import { clips } from "./clips";
 
-const base = { fps: VIDEO.fps, width: VIDEO.width, height: VIDEO.height };
-
+// One composition per clip in src/clips/index.ts. `output` and `posterSecond`
+// ride along in the props for scripts/render.mjs; the components ignore them.
 export const RemotionRoot: React.FC = () => (
   <>
-    <Composition id="setup-subscription" component={SetupSubscription} durationInFrames={reelDuration(2)} {...base} />
-    <Composition id="self-service-tour" component={SelfServiceTour} durationInFrames={reelDuration(3)} {...base} />
-    <Composition id="retry-to-recovery" component={RetryToRecovery} durationInFrames={reelDuration(2)} {...base} />
-    <Composition id="notification-emails" component={NotificationEmails} durationInFrames={reelDuration(3)} {...base} />
-    <Composition id="add-card-flow" component={AddCardFlow} durationInFrames={reelDuration(2)} {...base} />
+    {clips.map((clip) =>
+      clip.kind === "reel" ? (
+        <Composition
+          key={clip.id}
+          id={clip.id}
+          component={Reel}
+          defaultProps={{
+            label: clip.label,
+            slides: clip.slides,
+            output: clip.output,
+            posterSecond: clip.posterSecond,
+          }}
+          durationInFrames={reelFrames(clip.slides)}
+          fps={VIDEO.fps}
+          width={VIDEO.width}
+          height={VIDEO.height}
+        />
+      ) : (
+        <Composition
+          key={clip.id}
+          id={clip.id}
+          component={CaptionedVideo}
+          defaultProps={{
+            video: clip.video,
+            captions: clip.captions,
+            output: clip.output,
+            posterSecond: clip.posterSecond,
+          }}
+          durationInFrames={Math.round(clip.seconds * VIDEO.fps)}
+          fps={VIDEO.fps}
+          width={clip.width}
+          height={clip.height}
+        />
+      ),
+    )}
   </>
 );

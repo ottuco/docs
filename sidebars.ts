@@ -209,120 +209,6 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: "category",
-              label: "M-Wallet",
-              link: { type: "doc", id: "developers/payments/wallet/index" },
-              items: [
-                {
-                  type: "link",
-                  label: "When to Use",
-                  href: "/developers/payments/wallet#when-to-use",
-                },
-                {
-                  type: "link",
-                  label: "Guide",
-                  href: "/developers/payments/wallet#guide",
-                },
-                {
-                  type: "link",
-                  label: "Live Demo",
-                  href: "/developers/payments/wallet#live-demo",
-                },
-                {
-                  type: "link",
-                  label: "API Reference",
-                  href: "/developers/payments/wallet#api-reference",
-                },
-                {
-                  type: "link",
-                  label: "Best Practices",
-                  href: "/developers/payments/wallet#best-practices",
-                },
-                {
-                  type: "link",
-                  label: "FAQ",
-                  href: "/developers/payments/wallet#faq",
-                },
-              ],
-            },
-            {
-              type: "category",
-              label: "AutoPay",
-              link: { type: "doc", id: "developers/payments/autopay/index" },
-              items: [
-                {
-                  type: "link",
-                  label: "When to Use",
-                  href: "/developers/payments/autopay#when-to-use",
-                },
-                {
-                  type: "link",
-                  label: "Setup",
-                  href: "/developers/payments/autopay#setup",
-                },
-                {
-                  type: "link",
-                  label: "Guide",
-                  href: "/developers/payments/autopay#guide",
-                },
-                {
-                  type: "link",
-                  label: "Live Demo",
-                  href: "/developers/payments/autopay#live-demo",
-                },
-                {
-                  type: "link",
-                  label: "Webhook events",
-                  href: "/developers/payments/autopay#webhook-events",
-                },
-                {
-                  type: "link",
-                  label: "Testing",
-                  href: "/developers/payments/autopay#testing",
-                },
-                {
-                  type: "link",
-                  label: "Troubleshooting",
-                  href: "/developers/payments/autopay#troubleshooting",
-                },
-                {
-                  type: "link",
-                  label: "API Reference",
-                  href: "/developers/payments/autopay#api-reference",
-                },
-                {
-                  type: "link",
-                  label: "Subscription object",
-                  href: "/developers/payments/autopay#subscription-object",
-                },
-                {
-                  type: "link",
-                  label: "Status",
-                  href: "/developers/payments/autopay#subscription-states",
-                },
-                {
-                  type: "link",
-                  label: "Errors",
-                  href: "/developers/payments/autopay#errors",
-                },
-                {
-                  type: "link",
-                  label: "Limits",
-                  href: "/developers/payments/autopay#limits",
-                },
-                {
-                  type: "link",
-                  label: "Best Practices",
-                  href: "/developers/payments/autopay#best-practices",
-                },
-                {
-                  type: "link",
-                  label: "FAQ",
-                  href: "/developers/payments/autopay#faq",
-                },
-              ],
-            },
-            {
-              type: "category",
               label: "Loyalty",
               link: { type: "doc", id: "developers/payments/loyalty" },
               items: [
@@ -492,6 +378,161 @@ const sidebars: SidebarsConfig = {
               type: "doc",
               id: "developers/payments/payment-object",
               label: "Payment Object",
+            },
+          ],
+        },
+        {
+          type: "category",
+          label: "M-Wallet",
+          link: { type: "doc", id: "developers/payments/wallet/index" },
+          items: [
+            {
+              type: "link",
+              label: "When to Use",
+              href: "/developers/payments/wallet#when-to-use",
+            },
+            {
+              type: "link",
+              label: "Guide",
+              href: "/developers/payments/wallet#guide",
+            },
+            {
+              type: "link",
+              label: "Live Demo",
+              href: "/developers/payments/wallet#live-demo",
+            },
+            {
+              type: "link",
+              label: "API Reference",
+              href: "/developers/payments/wallet#api-reference",
+            },
+            {
+              type: "link",
+              label: "Best Practices",
+              href: "/developers/payments/wallet#best-practices",
+            },
+            {
+              type: "link",
+              label: "FAQ",
+              href: "/developers/payments/wallet#faq",
+            },
+          ],
+        },
+        {
+          type: "category",
+          label: "AutoPay",
+          link: { type: "doc", id: "developers/payments/autopay/index" },
+          items: [
+            {
+              type: "link",
+              label: "When to Use",
+              href: "/developers/payments/autopay#when-to-use",
+            },
+            {
+              type: "link",
+              label: "Setup",
+              href: "/developers/payments/autopay#setup",
+            },
+            {
+              type: "link",
+              label: "Guide",
+              href: "/developers/payments/autopay#guide",
+            },
+            {
+              type: "link",
+              label: "Live Demo",
+              href: "/developers/payments/autopay#live-demo",
+            },
+            {
+              type: "category",
+              label: "Use Cases",
+              customProps: { targetHref: "/developers/payments/autopay#use-cases" },
+              collapsed: true,
+              items: [
+                {
+                  type: "link",
+                  label: "First payment",
+                  href: "/developers/payments/autopay#first-payment-and-activation",
+                },
+                {
+                  type: "link",
+                  label: "Retries & Dunning",
+                  href: "/developers/payments/autopay#retries-and-dunning",
+                },
+                {
+                  type: "link",
+                  label: "Notifications",
+                  href: "/developers/payments/autopay#notifications",
+                },
+                {
+                  type: "link",
+                  label: "Self-Service Page",
+                  href: "/developers/payments/autopay#customer-self-service-page",
+                },
+                {
+                  type: "link",
+                  label: "Payment outcomes",
+                  href: "/developers/payments/autopay#payment-outcomes",
+                },
+                {
+                  type: "link",
+                  label: "Canceling",
+                  href: "/developers/payments/autopay#canceling",
+                },
+                {
+                  type: "link",
+                  label: "Webhook events",
+                  href: "/developers/payments/autopay#webhook-events",
+                },
+              ],
+            },
+            {
+              type: "link",
+              label: "Testing",
+              href: "/developers/payments/autopay#testing",
+            },
+            {
+              type: "link",
+              label: "Troubleshooting",
+              href: "/developers/payments/autopay#troubleshooting",
+            },
+            {
+              type: "category",
+              label: "API Reference",
+              customProps: { targetHref: "/developers/payments/autopay#api-reference" },
+              collapsed: true,
+              items: [
+                {
+                  type: "link",
+                  label: "Subscription object",
+                  href: "/developers/payments/autopay#subscription-object",
+                },
+                {
+                  type: "link",
+                  label: "Status",
+                  href: "/developers/payments/autopay#subscription-states",
+                },
+                {
+                  type: "link",
+                  label: "Errors",
+                  href: "/developers/payments/autopay#errors",
+                },
+              ],
+            },
+            {
+              type: "link",
+              label: "Limits",
+              href: "/developers/payments/autopay#limits",
+            },
+            {
+              type: "link",
+              label: "Best Practices",
+              href: "/developers/payments/autopay#best-practices",
+            },
+            {
+              type: "link",
+              label: "FAQ",
+              href: "/developers/payments/autopay#faq",
             },
           ],
         },
@@ -869,17 +910,12 @@ const sidebars: SidebarsConfig = {
         {
           type: "category",
           label: "Reference",
-          link: { type: "doc", id: "developers/reference/error-codes" },
+          link: { type: "doc", id: "developers/reference/v3-errors" },
           items: [
             {
               type: "doc",
-              id: "developers/reference/error-codes",
-              label: "Error Codes",
-            },
-            {
-              type: "doc",
               id: "developers/reference/v3-errors",
-              label: "Error Reference (v3)",
+              label: "Error Reference",
             },
             {
               type: "doc",

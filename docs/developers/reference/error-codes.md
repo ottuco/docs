@@ -1,16 +1,18 @@
 ---
-title: Error Codes
-sidebar_label: Error Codes
+title: Error Codes (legacy)
+sidebar_label: Error Codes (legacy)
+description: The error responses of the Ottu APIs that do not use the current error format yet. Operations and the Payment Status Query are on the Error Reference.
+unlisted: true
+hide_table_of_contents: true
+displayed_sidebar: developerSidebar
 ---
 
 import FAQ, { FAQItem } from '@site/src/components/FAQ';
 
-# Error Codes
+# Error Codes (legacy)
 
-Ottu's APIs return standard HTTP status codes and structured error responses. This page is the canonical reference for all error codes across the platform.
-
-:::note Operations v3 and Payment Status Query v3 use a different format
-The v3 APIs answer every error as `{type, status, request_id, errors: [{code, detail, attr, doc_url}]}`. Every code is documented, with what to do, on the [Error Reference (v3)](/errors).
+:::warning These are the old error docs
+This page describes the error responses of the APIs that are not on the current error format yet, such as the Checkout API, and of Operations v2. [Operations](/developers/operations) and the [Payment Status Query](/developers/payments/psq) answer in one format, with every code and what to do on the [Error Reference](/errors).
 :::
 
 ## Error Response Format

@@ -9,7 +9,7 @@ export const AUTOPAY_PROMPT = `You are adding Ottu AutoPay subscriptions to this
 ## Before you start
 Fill these in, and ask me if they are not clear from the code:
 - Language and framework: <for example Python / Django, Node.js / Express, PHP / Laravel>
-- Where the Ottu API key is stored: <environment variable or secret manager entry>. Never hard-code it, commit it or log it. Send it as the header "Authorization: Api-Key <key>". The public key does not work on these endpoints.
+- Where the Ottu private key is stored: <environment variable or secret manager entry>. Never hard-code it, commit it or log it. Send it as the header "Authorization: Api-Key <key>". The public key does not work on these endpoints.
 - Our Ottu domain: <for example https://sandbox.ottu.net while testing, our own merchant domain in production>
 - The pg_code to charge: <a code from the Payment Methods API called with auto_debit: true>. A connector without auto-debit cannot renew a subscription.
 - Our user / plan model that a subscription gives access to: <model or table name>
@@ -41,7 +41,7 @@ The full reference, with every field: ${PAGE}
 - A running subscription cannot be edited. To change the amount or plan, cancel it and create a new one.
 
 ## 5. Tests
-- On the sandbox, use pg_codes ["ottu-sandbox-kwd"] and pay with card 411111111111111 (success). 411111111111114, 411111111111115 and 411111111111116 save on the first payment and decline every renewal.
+- On the sandbox, use pg_codes ["{sandbox_pg_code}"] (our Ottu Sandbox pg_code, with card saving and auto-debit on) and pay with card 411111111111111 (success). 411111111111114, 411111111111115 and 411111111111116 save on the first payment and decline every renewal.
 - Unit test: the status-to-access mapping for all seven statuses, the double-submit guard, the cancel retry with the same Idempotency-Key, and the subscription.past_due handler.
 
 Do not invent field names. If something here is unclear or a field is missing from the reference, stop and ask me.`;

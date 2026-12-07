@@ -23,6 +23,7 @@ import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import HashAlias from "@site/src/components/HashAlias";
 import Anchor from "@site/src/components/Anchor";
+import WebhookValidator from "@site/src/components/WebhookValidator";
 import paidFull from "@site/src/components/EventObject/examples/payment.paid.json";
 import refundedFull from "@site/src/components/EventObject/examples/payment.refunded.json";
 import authorizedFull from "@site/src/components/EventObject/examples/payment.authorized.json";
@@ -757,30 +758,13 @@ Do not book the refund yet. The payment provider decides later, and Ottu then se
 
 ## Testing {#testing}
 
-- **On your machine:** post a signed sample event to your receiver. It must answer `2xx`, change nothing the second time, and answer `401` when you change one character.
+- **Validate your webhook URL:** pick an event, enter your receiver's URL and HMAC key and press **Run**. The docs send five signed requests and run six checks on the answers.
 - **On the sandbox:** pay with a [test card](/developers/payments/sandbox); `payment.paid` arrives with `is_sandbox: true`.
 - **A webhook endpoint:** press **Send a test event**; Ottu sends one [`webhook.ping`](/developers/webhooks/reference#webhook-ping).
 
 Nothing arrives? [Troubleshooting](#troubleshooting).
 
-<Visual>
-
-```bash title="Send a signed sample event"
-KEY='{your_hmac_key}'
-BODY='{"id":"evt_01JABCDEFGHJKMNPQRSTVWXYZ0","event":"payment.paid","created":"2026-10-22T10:00:00Z","version":3,"is_sandbox":true,"data":{"session_id":"9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4","order_no":"INV-10234","status":"paid","operation":"purchase"}}'
-T=$(date +%s)
-SIG=$(printf '%s' "$T.$BODY" |
-  openssl dgst -sha256 -hmac "$KEY" |
-  awk '{print $NF}')
-
-curl -X POST http://localhost:8000/webhooks/ottu \
-  -H "Content-Type: application/json" \
-  -H "Idempotency-Key: evt_01JABCDEFGHJKMNPQRSTVWXYZ0" \
-  -H "Ottu-Signature: t=$T,v2=$SIG" \
-  --data-binary "$BODY"
-```
-
-</Visual>
+<Visual><WebhookValidator /></Visual>
 
 </Beside>
 

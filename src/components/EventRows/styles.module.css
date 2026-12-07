@@ -114,6 +114,7 @@ button.toggle:hover .chevron,
   padding: 0;
   border: 0;
   background: none;
+  box-shadow: none; /* the inline-code edge (src/css/custom.css) */
   font-family: var(--ifm-font-family-monospace);
   font-size: 13.5px;
   font-weight: 600;

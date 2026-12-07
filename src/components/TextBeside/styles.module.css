@@ -1,0 +1,23 @@
+/* 40 / 60 instead of the page's 55 / 45: a diagram with lanes needs the room
+   (the AutoPay Workflow, #161111 R23). Read by SplitColumns' grid. */
+.wideVisual {
+  --doc-split: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+/* Side by side only from 1560px: narrower, 60% is still less than the lanes
+   need (AutoPayStory: about 630px), so the text comes first and the visual
+   follows at full width, as every split does below 1200px. The doubled class
+   beats SplitColumns' own one-class rule whatever order the CSS loads in. */
+@media (min-width: 1200px) and (max-width: 1559px) {
+  .wideVisual.wideVisual {
+    display: flex;
+    flex-direction: column;
+    /* The split's align-items: start would shrink the visual to nothing. */
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .wideVisual.wideVisual > * {
+    position: static;
+  }
+}

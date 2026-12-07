@@ -26,18 +26,20 @@
   margin-bottom: 0;
 }
 
-/* Tables inside a card: compact, no outer borders, like Stripe's. */
+/* Tables inside a card: compact, no outer borders, like Stripe's. The rows
+   run from edge to edge of the card and every cell has padding on both
+   sides, so no text touches a row line (Dacian, 4 Dec 2026, #161111). */
 .cardBody table {
   display: table;
-  width: 100%;
-  margin: 0;
+  width: calc(100% + 28px);
+  margin: 0 -14px;
   border-collapse: collapse;
   font-size: 13px;
 }
 
 .cardBody table th,
 .cardBody table td {
-  padding: 6px 8px 6px 0;
+  padding: 8px 10px;
   border: 0;
   border-bottom: 1px solid var(--ifm-color-emphasis-200);
   background: none;
@@ -63,6 +65,32 @@
 .cardBody table td:first-child {
   white-space: nowrap;
   font-weight: 600;
+}
+
+.cardBody table :is(th, td):first-child {
+  padding-left: 14px;
+}
+
+.cardBody table :is(th, td):last-child {
+  padding-right: 14px;
+}
+
+/* Phones: tighter cells, and the first column may wrap, so the table fits
+   the card instead of being cut at its right edge. */
+@media (max-width: 600px) {
+  .cardBody table th,
+  .cardBody table td {
+    padding: 6px 8px;
+  }
+
+  .cardBody table td:first-child {
+    white-space: normal;
+  }
+
+  /* Long code values (retry_scheduled) may break too. */
+  .cardBody table code {
+    overflow-wrap: anywhere;
+  }
 }
 
 .cardBody pre {

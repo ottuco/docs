@@ -14,6 +14,7 @@ added here under a general name, not built for one page.
 | A list of the page's endpoints and events, at the top | `ApiShortcuts` |
 | One API endpoint, its fields and examples | `ApiReference` |
 | An API call the reader can run | `ApiReference` with `scenario` and `run` |
+| Check a reader's webhook receiver live | `WebhookValidator` |
 | Events, one row each | `EventList` (`EventRows/`) |
 | Items with a plain title, one row each (tools) | `EventList` with `title` on each `EventRow` |
 | Symptoms and their fixes | `SymptomList` (`SymptomRows/`) |
@@ -62,6 +63,13 @@ Your text.
 
 A screenshot that follows tabs on the left: make the visual a second `<Tabs>`
 with the same `groupId` and `className="tabs-follow"`.
+
+A story diagram beside short steps (the AutoPay Workflow): `<TextBeside
+wideVisual visual={<AutoPayStory />}>` gives the diagram 60%, because its
+lanes need about 630px. It sits side by side from 1560px and stacks below
+that. The only exception to the 55 / 45 split (`docs/developers/CLAUDE.md`).
+To make the steps light the diagram's boxes, wrap the list in
+`<StorySteps story="…" boxes={[…]}>` (src/components/StorySteps).
 
 ### ReferenceAside
 
