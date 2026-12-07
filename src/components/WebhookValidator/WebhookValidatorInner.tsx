@@ -7,7 +7,7 @@ import { getWebhookRelayUrl } from "@site/src/utils/sandbox";
 // The Run panel's look, as is (no new look: rule 7.9).
 import run from "../ApiExecute/styles.module.css";
 import styles from "./styles.module.css";
-import { newTestEventId, planRun, verdict, type CheckId, type PlannedSend } from "./checks";
+import { newTestEventId, notRunReason, planRun, verdict, type CheckId, type PlannedSend } from "./checks";
 import { relaySend } from "./relay";
 
 const CHECKS: { id: CheckId; title: string }[] = [
@@ -29,7 +29,8 @@ interface Row {
   note?: string;
   /** No href when the hint is the relay's own error (timeout, TLS, connect). */
   hint?: { text: string; href?: string };
-  notRun?: boolean;
+  /** Why the row did not run (see notRunReason). */
+  notRun?: string;
   sent?: PlannedSend;
 }
 
@@ -44,7 +45,8 @@ const emptyRows = (): Rows => ({
   6: { state: "pending" },
 });
 
-const NOT_RUN = "Not run: fix the signed event first.";
+const CLOCK_OFF =
+  "Your computer's clock looks off by more than a few minutes. Set it to the correct time and run again.";
 
 /** Rows still running go back to pending: the run stopped before they got an answer. */
 const settle = (rows: Rows): Rows => {
@@ -103,6 +105,11 @@ export default function WebhookValidatorInner(): React.JSX.Element {
           setRows(settle);
           return;
         }
+        if (answer.kind === "clock") {
+          setRunError(CLOCK_OFF);
+          setRows(settle);
+          return;
+        }
         if (answer.kind === "limited") {
           const minutes = Math.ceil(answer.retryAfter / 60);
           setRunError(`Limit reached: try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`);
@@ -118,7 +125,10 @@ export default function WebhookValidatorInner(): React.JSX.Element {
           if (send.check === 2) patch(1, { state: "failed", ms, hint: failed.hint });
           patch(send.check, failed);
         } else {
-          if (send.check === 2) patch(1, { state: "done", status, ms });
+          if (send.check === 2) {
+            const reach = verdict(1, status);
+            patch(1, { state: reach.pass ? "done" : "failed", status, ms, hint: reach.pass ? undefined : reach.hint });
+          }
           const v = verdict(send.check, status);
           passed = v.pass;
           patch(send.check, {
@@ -133,9 +143,10 @@ export default function WebhookValidatorInner(): React.JSX.Element {
         }
 
         if (send.check === 2 && !passed) {
+          const reason = notRunReason(status);
           setRows((prev) => {
             const next = { ...prev };
-            for (const id of [3, 4, 5, 6] as CheckId[]) next[id] = { state: "pending", notRun: true };
+            for (const id of [3, 4, 5, 6] as CheckId[]) next[id] = { state: "pending", notRun: reason };
             return next;
           });
           return;
@@ -177,24 +188,27 @@ export default function WebhookValidatorInner(): React.JSX.Element {
           <input
             className={styles.input}
             type="password"
-            autoComplete="off"
+            // Not a site password: keep browsers and password managers from saving or filling it.
+            autoComplete="new-password"
+            data-1p-ignore=""
+            data-lpignore="true"
             spellCheck={false}
             value={key}
             readOnly={running}
             onChange={(e) => setKey(e.target.value)}
           />
         </label>
-        {runError && <p className={run.error}>{runError}</p>}
         <div className={run.boxFoot}>
           <span className={run.note}>
             Runs from docs.ottu.com. Your key stays in this browser: the page signs the test events and sends only
-            the signed events.
+            the signed events. Use a test key if you prefer: set the same key in your receiver while you test.
           </span>
           <button className={run.primaryBtn} onClick={onRun} disabled={!canRun}>
             <Icon path={running ? mdiLoading : mdiPlay} size={0.7} spin={running} />
             Run
           </button>
         </div>
+        {runError && <p className={run.error}>{runError}</p>}
       </div>
 
       <div className={run.note}>
@@ -216,7 +230,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
                     Live · {row.status} · {row.ms} ms
                   </span>
                 )}
-                {row.notRun && <div className={run.note}>{NOT_RUN}</div>}
+                {row.notRun && <div className={run.note}>{row.notRun}</div>}
                 {row.warn && <div className={run.note}>{row.warn}</div>}
                 {row.note && <div className={run.note}>{row.note}</div>}
                 {row.hint && (

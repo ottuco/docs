@@ -5,8 +5,14 @@ import type { PlannedSend } from "./checks";
 export type RelayResult =
   | { kind: "answered"; status: number | null; ms: number; error?: string }
   | { kind: "rejected"; error: string }
+  /** The relay refused the event's created time or signature time: the reader's clock is off. */
+  | { kind: "clock" }
   | { kind: "limited"; retryAfter: number };
 
+// The relay's template and signature errors (mcp-server/validator.mjs). The page builds
+// these events itself, so the relay refuses one only when created or t is outside its
+// skew window: the computer's clock is wrong.
+const CLOCK_ERRORS = new Set(["not a test event", "invalid Ottu-Signature"]);
 const COULD_NOT_CONNECT = "Could not connect";
 const DEFAULT_RETRY_SECONDS = 60;
 // Above the relay's own 10 s limit to the receiver: a stalled relay never leaves the run pending.
@@ -47,6 +53,7 @@ export async function relaySend(base: string, runId: string, url: string, s: Pla
   }
   if (res.status === 429) return { kind: "limited", retryAfter: retryAfterOf(res, body) };
   if (res.status === 400 && typeof body?.error === "string" && body.error) {
+    if (CLOCK_ERRORS.has(body.error)) return { kind: "clock" };
     return { kind: "rejected", error: body.error };
   }
   if (res.status === 200 && body && (body.status === null || Number.isInteger(body.status))) {

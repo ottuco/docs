@@ -72,6 +72,20 @@ describe("relaySend", () => {
     assert.deepEqual(await relaySend(BASE, RUN_ID, URL_, SEND), { kind: "rejected", error: "Use an https:// URL." });
   });
 
+  it("400 with a template or signature error maps to clock (the page's clock is off)", async () => {
+    for (const error of ["not a test event", "invalid Ottu-Signature"]) {
+      stubFetch(() => json(400, { error }));
+      assert.deepEqual(await relaySend(BASE, RUN_ID, URL_, SEND), { kind: "clock" }, error);
+    }
+  });
+
+  it("400 with a URL error stays rejected", async () => {
+    for (const error of ["Use port 443 or 8443.", "The host name does not resolve.", "This address is not reachable from the internet."]) {
+      stubFetch(() => json(400, { error }));
+      assert.deepEqual(await relaySend(BASE, RUN_ID, URL_, SEND), { kind: "rejected", error }, error);
+    }
+  });
+
   it("413 maps to rejected", async () => {
     stubFetch(() => new Response("", { status: 413 }));
     assert.deepEqual(await relaySend(BASE, RUN_ID, URL_, SEND), {

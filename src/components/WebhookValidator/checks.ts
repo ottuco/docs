@@ -74,6 +74,20 @@ export async function planRun(key: string, nowSeconds: number, newId: () => stri
 
 const is2xx = (s: number | null): s is number => s !== null && s >= 200 && s < 300;
 const is5xx = (s: number | null): s is number => s !== null && s >= 500 && s < 600;
+const is3xx = (s: number | null): s is number => s !== null && s >= 300 && s < 400;
+
+const ADMIN_SETUP = "/developers/webhooks#admin-setup";
+
+/** Ottu does not follow redirects, so a 3xx on the signed event fails checks 1 and 2. */
+const redirectHint = (status: number) => ({
+  text: `Your URL redirects (${status}). Ottu does not follow redirects: use the final URL.`,
+  href: ADMIN_SETUP,
+});
+
+/** Why checks 3-6 did not run, from check 2's status. */
+export function notRunReason(check2Status: number | null): string {
+  return check2Status === null ? "Not run: the URL did not answer." : "Not run: fix the signed event first.";
+}
 
 const V2 = "/developers/webhooks/verify-signatures#verify-v2";
 
@@ -85,10 +99,12 @@ const REJECT_HINTS = {
 export function verdict(check: CheckId, status: number | null, error?: string): Verdict {
   switch (check) {
     case 1:
-      return status !== null
-        ? { pass: true }
-        : { pass: false, hint: { text: error || "Ottu could not reach this URL.", href: "/developers/webhooks#admin-setup" } };
+      if (status === null) {
+        return { pass: false, hint: { text: error || "Ottu could not reach this URL.", href: ADMIN_SETUP } };
+      }
+      return is3xx(status) ? { pass: false, hint: redirectHint(status) } : { pass: true };
     case 2:
+      if (is3xx(status)) return { pass: false, hint: redirectHint(status) };
       return is2xx(status)
         ? { pass: true }
         : {

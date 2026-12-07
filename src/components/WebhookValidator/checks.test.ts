@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { signV2, planRun, verdict, newTestEventId, type CheckId } from "./checks";
+import { signV2, planRun, verdict, notRunReason, newTestEventId, type CheckId } from "./checks";
 // @ts-ignore the server module is plain JS
 import { checkSend } from "../../../mcp-server/validator.mjs";
 import templates from "../../../mcp-server/validator-templates.json";
@@ -99,6 +99,16 @@ describe("newTestEventId", () => {
   });
 });
 
+describe("notRunReason", () => {
+  it("says the URL did not answer when check 2 got no status", () => {
+    assert.equal(notRunReason(null), "Not run: the URL did not answer.");
+  });
+  it("says to fix the signed event when check 2 got a status", () => {
+    assert.equal(notRunReason(401), "Not run: fix the signed event first.");
+    assert.equal(notRunReason(302), "Not run: fix the signed event first.");
+  });
+});
+
 describe("verdict", () => {
   const V2 = "/developers/webhooks/verify-signatures#verify-v2";
   it("check 1", () => {
@@ -146,6 +156,19 @@ describe("verdict", () => {
     assert.equal(f.pass, false);
     assert.equal(f.hint?.text, "Answer 2xx to an event you already handled, and change nothing.");
     assert.equal(f.hint?.href, "/developers/webhooks/reference#drop-duplicates");
+  });
+  it("a redirect fails check 1 and check 2 with the redirect hint", () => {
+    const hint = {
+      text: "Your URL redirects (301). Ottu does not follow redirects: use the final URL.",
+      href: "/developers/webhooks#admin-setup",
+    };
+    assert.deepEqual(verdict(1, 301), { pass: false, hint });
+    assert.deepEqual(verdict(2, 301), { pass: false, hint });
+    assert.equal(verdict(1, 308).hint?.text, "Your URL redirects (308). Ottu does not follow redirects: use the final URL.");
+    assert.equal(verdict(1, 300).pass, false);
+    assert.equal(verdict(1, 399).pass, false);
+    assert.deepEqual(verdict(1, 400), { pass: true });
+    assert.deepEqual(verdict(1, 299), { pass: true });
   });
   it("check 6", () => {
     assert.equal(verdict(6, 200).pass, true);
