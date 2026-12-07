@@ -17,7 +17,9 @@ import Anchor from "@site/src/components/Anchor";
 
 [Operations](/developers/operations) and the [Payment Status Query (PSQ)](/developers/payments/psq) answer every failure in one format. Branch your code on `errors[].code`, never on the `detail` text. Each error's `doc_url` opens its code on this page.
 
-The Checkout API and the other Ottu APIs have their own errors: see [Error codes](/developers/reference/error-codes).
+:::note
+Looking for the old docs? [Click here](/developers/reference/error-codes). They cover the APIs that are not on this format yet, such as the Checkout API.
+:::
 
 ## The error format {#format}
 
@@ -211,7 +213,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
     Yes. A `400` can list one error per invalid field in `errors`. Handle every entry.
   </FAQItem>
   <FAQItem question="Do all Ottu APIs use this format?">
-    No. Operations and the PSQ do. The other APIs keep their own error bodies: see [Error codes](/developers/reference/error-codes).
+    No. Operations and the PSQ do. The other APIs keep their own error bodies, described in the old docs linked at the top of this page.
   </FAQItem>
 </FAQ>
 
@@ -219,5 +221,4 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 
 - [**Operations**](/developers/operations): refund, capture, void, cancel, expire and delete.
 - [**Payment Status Query**](/developers/payments/psq): check what happened after a `502` or `504`.
-- [**Error codes**](/developers/reference/error-codes): the errors of the other APIs.
 - [**Authentication**](/developers/getting-started/authentication): private keys and permissions.

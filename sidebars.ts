@@ -927,13 +927,8 @@ const sidebars: SidebarsConfig = {
         {
           type: "category",
           label: "Reference",
-          link: { type: "doc", id: "developers/reference/error-codes" },
+          link: { type: "doc", id: "developers/reference/v3-errors" },
           items: [
-            {
-              type: "doc",
-              id: "developers/reference/error-codes",
-              label: "Error Codes",
-            },
             {
               type: "doc",
               id: "developers/reference/v3-errors",
