@@ -8,6 +8,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { fadeInOut, MIN_FRAMES } from "./fade";
 import { ottu } from "../theme";
 import type { Caption } from "../clips/types";
 
@@ -25,12 +26,7 @@ const CaptionPill: React.FC<{ number: number; text: string; frames: number; plac
   place,
 }) => {
   const frame = useCurrentFrame();
-  const opacity = interpolate(
-    frame,
-    [0, FADE_FRAMES, frames - FADE_FRAMES, frames],
-    [0, 1, 1, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
+  const opacity = fadeInOut(frame, frames, FADE_FRAMES);
   const rise = interpolate(frame, [0, FADE_FRAMES], [place === "top" ? -8 : 8, 0], { extrapolateRight: "clamp" });
   return (
     <AbsoluteFill
@@ -95,7 +91,9 @@ export const CaptionedVideo: React.FC<CaptionedVideoProps> = ({ video, captions 
       <OffthreadVideo src={staticFile(video)} muted />
       {captions.map((caption, i) => {
         const from = Math.round(caption.from * fps);
-        const frames = Math.round((caption.to - caption.from) * fps);
+        // A caption with `to` at or before `from` still gets a few frames:
+        // a <Sequence> of 0 frames stops the render.
+        const frames = Math.max(MIN_FRAMES, Math.round((caption.to - caption.from) * fps));
         return (
           <Sequence key={i} from={from} durationInFrames={frames} layout="none">
             <CaptionPill number={i + 1} text={caption.text} frames={frames} place={caption.place ?? "bottom"} />

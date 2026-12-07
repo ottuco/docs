@@ -7,6 +7,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
+import { fadeInOut, MIN_FRAMES } from "./fade";
 import { VIDEO, ottu } from "../theme";
 import type { Slide } from "../clips/types";
 
@@ -20,7 +21,7 @@ const DEFAULT_SECONDS = 3.5;
 const FADE_FRAMES = 18;
 
 const framesOf = (slide: Slide) =>
-  Math.round((slide.seconds ?? DEFAULT_SECONDS) * VIDEO.fps);
+  Math.max(MIN_FRAMES, Math.round((slide.seconds ?? DEFAULT_SECONDS) * VIDEO.fps));
 
 /** Length of a reel in frames: the sum of its slides. */
 export const reelFrames = (slides: Slide[]): number =>
@@ -32,12 +33,7 @@ const SlideView: React.FC<{ label: string; slide: Slide; frames: number }> = ({
   frames,
 }) => {
   const frame = useCurrentFrame();
-  const opacity = interpolate(
-    frame,
-    [0, FADE_FRAMES, frames - FADE_FRAMES, frames],
-    [0, 1, 1, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
+  const opacity = fadeInOut(frame, frames, FADE_FRAMES);
   const zoom = interpolate(frame, [0, frames], [1.02, 1.07]);
   return (
     <AbsoluteFill style={{ opacity, alignItems: "center" }}>
