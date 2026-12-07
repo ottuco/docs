@@ -36,6 +36,7 @@
   padding: 0;
   border: 0;
   background: none;
+  box-shadow: none; /* the inline-code edge (src/css/custom.css) */
   font-size: 11.5px;
   color: var(--ifm-heading-color);
 }
