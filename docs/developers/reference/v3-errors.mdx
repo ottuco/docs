@@ -11,10 +11,11 @@ import Beside, { Visual } from "@site/src/components/Beside";
 import AttributeList, { Attribute } from "@site/src/components/AttributeList";
 import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
 import JsonCard from "@site/src/components/JsonCard";
+import Anchor from "@site/src/components/Anchor";
 
 # Error Reference
 
-[Operations](/developers/operations) and the [Payment Status Query](/developers/payments/psq) answer every failure in one format. Branch your code on `errors[].code`, never on the `detail` text. Each error's `doc_url` opens its code on this page.
+[Operations](/developers/operations) and the [Payment Status Query (PSQ)](/developers/payments/psq) answer every failure in one format. Branch your code on `errors[].code`, never on the `detail` text. Each error's `doc_url` opens its code on this page.
 
 The Checkout API and the other Ottu APIs have their own errors: see [Error codes](/developers/reference/error-codes).
 
@@ -67,13 +68,15 @@ Every error answer is one JSON object.
 - **`422 idempotency_key_reused`:** no. You changed the body under a used key. Use a new key for a new operation.
 - **`422 operation_declined`:** only as a new operation with a new key, once the cause is fixed.
 - **`429 throttled`:** yes, after the wait in `Retry-After`.
-- **`500`, `502`, `504`:** the result is unknown. Check the payment with the [Payment Status Query](/developers/payments/psq) first, and retry with a new key only when the operation did not happen. The same key replays the error.
+- **`500`, `502`, `504`:** the result is unknown. Check the payment with the [PSQ](/developers/payments/psq) first, and retry with a new key only when the operation did not happen. The same key may replay the stored error.
 
 <EventList example={<JsonCard title="409: another operation is running" json={{ type: "client_error", status: 409, request_id: "5c0e9a2f41d84b6e9f3a7c1d2b8e6f40", errors: [{ code: "operation_in_progress", detail: "An operation is already in progress for this payment.", attr: null, doc_url: "https://docs.ottu.com/errors#operation_in_progress" }] }} />}>
 
 ## Every code {#summary}
 
-Each row opens to what to do, and the retry rules above apply to every code. Every code under Request checks is a `400` about the field named in `attr`: read `detail`, fix that field and send again.
+Each row opens to what to do, and the retry rules above apply to every code. Every code under Request checks is about the field named in `attr`: read `detail`, fix that field and send again.
+
+<Anchor id="operation-errors" />
 
 <EventGroup title="Operation and payment errors">
 <EventRow id="operation_declined" name="operation_declined" when={<><code>422</code> The payment provider refused a capture or a void, or the wallet refused a refund to the wallet.</>} action="New key">
@@ -83,7 +86,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="gateway_timeout" name="gateway_timeout" when={<><code>504</code> The payment provider (or the wallet, for a refund to the wallet) did not answer in time.</>} action="Check, then retry">
 
-**What to do:** the operation may or may not have happened. Check the payment with the [Payment Status Query](/developers/payments/psq) before you retry.
+**What to do:** the operation may or may not have happened. Check the payment with the [PSQ](/developers/payments/psq) before you retry.
 
 </EventRow>
 <EventRow id="gateway_error" name="gateway_error" when={<><code>502</code> The payment provider answered something Ottu could not use as a result.</>} action="Check, then retry">
@@ -108,10 +111,10 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="payment_not_refundable" name="payment_not_refundable" when={<><code>409</code> The payment cannot be refunded in its current state, for example it was never paid.</>} action="Do not retry">
 
-**What to do:** check the payment's `status` and `totals` with the [Payment Status Query](/developers/payments/psq).
+**What to do:** check the payment's `status` and `totals` with the [PSQ](/developers/payments/psq).
 
 </EventRow>
-<EventRow id="operation_not_allowed" name="operation_not_allowed" when={<><code>409</code> The payment's state does not allow the operation, for example capturing a payment that is not <code>authorized</code>.</>} action="Do not retry">
+<EventRow id="operation_not_allowed" name="operation_not_allowed" when={<><code>409</code> The payment's state does not allow the operation, for example capturing a payment that is not <code>authorized</code>, or cancelling one that is already paid.</>} action="Do not retry">
 
 **What to do:** `detail` gives the reason. Check the payment's `status` and the states each operation accepts on [Operations](/developers/operations).
 
@@ -133,7 +136,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="request_in_progress" name="request_in_progress" when={<><code>409</code> A request with this key is still running, or its answer could not be stored after a failure on Ottu's side.</>} action="Retry same key">
 
-**What to do:** wait a moment and send the same request again. If it keeps answering `409`, check the payment with the [Payment Status Query](/developers/payments/psq): the key frees itself 24 hours after its first use, and if the operation did not happen you can retry with a new key.
+**What to do:** wait a moment and send the same request again. If it keeps answering `409`, check the payment with the [PSQ](/developers/payments/psq): the key frees itself 24 hours after its first use, and if the operation did not happen you can retry with a new key.
 
 </EventRow>
 <EventRow id="operation_in_progress" name="operation_in_progress" when={<><code>409</code> Another capture, refund or void is already running on this payment, under any key.</>} action="Retry same key">
@@ -148,27 +151,29 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="server_error" name="server_error" when={<><code>500</code> Something went wrong on Ottu's side. Nothing internal is shown.</>} action="Check, then retry">
 
-**What to do:** a capture, refund or void may have been done: check the payment with the [Payment Status Query](/developers/payments/psq) before you retry. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
+**What to do:** a capture, refund or void may have been done: check the payment with the [PSQ](/developers/payments/psq) before you retry. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
 
 </EventRow>
 </EventGroup>
 
+<Anchor id="generic" />
+
 <EventGroup title="Request checks">
-<EventRow id="required" name="required" when="A required field is missing, for example amount on a capture." />
-<EventRow id="null" name="null" when="A field that cannot be null was sent as null." />
-<EventRow id="blank" name="blank" when="A text field was sent empty." />
-<EventRow id="invalid" name="invalid" when="A value has the wrong type or format, or the request breaks a rule across fields (attr is then null), such as sending neither session_id nor order_no." />
-<EventRow id="invalid_choice" name="invalid_choice" when="The value is not one of the allowed choices, for example destination other than pg or wallet." />
-<EventRow id="max_length" name="max_length" when="A text value is too long, for example a session_id over 128 characters." />
-<EventRow id="max_string_length" name="max_string_length" when="The amount text is far too long. Send a decimal string such as 3.000." />
-<EventRow id="min_value" name="min_value" when="The amount is below 0.001." />
-<EventRow id="max_value" name="max_value" when="A number is above its allowed maximum." />
-<EventRow id="max_digits" name="max_digits" when="The amount has more than 16 digits in total." />
-<EventRow id="max_decimal_places" name="max_decimal_places" when="The amount has more than 3 decimal places." />
-<EventRow id="max_whole_digits" name="max_whole_digits" when="The amount has too many digits before the decimal point." />
-<EventRow id="null_characters_not_allowed" name="null_characters_not_allowed" when="A text value contains a NUL character." />
-<EventRow id="not_a_dict" name="not_a_dict" when="A field that takes an object, such as extra, was sent as another type." />
-<EventRow id="parse_error" name="parse_error" when="The body is not valid JSON, is not a JSON object, or is nested too deeply." />
+<EventRow id="required" name="required" when={<><code>400</code> A required field is missing, for example <code>amount</code> on a capture.</>} action="Fix request" />
+<EventRow id="null" name="null" when={<><code>400</code> A field that cannot be <code>null</code> was sent as <code>null</code>.</>} action="Fix request" />
+<EventRow id="blank" name="blank" when={<><code>400</code> A text field was sent empty.</>} action="Fix request" />
+<EventRow id="invalid" name="invalid" when={<><code>400</code> A value has the wrong type or format, such as an <code>amount</code> that is not a number, or the request breaks a rule across fields (<code>attr</code> is then <code>null</code>), such as sending neither <code>session_id</code> nor <code>order_no</code>.</>} action="Fix request" />
+<EventRow id="invalid_choice" name="invalid_choice" when={<><code>400</code> The value is not one of the allowed choices, for example <code>destination</code> other than <code>pg</code> or <code>wallet</code>.</>} action="Fix request" />
+<EventRow id="max_length" name="max_length" when={<><code>400</code> A text value is too long, for example a <code>session_id</code> over 128 characters.</>} action="Fix request" />
+<EventRow id="max_string_length" name="max_string_length" when={<><code>400</code> The <code>amount</code> text is far too long. Send a decimal string such as <code>"3.000"</code>.</>} action="Fix request" />
+<EventRow id="min_value" name="min_value" when={<><code>400</code> The <code>amount</code> is below <code>0.001</code>.</>} action="Fix request" />
+<EventRow id="max_value" name="max_value" when={<><code>400</code> A number is above its allowed maximum.</>} action="Fix request" />
+<EventRow id="max_digits" name="max_digits" when={<><code>400</code> The <code>amount</code> has more than 16 digits in total.</>} action="Fix request" />
+<EventRow id="max_decimal_places" name="max_decimal_places" when={<><code>400</code> The <code>amount</code> has more than 3 decimal places.</>} action="Fix request" />
+<EventRow id="max_whole_digits" name="max_whole_digits" when={<><code>400</code> The <code>amount</code> has too many digits before the decimal point.</>} action="Fix request" />
+<EventRow id="null_characters_not_allowed" name="null_characters_not_allowed" when={<><code>400</code> A text value contains a NUL character.</>} action="Fix request" />
+<EventRow id="not_a_dict" name="not_a_dict" when={<><code>400</code> A field that takes an object was sent as another type, for example <code>extra</code> sent as a string.</>} action="Fix request" />
+<EventRow id="parse_error" name="parse_error" when={<><code>400</code> The body is not valid JSON, is not a JSON object, or is nested too deeply.</>} action="Fix request" />
 </EventGroup>
 
 <EventGroup title="Access and limits">
@@ -177,7 +182,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 **What to do:** send a current private key or token. See [Authentication](/developers/getting-started/authentication).
 
 </EventRow>
-<EventRow id="authentication_failed" name="authentication_failed" when={<><code>401</code> Reserved: Ottu answers <a href="#not_authenticated"><code>not_authenticated</code></a> today. Handle both the same way.</>} />
+<EventRow id="authentication_failed" name="authentication_failed" when={<><code>401</code> Reserved: Ottu answers <a href="#not_authenticated"><code>not_authenticated</code></a> today. Handle both the same way.</>} action="Fix request" />
 <EventRow id="permission_denied" name="permission_denied" when={<><code>403</code> Your user or key lacks the permission for the operation, or your IP address is not on the plugin's allowlist.</>} action="Fix request">
 
 **What to do:** ask an administrator for the permission (`payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.expire`, `payment.delete` or `payment.inquiry`), or, for Payment Request and E-commerce payments, call from an allowed IP address. See [API Key Permissions](/developers/reference/api-key-permissions).
@@ -206,7 +211,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
     Yes. A `400` can list one error per invalid field in `errors`. Handle every entry.
   </FAQItem>
   <FAQItem question="Do all Ottu APIs use this format?">
-    No. Operations and the Payment Status Query do. The other APIs keep their own error bodies: see [Error codes](/developers/reference/error-codes).
+    No. Operations and the PSQ do. The other APIs keep their own error bodies: see [Error codes](/developers/reference/error-codes).
   </FAQItem>
 </FAQ>
 
