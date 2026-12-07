@@ -94,6 +94,33 @@ test("every listed range is not public", () => {
   for (const ip of allowed) assert.equal(isPublicAddress(ip), true, ip);
 });
 
+test("6to4 2002::/16 rejected", () => {
+  assert.equal(isPublicAddress("2002:0a00:0001::1"), false);
+  assert.equal(isPublicAddress("2002:5db8:d70e::1"), false);
+});
+
+test("2001::/23 rejected (Teredo and IETF protocol assignments)", () => {
+  assert.equal(isPublicAddress("2001::1"), false);
+  assert.equal(isPublicAddress("2001:1ff:ffff::1"), false);
+  assert.equal(isPublicAddress("2001:200::1"), true);
+});
+
+test("NAT64 local-use 64:ff9b:1::/48 rejected", () => {
+  assert.equal(isPublicAddress("64:ff9b:1::5db8:d70e"), false);
+});
+
+test("IPv6 is default-deny outside 2000::/3", () => {
+  for (const ip of ["100::1", "fec0::1", "::ffff:0:a00:1", "64:ff9b:1::1", "2002:7f00:1::1", "2001::1", "4000::1", "e000::1"]) {
+    assert.equal(isPublicAddress(ip), false, ip);
+  }
+  assert.equal(isPublicAddress("2606:4700::1111"), true);
+});
+
+test("6to4 relay 192.88.99.0/24 rejected", () => {
+  assert.equal(isPublicAddress("192.88.99.1"), false);
+  assert.equal(isPublicAddress("192.88.100.1"), true);
+});
+
 test("a host resolving to one public and one 10.x address rejected", async () => {
   const lookup = fakeLookup({
     "mixed.example": [

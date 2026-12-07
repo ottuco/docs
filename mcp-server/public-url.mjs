@@ -36,17 +36,21 @@ for (const [network, prefix] of [
   ["203.0.113.0", 24],
   ["224.0.0.0", 4],
   ["240.0.0.0", 4],
+  ["192.88.99.0", 24],
 ]) {
   blocked.addSubnet(network, prefix, "ipv4");
 }
 blocked.addAddress("255.255.255.255", "ipv4");
+// IPv6 is default-deny: public only inside global unicast 2000::/3 and
+// outside the non-global blocks carved from it (Python's is_global, as in
+// Connect's guard). Everything else (::/96, 100::/64, 64:ff9b:1::/48,
+// fc00::/7, fe80::/10, fec0::/10, ff00::/8, ...) is refused by default.
+const globalUnicast = new BlockList();
+globalUnicast.addSubnet("2000::", 3, "ipv6");
 for (const [network, prefix] of [
-  // ::/96 covers ::, ::1 and the deprecated IPv4-compatible form.
-  ["::", 96],
-  ["fc00::", 7],
-  ["fe80::", 10],
-  ["ff00::", 8],
-  ["2001:db8::", 32],
+  ["2001::", 23], // IETF protocol assignments, incl. Teredo 2001::/32
+  ["2001:db8::", 32], // documentation
+  ["2002::", 16], // 6to4, can embed a private IPv4
 ]) {
   blocked.addSubnet(network, prefix, "ipv6");
 }
@@ -110,7 +114,7 @@ export function isPublicAddress(ip) {
   if (family === 6) {
     const v4 = embeddedIPv4(address);
     if (v4 !== null) return !blocked.check(v4, "ipv4");
-    return !blocked.check(address, "ipv6");
+    return globalUnicast.check(address, "ipv6") && !blocked.check(address, "ipv6");
   }
   return !blocked.check(address, "ipv4");
 }
