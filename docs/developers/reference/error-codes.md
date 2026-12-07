@@ -3,6 +3,7 @@ title: Error Codes (legacy)
 sidebar_label: Error Codes (legacy)
 description: The error responses of the Ottu APIs that do not use the current error format yet. Operations and the Payment Status Query are on the Error Reference.
 unlisted: true
+hide_table_of_contents: true
 displayed_sidebar: developerSidebar
 ---
 
