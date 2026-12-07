@@ -212,3 +212,12 @@ test("rejects a missing Idempotency-Key and null headers", () => {
   assert.equal(checkSend(input, NOW).ok, false);
   assert.equal(checkSend({ ...build(), headers: null }, NOW).ok, false);
 });
+
+test("the largest template, built as the page builds it, fits the 16 KB request cap and the body cap", () => {
+  const size = (key) => Buffer.byteLength(JSON.stringify({ ...templates.events[key], id: ID, created: iso(NOW) }));
+  const largest = Object.keys(templates.events).reduce((a, b) => (size(b) > size(a) ? b : a));
+  const request = build({ template: largest });
+  assert.ok(Buffer.byteLength(JSON.stringify(request)) <= 16 * 1024, `${largest} request over the 16 KB route cap`);
+  const result = checkSend(request, NOW);
+  assert.equal(result.ok, true, `${largest} (${size(largest)} bytes) rejected: ${result.error}`);
+});

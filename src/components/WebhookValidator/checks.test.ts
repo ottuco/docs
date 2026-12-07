@@ -23,6 +23,13 @@ describe("signV2", () => {
   });
 });
 
+describe("EVENT_OPTIONS", () => {
+  it("lists exactly the events in validator-templates.json", () => {
+    assert.deepEqual(new Set(EVENT_OPTIONS.map((o) => o.value)), new Set(Object.keys(templates.events)));
+    assert.equal(EVENT_OPTIONS.length, Object.keys(templates.events).length);
+  });
+});
+
 describe("planRun", () => {
   it("checks 2,3,4,5 share one id and 6 has another", async () => {
     const plan = await planRun("k", NOW, ids());

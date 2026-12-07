@@ -139,7 +139,7 @@ export function sendPinned(
 
 const RUN_WINDOW_MS = 10 * 60_000;
 const RUNS_PER_IP = 3;
-const SENDS_PER_RUN = 6;
+const SENDS_PER_RUN = 5; // checks 2-6 send one request each; check 1 sends none
 const FAILED_LOOKUPS_PER_IP = 5; // per RUN_WINDOW_MS
 const HOST_WINDOW_MS = 60_000;
 const SENDS_PER_HOST = 10;

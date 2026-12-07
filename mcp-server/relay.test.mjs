@@ -43,12 +43,12 @@ test("an IP gets 3 runs per 10 minutes; the 4th waits for the oldest to expire",
   assert.equal(limits.take("1.1.1.1", "r4", "h9", T0 + 10 * MIN).ok, true);
 });
 
-test("a run gets at most 6 sends", () => {
+test("a run gets at most 5 sends", () => {
   const limits = new Limits();
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     assert.equal(limits.take("1.1.1.1", "r1", `h${i}`, T0 + i).ok, true);
   }
-  const result = limits.take("1.1.1.1", "r1", "h7", T0 + 6);
+  const result = limits.take("1.1.1.1", "r1", "h7", T0 + 5);
   assert.equal(result.ok, false);
   assert.equal(result.retryAfter, 600);
 });
