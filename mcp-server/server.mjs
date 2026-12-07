@@ -6,6 +6,9 @@ import { McpDocsServer } from "docusaurus-plugin-mcp-server";
 import { SANDBOX_OTTU_NET } from "./config.mjs";
 import { getKeycloakToken } from "./keycloak.mjs";
 import { createProvider } from "./search.mjs";
+import { checkSend } from "./validator.mjs";
+import { resolveTarget, ERRORS as URL_ERRORS } from "./public-url.mjs";
+import { CONNECT_ERROR, Limits, TIMEOUT_ERROR, relayConfig, sendPinned } from "./relay.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3456;
@@ -109,9 +112,11 @@ const seedRateLimits = new Map(); // ip -> number[] (timestamps)
 const SEED_LIMIT_WINDOW_MS = 60_000;
 const SEED_LIMIT_MAX = 30;
 
+// DO App Platform's edge sets do-connecting-ip to the real client address. The
+// leftmost X-Forwarded-For is whatever the client chose to send, so never that.
 function clientIp(req) {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string" && fwd.length > 0) return fwd.split(",")[0].trim();
+  const edge = req.headers["do-connecting-ip"];
+  if (typeof edge === "string" && edge.trim().length > 0) return edge.trim();
   return req.socket?.remoteAddress || "unknown";
 }
 
@@ -203,6 +208,118 @@ async function handleSeedWallet(req, res) {
   console.log(`[seed-wallet] merchant=${merchant.merchantId} status=${upstream.status}`);
   res.writeHead(upstream.status, { "Content-Type": "application/json" });
   res.end(text);
+}
+
+// ── Webhook URL validator relay ──────────────────────────────────────────────
+// The docs page signs fixed test events in the reader's browser; this route
+// checks each one against the templates, checks the URL is public, applies the
+// limits, and sends it. It answers { status, ms } only: never the receiver's
+// body or headers.
+
+const VALIDATOR_MAX_REQUEST_BYTES = 16 * 1024;
+const validatorConfig = relayConfig();
+const validatorLimits = new Limits();
+
+// Under the test seam (see relayConfig) https://127.0.0.1:<any port> is
+// allowed so test.mjs can run a local receiver; everything else goes through
+// the real guard.
+async function resolveValidatorTarget(url) {
+  if (validatorConfig.testTarget) {
+    let parsed = null;
+    try {
+      parsed = new URL(url);
+    } catch {}
+    if (parsed && parsed.protocol === "https:" && parsed.hostname === "127.0.0.1" && !parsed.username && !parsed.password) {
+      const port = parsed.port ? Number(parsed.port) : 443;
+      const path = parsed.pathname + parsed.search;
+      return { ok: true, host: "127.0.0.1", port, path, address: "127.0.0.1", family: 4 };
+    }
+  }
+  try {
+    return await resolveTarget(url);
+  } catch {
+    return { ok: false, error: URL_ERRORS.unresolved };
+  }
+}
+
+// Reads the request body as bytes, giving up (null) past maxBytes so a huge
+// POST never reaches memory or JSON.parse.
+function readBodyCapped(req, maxBytes) {
+  return new Promise((resolve) => {
+    const chunks = [];
+    let total = 0;
+    let done = false;
+    req.on("data", (chunk) => {
+      if (done) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        done = true;
+        chunks.length = 0;
+        resolve(null);
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      if (done) return;
+      done = true;
+      resolve(Buffer.concat(chunks).toString("utf8"));
+    });
+    req.on("error", () => {
+      if (done) return;
+      done = true;
+      resolve(null);
+    });
+  });
+}
+
+// Log fields come from the client; keep each one a single token.
+const logToken = (value) => String(value).replace(/[^\w.:-]/g, "?").slice(0, 64);
+
+function sendJson(res, status, body, headers = {}) {
+  res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers });
+  res.end(JSON.stringify(body));
+}
+
+async function handleValidatorSend(req, res) {
+  const text = await readBodyCapped(req, VALIDATOR_MAX_REQUEST_BYTES);
+  if (text === null) return sendJson(res, 413, { error: "Request too large" }, { Connection: "close" });
+
+  let input;
+  try {
+    input = JSON.parse(text);
+  } catch {
+    return sendJson(res, 400, { error: "invalid request" });
+  }
+
+  const checked = checkSend(input, Math.floor(Date.now() / 1000));
+  if (!checked.ok) return sendJson(res, 400, { error: checked.error });
+
+  const target = await resolveValidatorTarget(checked.url);
+  if (!target.ok) return sendJson(res, 400, { error: target.error });
+
+  const ip = clientIp(req);
+  const limit = validatorLimits.take(ip, checked.runId, target.host.replace(/\.$/, "").toLowerCase());
+  if (!limit.ok) {
+    return sendJson(res, 429, { error: "Limit reached", retry_after: limit.retryAfter }, {
+      "Retry-After": String(limit.retryAfter),
+    });
+  }
+
+  const result = await sendPinned(
+    { ...target, raw: checked.raw, headers: input.headers },
+    { timeoutMs: validatorConfig.timeoutMs, ca: validatorConfig.ca }
+  );
+  let status = result.status;
+  if (status === null) {
+    if (result.error === TIMEOUT_ERROR) status = "timeout";
+    else if (result.error === CONNECT_ERROR) status = "connect_error";
+    else status = "tls_error";
+  }
+  console.log(
+    `validator send host=${logToken(target.host)} check=${checked.check} status=${status} ms=${result.ms} ip=${logToken(ip)}`
+  );
+  sendJson(res, 200, result);
 }
 
 // ── MCP Artifacts ────────────────────────────────────────────────────────────
@@ -297,6 +414,7 @@ async function fetchWithRetry(maxAttempts = 10, delayMs = 15000) {
 //   POST /          → MCP protocol (from /mcp)
 //   POST /refresh   → re-fetch MCP artifacts (from /mcp/refresh)
 //   GET  /health    → health check (from /mcp/health or /webhook/health)
+//   POST /validate/send   → webhook URL validator (from /webhook/validate/send)
 //   POST /:id             → webhook relay (from /webhook/:id)
 //   GET  /:id/events.json → webhook poll (from /webhook/:id/events.json)
 
@@ -371,6 +489,19 @@ async function start() {
       } catch (err) {
         res.writeHead(500, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ error: err.message }));
+      }
+      return;
+    }
+
+    // ── Webhook URL validator: POST /validate/send ──
+    // Prod strips the /webhook prefix; locally it arrives with it.
+    const pathname = url.split("?")[0];
+    if (req.method === "POST" && (pathname === "/validate/send" || pathname === "/webhook/validate/send")) {
+      try {
+        await handleValidatorSend(req, res);
+      } catch (err) {
+        console.error("[validator] send failed:", err.message);
+        if (!res.headersSent) sendJson(res, 500, { error: "internal error" });
       }
       return;
     }

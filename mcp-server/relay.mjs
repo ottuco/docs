@@ -1,0 +1,207 @@
+// Sending and limits for the webhook URL validator relay.
+//
+// sendPinned() posts one signed test event to a reader's URL over a connection
+// pinned to the address resolveTarget() approved, with full TLS verification,
+// no redirects, a total time budget, and nothing of the answer kept but its
+// status code. Limits holds the per-IP, per-host and global send budgets.
+
+import https from "node:https";
+import tls from "node:tls";
+import { isIP } from "node:net";
+import { readFileSync } from "node:fs";
+
+export const USER_AGENT = "Ottu-Webhook-Validator/1 (+https://docs.ottu.com/developers/webhooks/#testing)";
+export const TIMEOUT_ERROR = "No answer within 10 seconds";
+export const CONNECT_ERROR = "Could not connect";
+const DEFAULT_TIMEOUT_MS = 10_000;
+const MAX_RESPONSE_BYTES = 64 * 1024;
+
+// The test seam is on only when both variables say so; in production the
+// other VALIDATOR_* variables are ignored.
+export function relayConfig(env = process.env) {
+  const testTarget = env.NODE_ENV === "test" && env.VALIDATOR_TEST_TARGET === "1";
+  if (!testTarget) return { testTarget: false, timeoutMs: DEFAULT_TIMEOUT_MS, ca: undefined };
+  const timeout = Number.parseInt(env.VALIDATOR_TIMEOUT_MS ?? "", 10);
+  return {
+    testTarget: true,
+    timeoutMs: timeout > 0 ? timeout : DEFAULT_TIMEOUT_MS,
+    // Extra trust for the test CA, added to the system roots, never replacing them.
+    ca: env.VALIDATOR_TEST_CA ? [...tls.rootCertificates, readFileSync(env.VALIDATOR_TEST_CA, "utf8")] : undefined,
+  };
+}
+
+export function sendPinned(
+  { address, family, host, port, path, raw, headers },
+  { timeoutMs = DEFAULT_TIMEOUT_MS, ca } = {}
+) {
+  const name = host.replace(/\.$/, ""); // resolveTarget may keep a trailing dot
+  const hostHeader = (isIP(name) === 6 ? `[${name}]` : name) + (port === 443 ? "" : `:${port}`);
+  const body = Buffer.from(raw, "utf8");
+  const started = Date.now();
+  const elapsed = () => Date.now() - started;
+
+  return new Promise((resolve) => {
+    let settled = false;
+    let status = null;
+    let ms = null;
+    let tcpConnected = false;
+    let tlsConnected = false;
+    let req;
+
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      req.destroy();
+      resolve(result);
+    };
+    const answered = () => finish({ status, ms });
+
+    // One budget for connect + TLS + response; not a socket idle timeout.
+    const timer = setTimeout(() => {
+      if (status !== null) answered(); // answered in time, body still trickling
+      else finish({ status: null, ms: elapsed(), error: TIMEOUT_ERROR });
+    }, timeoutMs);
+
+    req = https.request({
+      method: "POST",
+      host: name,
+      port,
+      path,
+      // Connect only to the address that passed the public-address check.
+      lookup: (_hostname, options, callback) => {
+        if (options && options.all) callback(null, [{ address, family }]);
+        else callback(null, address, family);
+      },
+      // SNI must be a name; for an IP literal the certificate is checked against the IP.
+      servername: isIP(name) ? undefined : name,
+      ca,
+      agent: false,
+      headers: {
+        Host: hostHeader,
+        "Content-Type": "application/json",
+        "Content-Length": body.length,
+        "User-Agent": USER_AGENT,
+        "Ottu-Signature": headers["Ottu-Signature"],
+        "Idempotency-Key": headers["Idempotency-Key"],
+      },
+    });
+
+    req.on("socket", (socket) => {
+      socket.once("connect", () => {
+        tcpConnected = true;
+      });
+      socket.once("secureConnect", () => {
+        tlsConnected = true;
+      });
+    });
+
+    req.on("response", (res) => {
+      status = res.statusCode; // a 3xx is reported as is, never followed
+      ms = elapsed();
+      let total = 0;
+      res.on("data", (chunk) => {
+        total += chunk.length; // read and discard, up to the cap
+        if (total >= MAX_RESPONSE_BYTES) answered();
+      });
+      res.on("end", answered);
+      res.on("error", answered);
+      res.on("aborted", answered);
+    });
+
+    req.on("error", (err) => {
+      if (status !== null) return answered();
+      const tlsFailed = tcpConnected && !tlsConnected;
+      finish({
+        status: null,
+        ms: elapsed(),
+        error: tlsFailed ? `TLS error: ${err.code || "HANDSHAKE_FAILED"}` : CONNECT_ERROR,
+      });
+    });
+
+    req.end(body);
+  });
+}
+
+// ── Limits ──
+// In memory (single instance). Windows slide; a refused send uses up nothing.
+// Entries are only added when every limit passes, so the global cap bounds how
+// many keys can be live; expired keys are swept at most once a minute.
+
+const RUN_WINDOW_MS = 10 * 60_000;
+const RUNS_PER_IP = 3;
+const SENDS_PER_RUN = 6;
+const HOST_WINDOW_MS = 60_000;
+const SENDS_PER_HOST = 10;
+const GLOBAL_WINDOW_MS = 60 * 60_000;
+const SENDS_GLOBAL = 300;
+const SWEEP_EVERY_MS = 60_000;
+const MAX_KEYS = 10_000; // fail closed if the maps ever grow past this
+
+const seconds = (ms) => Math.max(1, Math.ceil(ms / 1000));
+
+export class Limits {
+  constructor() {
+    this.ips = new Map(); // ip -> [{ runId, at, sends }]
+    this.hosts = new Map(); // host -> [timestamps]
+    this.sends = []; // global timestamps
+    this.lastSweep = 0;
+  }
+
+  sweep(now) {
+    while (this.sends.length && now - this.sends[0] >= GLOBAL_WINDOW_MS) this.sends.shift();
+    if (now - this.lastSweep < SWEEP_EVERY_MS) return;
+    this.lastSweep = now;
+    for (const [ip, runs] of this.ips) {
+      const live = runs.filter((r) => now - r.at < RUN_WINDOW_MS);
+      if (live.length) this.ips.set(ip, live);
+      else this.ips.delete(ip);
+    }
+    for (const [host, times] of this.hosts) {
+      const live = times.filter((t) => now - t < HOST_WINDOW_MS);
+      if (live.length) this.hosts.set(host, live);
+      else this.hosts.delete(host);
+    }
+  }
+
+  take(ip, runId, host, now = Date.now()) {
+    this.sweep(now);
+
+    if (this.sends.length >= SENDS_GLOBAL) {
+      return { ok: false, retryAfter: seconds(this.sends[0] + GLOBAL_WINDOW_MS - now) };
+    }
+
+    const runs = (this.ips.get(ip) || []).filter((r) => now - r.at < RUN_WINDOW_MS);
+    let run = runs.find((r) => r.runId === runId);
+    if (run && run.sends >= SENDS_PER_RUN) {
+      return { ok: false, retryAfter: seconds(run.at + RUN_WINDOW_MS - now) };
+    }
+    if (!run && runs.length >= RUNS_PER_IP) {
+      return { ok: false, retryAfter: seconds(runs[0].at + RUN_WINDOW_MS - now) };
+    }
+
+    const times = (this.hosts.get(host) || []).filter((t) => now - t < HOST_WINDOW_MS);
+    if (times.length >= SENDS_PER_HOST) {
+      return { ok: false, retryAfter: seconds(times[0] + HOST_WINDOW_MS - now) };
+    }
+
+    if ((!this.ips.has(ip) && this.ips.size >= MAX_KEYS) || (!this.hosts.has(host) && this.hosts.size >= MAX_KEYS)) {
+      return { ok: false, retryAfter: seconds(SWEEP_EVERY_MS) };
+    }
+
+    if (!run) {
+      run = { runId, at: now, sends: 0 };
+      runs.push(run);
+    }
+    run.sends += 1;
+    this.ips.set(ip, runs);
+    times.push(now);
+    this.hosts.set(host, times);
+    this.sends.push(now);
+    return { ok: true };
+  }
+
+  size() {
+    return { ips: this.ips.size, hosts: this.hosts.size, sends: this.sends.length };
+  }
+}
