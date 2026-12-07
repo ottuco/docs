@@ -295,16 +295,25 @@ async function handleValidatorSend(req, res) {
   const checked = checkSend(input, Math.floor(Date.now() / 1000));
   if (!checked.ok) return sendJson(res, 400, { error: checked.error });
 
-  const target = await resolveValidatorTarget(checked.url);
-  if (!target.ok) return sendJson(res, 400, { error: target.error });
+  // Limits come before any DNS lookup, so anonymous callers cannot make us
+  // resolve names without limit. The per-host key is the URL's own hostname.
+  let hostname;
+  try {
+    hostname = new URL(checked.url).hostname.toLowerCase().replace(/\.$/, "");
+  } catch {
+    return sendJson(res, 400, { error: URL_ERRORS.scheme });
+  }
 
   const ip = clientIp(req);
-  const limit = validatorLimits.take(ip, checked.runId, target.host.replace(/\.$/, "").toLowerCase());
+  const limit = validatorLimits.take(ip, checked.runId, hostname);
   if (!limit.ok) {
     return sendJson(res, 429, { error: "Limit reached", retry_after: limit.retryAfter }, {
       "Retry-After": String(limit.retryAfter),
     });
   }
+
+  const target = await resolveValidatorTarget(checked.url);
+  if (!target.ok) return sendJson(res, 400, { error: target.error });
 
   const result = await sendPinned(
     { ...target, raw: checked.raw, headers: input.headers },

@@ -607,6 +607,22 @@ async function testValidatorRunLimit() {
   pass(name);
 }
 
+async function testValidatorLimitBeforeLookup() {
+  const name = "validator: with lookup failing, the 4th run_id from one IP is still 429";
+  const ip = "203.0.113.9";
+  const url = "https://does-not-resolve.invalid/webhook"; // .invalid never resolves
+  for (let i = 0; i < 3; i++) {
+    const { res, json, text } = await postSend(validatorSend({ url }), ip);
+    if (res.status !== 400 || json?.error !== "The host name does not resolve.") {
+      return fail(name, `run ${i + 1}: status ${res.status} ${text}`);
+    }
+  }
+  const { res, json, text } = await postSend(validatorSend({ url }), ip);
+  if (res.status !== 429 || json?.error !== "Limit reached") return fail(name, `4th run: status ${res.status} ${text}`);
+  if (!res.headers.get("retry-after")) return fail(name, "no Retry-After");
+  pass(name);
+}
+
 async function testValidatorLogLine() {
   const name = "validator: the log line has host and status but no signature";
   if (!okSend) return fail(name, "no 2xx send to inspect");
@@ -676,6 +692,7 @@ async function run() {
   await testValidatorSlow();
   await testValidatorRedirect();
   await testValidatorRunLimit();
+  await testValidatorLimitBeforeLookup();
   await testValidatorLogLine();
   await testValidatorUnknownCa();
   await testValidatorOversizedRequest();
