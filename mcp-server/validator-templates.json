@@ -1,0 +1,23 @@
+{
+  "paid": {
+    "id": "{id}",
+    "event": "payment.paid",
+    "created": "{created}",
+    "version": 3,
+    "is_sandbox": true,
+    "data": {
+      "session_id": "9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4",
+      "order_no": "INV-10234",
+      "status": "paid",
+      "operation": "purchase"
+    }
+  },
+  "unknown": {
+    "id": "{id}",
+    "event": "test.unknown_event",
+    "created": "{created}",
+    "version": 3,
+    "is_sandbox": true,
+    "data": {}
+  }
+}
