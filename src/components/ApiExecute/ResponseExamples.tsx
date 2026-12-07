@@ -85,12 +85,16 @@ export default function ResponseExamplesBox({
   examples,
   title = "Response",
   showStatus = true,
+  showPicker = true,
 }: {
   examples: ResponseExamples;
-  /** The box head's label; an object page shows "Example" instead. */
+  /** The box head's label; an object page shows its own title instead. */
   title?: string;
   /** False leaves the status code out of the picker (an object's example). */
   showStatus?: boolean;
+  /** False shows the first example with no picker: an object page has one
+   * example, not a choice of responses (#161109 R27). */
+  showPicker?: boolean;
 }): React.JSX.Element | null {
   const { example, picker } = useExample(examples, showStatus);
   if (!example) return null;
@@ -98,7 +102,7 @@ export default function ResponseExamplesBox({
     <div className={styles.box}>
       <div className={styles.boxHead}>
         <span className={styles.boxTitle}>{title}</span>
-        {picker}
+        {showPicker && picker}
       </div>
       <ExamplePanel example={example} maxHeight={ALONE_HEIGHT} />
     </div>

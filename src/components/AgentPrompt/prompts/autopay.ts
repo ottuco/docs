@@ -9,7 +9,7 @@ export const AUTOPAY_PROMPT = `You are adding Ottu AutoPay subscriptions to this
 ## Before you start
 Fill these in, and ask me if they are not clear from the code:
 - Language and framework: <for example Python / Django, Node.js / Express, PHP / Laravel>
-- Where the Ottu API key is stored: <environment variable or secret manager entry>. Never hard-code it, commit it or log it. Send it as the header "Authorization: Api-Key <key>". The public key does not work on these endpoints.
+- Where the Ottu private key is stored: <environment variable or secret manager entry>. Never hard-code it, commit it or log it. Send it as the header "Authorization: Api-Key <key>". The public key does not work on these endpoints.
 - Our Ottu domain: <for example https://sandbox.ottu.net while testing, our own merchant domain in production>
 - The pg_code to charge: <a code from the Payment Methods API called with auto_debit: true>. A connector without auto-debit cannot renew a subscription.
 - Our user / plan model that a subscription gives access to: <model or table name>
