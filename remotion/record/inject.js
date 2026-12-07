@@ -4,20 +4,27 @@
 // - text swaps, so the recording follows the docs branding rule (merchant
 //   name "Example Store", example.com addresses) without touching the product.
 (() => {
+  // Once per page, even when the recorder injects it into a page it already
+  // reached (a restarted recorder).
+  if (window.__RECORD_INJECTED) return;
+  window.__RECORD_INJECTED = true;
   const swaps = (window.__RECORD_SWAPS || []).map(([pattern, flags, replacement]) => [
     new RegExp(pattern, flags),
     replacement,
   ]);
+  // The text this script wrote, per node: writing fires a characterData
+  // mutation, and swapping its own result again would loop forever when a
+  // replacement still matches its pattern ("Store" -> "Example Store").
+  const written = new WeakMap();
   const swapText = (root) => {
     if (!root || swaps.length === 0) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node; (node = walker.nextNode()); ) {
-      for (const [pattern, replacement] of swaps) {
-        pattern.lastIndex = 0;
-        if (pattern.test(node.nodeValue)) {
-          pattern.lastIndex = 0;
-          node.nodeValue = node.nodeValue.replace(pattern, replacement);
-        }
+      if (written.get(node) === node.nodeValue) continue;
+      const swapped = swaps.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), node.nodeValue);
+      if (swapped !== node.nodeValue) {
+        written.set(node, swapped);
+        node.nodeValue = swapped;
       }
     }
   };

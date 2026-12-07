@@ -9,6 +9,7 @@
 // record/cut.mjs turns a take into an MP4.
 import fs from "node:fs";
 import http from "node:http";
+import { randomBytes } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,10 +25,19 @@ const swaps = fs.existsSync(swapsFile) ? JSON.parse(fs.readFileSync(swapsFile, "
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // --- DevTools session -------------------------------------------------------
-const targets = await (await fetch("http://127.0.0.1:9444/json/list")).json().catch(() => {
-  throw new Error("No recording window on port 9444: run `npm run record:chrome` first.");
-});
+const noWindow = "No recording window on port 9444: run `npm run record:chrome` first.";
+let targets;
+try {
+  targets = await (await fetch("http://127.0.0.1:9444/json/list")).json();
+} catch {
+  console.error(noWindow);
+  process.exit(1);
+}
 const page = targets.find((t) => t.type === "page");
+if (!page) {
+  console.error(`${noWindow} (the window has no open page)`);
+  process.exit(1);
+}
 const socket = new WebSocket(page.webSocketDebuggerUrl);
 let lastId = 0;
 const pending = new Map();
@@ -54,9 +64,12 @@ const evaluate = async (expression) => {
 await send("Page.enable");
 await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
-await send("Page.addScriptToEvaluateOnNewDocument", {
-  source: `window.__RECORD_SWAPS = ${JSON.stringify(swaps)};\n${fs.readFileSync(resolve(here, "inject.js"), "utf8")}`,
-});
+const injected = `window.__RECORD_SWAPS = ${JSON.stringify(swaps)};\n${fs.readFileSync(resolve(here, "inject.js"), "utf8")}`;
+// Every page opened from now on, and the one already open (a new-document
+// script never reaches it): without this, a take of the first page would have
+// no cursor and the real merchant name. inject.js runs once per page.
+await send("Page.addScriptToEvaluateOnNewDocument", { source: injected });
+await evaluate(injected);
 
 // --- recording --------------------------------------------------------------
 let take = null; // { dir, times: [] }
@@ -104,6 +117,9 @@ const steps = {
     return "opened";
   },
   async start({ name }) {
+    // A plain name only: the folder is emptied first, so a path ("/home/…",
+    // "../..") must never get here.
+    if (!/^[a-z0-9][a-z0-9_-]*$/i.test(name ?? "")) return `error: take name "${name}": letters, digits, - and _ only`;
     const dir = resolve(here, "takes", name);
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
@@ -154,14 +170,30 @@ const steps = {
     return String(await evaluate(js));
   },
   async shot({ file }) {
+    if (!/^[a-z0-9][a-z0-9_.-]*\.png$/i.test(file ?? "")) return `error: "${file}": a plain file name ending in .png`;
     const { data } = await send("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync(resolve(process.cwd(), file), Buffer.from(data, "base64"));
     return `saved ${file}`;
   },
 };
 
+// Only record/step.mjs may send steps: it reads this token from a file a web
+// page cannot see, and sends it as a header a cross-site request cannot set
+// without a preflight this server never answers. So no page open in a browser
+// can start a take, run code in the recording window or write a file.
+const token = randomBytes(24).toString("hex");
+const tokenFile = resolve(here, ".recorder-token");
+fs.writeFileSync(tokenFile, token, { mode: 0o600 });
+const removeToken = () => fs.rmSync(tokenFile, { force: true });
+process.on("exit", removeToken);
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(0));
+
 http
   .createServer(async (req, res) => {
+    if (req.headers["x-recorder-token"] !== token || req.headers.origin) {
+      res.statusCode = 403;
+      return res.end("forbidden: send steps with node record/step.mjs");
+    }
     const url = new URL(req.url, "http://localhost");
     const step = steps[url.pathname.slice(1)];
     try {

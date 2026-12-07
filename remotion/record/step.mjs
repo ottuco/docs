@@ -10,6 +10,8 @@
 //   node record/step.mjs eval "<js>"               run JavaScript in the page, print the result
 //   node record/step.mjs shot <file.png>           save a screenshot (not part of the take)
 //   node record/step.mjs stop                      stop recording, write times.json
+import { readFileSync } from "node:fs";
+
 const [step, first, second] = process.argv.slice(2);
 const params = {
   open: { url: first },
@@ -27,6 +29,17 @@ if (!params) {
   console.error("Usage: node record/step.mjs <open|start|move|click|scroll|scrollTo|wait|eval|shot|stop> …");
   process.exit(1);
 }
+// The recorder writes a fresh token here each time it starts (recorder.mjs).
+let token;
+try {
+  token = readFileSync(new URL("./.recorder-token", import.meta.url), "utf8");
+} catch {
+  console.log("No recorder running: run `npm run record:start` first.");
+  process.exit(1);
+}
 const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined));
-const answer = await fetch(`http://127.0.0.1:9555/${step}?${query}`).then((r) => r.text(), () => null);
+const answer = await fetch(`http://127.0.0.1:9555/${step}?${query}`, { headers: { "x-recorder-token": token } }).then(
+  (r) => r.text(),
+  () => null,
+);
 console.log(answer ?? "No recorder on port 9555: run `npm run record:start` first.");

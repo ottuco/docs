@@ -24,12 +24,16 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [takeName, cutsFile, output] = process.argv.slice(2);
-if (!takeName) {
-  console.error("Usage: node record/cut.mjs <take> --timeline | <take> <cuts.json> <output>");
+const fail = (message) => {
+  console.error(message);
   process.exit(1);
-}
+};
+if (!takeName || !cutsFile || (cutsFile !== "--timeline" && !output))
+  fail("Usage: node record/cut.mjs <take> --timeline | <take> <cuts.json> <output>");
 const takeDir = resolve(here, "takes", takeName);
-const times = JSON.parse(fs.readFileSync(resolve(takeDir, "times.json"), "utf8"));
+const timesFile = resolve(takeDir, "times.json");
+if (!fs.existsSync(timesFile)) fail(`No take "${takeName}": ${timesFile} is missing (stop the take first).`);
+const times = JSON.parse(fs.readFileSync(timesFile, "utf8"));
 const frameFile = (i) => `f${String(i).padStart(5, "0")}.jpg`;
 
 if (cutsFile === "--timeline") {
@@ -46,13 +50,23 @@ if (cutsFile === "--timeline") {
 const cuts = JSON.parse(fs.readFileSync(resolve(process.cwd(), cutsFile), "utf8"));
 const maxPause = cuts.maxPause ?? 0.9;
 const speed = cuts.speed ?? 1;
+const last = times.length - 1;
+if (!Array.isArray(cuts.segments) || cuts.segments.length === 0) fail(`${cutsFile}: "segments" needs at least one { from, to }.`);
+cuts.segments.forEach(({ from, to, speed: partSpeed = 1, hold = 0 }, n) => {
+  const where = `${cutsFile}: segment ${n + 1}`;
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from > to || to > last)
+    fail(`${where}: from and to must be frame numbers with 0 <= from <= to <= ${last}.`);
+  if (!(partSpeed > 0) || !(hold >= 0)) fail(`${where}: speed must be above 0 and hold 0 or more.`);
+});
+if (!(speed > 0) || !(maxPause > 0)) fail(`${cutsFile}: speed and maxPause must be above 0.`);
 let list = "";
 let length = 0;
 for (const { from, to, speed: partSpeed = 1, hold = 0 } of cuts.segments) {
   for (let i = from; i <= to; i++) {
     const gap = i < to ? times[i + 1] - times[i] : 0;
     let seconds = Math.min(gap, maxPause) / (speed * partSpeed);
-    if (i === to) seconds = Math.max(seconds, hold / speed, 1 / 30);
+    // `hold` is in real seconds, not sped up: "hold": 1.4 holds 1.4 s.
+    if (i === to) seconds = Math.max(seconds, hold, 1 / 30);
     if (seconds <= 0) continue;
     list += `file '${resolve(takeDir, frameFile(i))}'\nduration ${seconds.toFixed(4)}\n`;
     length += seconds;
