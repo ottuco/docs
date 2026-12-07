@@ -47,45 +47,53 @@ export function sendPinned(
     let tcpConnected = false;
     let tlsConnected = false;
     let req;
+    let timer;
 
     const finish = (result) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      req.destroy();
+      req?.destroy();
       resolve(result);
     };
     const answered = () => finish({ status, ms });
 
+    try {
+      req = https.request({
+        method: "POST",
+        host: name,
+        port,
+        path,
+        // Connect only to the address that passed the public-address check.
+        lookup: (_hostname, options, callback) => {
+          if (options && options.all) callback(null, [{ address, family }]);
+          else callback(null, address, family);
+        },
+        // SNI must be a name; for an IP literal the certificate is checked against the IP.
+        servername: isIP(name) ? undefined : name,
+        ca,
+        agent: false,
+        headers: {
+          Host: hostHeader,
+          "Content-Type": "application/json",
+          "Content-Length": body.length,
+          "User-Agent": USER_AGENT,
+          "Ottu-Signature": headers["Ottu-Signature"],
+          "Idempotency-Key": headers["Idempotency-Key"],
+        },
+      });
+    } catch {
+      // e.g. an invalid header value: nothing was sent and no timer is armed.
+      finish({ status: null, ms: elapsed(), error: CONNECT_ERROR });
+      return;
+    }
+
     // One budget for connect + TLS + response; not a socket idle timeout.
-    const timer = setTimeout(() => {
+    // Armed only once the request exists, so no timer outlives a failed start.
+    timer = setTimeout(() => {
       if (status !== null) answered(); // answered in time, body still trickling
       else finish({ status: null, ms: elapsed(), error: TIMEOUT_ERROR });
     }, timeoutMs);
-
-    req = https.request({
-      method: "POST",
-      host: name,
-      port,
-      path,
-      // Connect only to the address that passed the public-address check.
-      lookup: (_hostname, options, callback) => {
-        if (options && options.all) callback(null, [{ address, family }]);
-        else callback(null, address, family);
-      },
-      // SNI must be a name; for an IP literal the certificate is checked against the IP.
-      servername: isIP(name) ? undefined : name,
-      ca,
-      agent: false,
-      headers: {
-        Host: hostHeader,
-        "Content-Type": "application/json",
-        "Content-Length": body.length,
-        "User-Agent": USER_AGENT,
-        "Ottu-Signature": headers["Ottu-Signature"],
-        "Idempotency-Key": headers["Idempotency-Key"],
-      },
-    });
 
     req.on("socket", (socket) => {
       socket.once("connect", () => {

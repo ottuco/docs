@@ -1,6 +1,32 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Limits, relayConfig } from "./relay.mjs";
+import { Limits, relayConfig, sendPinned } from "./relay.mjs";
+
+test("a request that fails to start resolves as not connected, and no timer fires later", async () => {
+  const uncaught = [];
+  const onUncaught = (err) => uncaught.push(err);
+  process.on("uncaughtException", onUncaught);
+  try {
+    const result = await sendPinned(
+      {
+        address: "127.0.0.1",
+        family: 4,
+        host: "127.0.0.1",
+        port: 9, // never reached: the header is refused before connecting
+        path: "/",
+        raw: "{}",
+        headers: { "Ottu-Signature": "t=1,v2=a\nInjected: yes", "Idempotency-Key": "evt" },
+      },
+      { timeoutMs: 50 }
+    );
+    assert.equal(result.status, null);
+    assert.equal(result.error, "Could not connect");
+    await new Promise((r) => setTimeout(r, 200)); // past the 50 ms budget
+    assert.deepEqual(uncaught, []);
+  } finally {
+    process.off("uncaughtException", onUncaught);
+  }
+});
 
 const MIN = 60_000;
 const T0 = 1_800_000_000_000;
