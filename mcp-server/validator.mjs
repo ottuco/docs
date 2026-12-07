@@ -1,9 +1,8 @@
 // Template check for the webhook URL validator relay.
 // The browser signs fixed test events; the relay forwards a body only if it is
-// one of them. validator-templates.json holds the two events with "{id}" and
+// one of them, byte for byte. validator-templates.json holds the two events with "{id}" and
 // "{created}" as placeholders for the two fields the page fills in.
 import { readFileSync } from "node:fs";
-import { isDeepStrictEqual } from "node:util";
 
 const templates = JSON.parse(readFileSync(new URL("./validator-templates.json", import.meta.url), "utf8"));
 
@@ -12,7 +11,7 @@ const MAX_CREATED_SKEW = 600;
 const MAX_SIGNATURE_SKEW = 900;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EVENT_ID = /^evt_test_[0-9A-HJKMNP-TV-Z]{26}$/;
-const CREATED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+const CREATED = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const SIGNATURE = /^t=(\d{10}),v2=[0-9a-f]{64}$/;
 
 const fail = (error) => ({ ok: false, error });
@@ -43,7 +42,8 @@ export function checkSend(input, nowSeconds) {
   }
 
   const template = check === 6 ? templates.unknown : templates.paid;
-  if (!isDeepStrictEqual(event, { ...template, id, created })) return fail("not a test event");
+  const expected = JSON.stringify({ ...template, id, created });
+  if (body !== expected) return fail("not a test event");
 
   const h = headers && typeof headers === "object" ? headers : {};
   if (h["Idempotency-Key"] !== id) return fail("invalid Idempotency-Key");

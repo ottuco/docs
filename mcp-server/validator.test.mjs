@@ -115,3 +115,50 @@ test("rejects missing input", () => {
   assert.equal(checkSend(null, NOW).ok, false);
   assert.equal(checkSend({}, NOW).ok, false);
 });
+
+test("accepts a body built exactly as JSON.stringify of the template", () => {
+  const body = JSON.stringify({ ...templates.paid, id: ID, created: iso(NOW) });
+  assert.equal(checkSend({ ...build(), body }, NOW).ok, true);
+});
+
+test("rejects duplicate key smuggling", () => {
+  const body = build().body.replace('"event":"payment.paid"', '"event":"anything at all","event":"payment.paid"');
+  assert.equal(checkSend({ ...build(), body }, NOW).ok, false);
+});
+
+test("rejects reordered keys", () => {
+  const e = JSON.parse(build().body);
+  const body = JSON.stringify({ event: e.event, id: e.id, created: e.created, version: e.version, is_sandbox: e.is_sandbox, data: e.data });
+  assert.equal(checkSend({ ...build(), body }, NOW).ok, false);
+});
+
+test("rejects whitespace padding, escapes and non-canonical numbers", () => {
+  const base = build().body;
+  for (const body of [` ${base}`, `${base}\n`, base.replace('"version":3', '"version": 3'), base.replace("payment.paid", "payment\\u002epaid"), base.replace('"version":3', '"version":3.0'), base.replace('"version":3', '"version":3e0')]) {
+    assert.equal(checkSend({ ...build(), body }, NOW).ok, false, body);
+  }
+});
+
+test("rejects nested type changes, missing keys and non-object data", () => {
+  assert.equal(checkSend(build({ mutate: (e) => { e.is_sandbox = "true"; } }), NOW).ok, false);
+  assert.equal(checkSend(build({ mutate: (e) => { e.version = "3"; } }), NOW).ok, false);
+  assert.equal(checkSend(build({ mutate: (e) => { delete e.version; } }), NOW).ok, false);
+  assert.equal(checkSend(build({ mutate: (e) => { e.data = "paid"; } }), NOW).ok, false);
+});
+
+test("rejects JSON array and primitive bodies", () => {
+  for (const body of ["[]", "[1]", "null", "true", "3", '"x"']) {
+    assert.equal(checkSend({ ...build(), body }, NOW).ok, false, body);
+  }
+});
+
+test("rejects created with fractional seconds", () => {
+  assert.equal(checkSend(build({ created: iso(NOW).replace("Z", ".000Z") }), NOW).ok, false);
+});
+
+test("rejects a missing Idempotency-Key and null headers", () => {
+  const input = build();
+  delete input.headers["Idempotency-Key"];
+  assert.equal(checkSend(input, NOW).ok, false);
+  assert.equal(checkSend({ ...build(), headers: null }, NOW).ok, false);
+});
