@@ -14,6 +14,7 @@ added here under a general name, not built for one page.
 | A list of the page's endpoints and events, at the top | `ApiShortcuts` |
 | One API endpoint, its fields and examples | `ApiReference` |
 | An API call the reader can run | `ApiReference` with `scenario` and `run` |
+| Check a reader's webhook receiver live | `WebhookValidator` |
 | Events, one row each | `EventList` (`EventRows/`) |
 | Symptoms and their fixes | `SymptomList` (`SymptomRows/`) |
 | Settings or object fields | `AttributeList` |

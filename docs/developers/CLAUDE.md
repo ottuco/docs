@@ -174,10 +174,11 @@ Set by the AutoPay round 5 review (#161109 R22-R29, #161111 R20-R27) and the Web
 - **Settings and objects are attributes** (`<AttributeList>`): name, type and default on one line, then one sentence. An object that several pages use (the payment object) lives once in Payments and the other pages link to it.
 - **Events are one row each** (`<EventList>`): the name, when it is sent and an action tag; the details open on click. The handling rule is written once above the list.
 - **Retries are a timeline** (`<Timeline>`) and the rules beside it are rows. **Reconciliation** is "Confirm a payment" plus one case picker (`<CasePicker>`), not a list of cases. **Troubleshooting** is one row per symptom that opens to Check and Fix, with a "Start here" checklist on the right (`<SymptomList>`). **Testing** is three short lines.
-- **At most 9 code blocks on the webhooks page**: one receiver per language and the signed test event. Recipes and test-vector runners belong on Verify signatures.
+- **At most 9 code blocks on the webhooks page**: one receiver per language. The Testing visual is the `<WebhookValidator />` panel, not a code block. Recipes and test-vector runners belong on Verify signatures.
 - **The business guide is a small link next to the reading time** (`business_guide` in the front matter), not a block. The coding-agent prompt is a one-line "Build with AI" control in the page actions, not a card.
 - **Use the product's own terms** ("private key", never "API key" for it) and **document only what exists**: no invented endpoint.
 - **Shared layout pieces**: `<SplitColumns>` (text left, one visual right) is what EventList, CasePicker and SymptomList build on; `<JsonCard>` is the right-column JSON panel (with `full` for a collapsible full example); `<Anchor id>` is a link target that is not a heading. A menu entry one level under the one above gets `className: "sidebar-sub-item"` in `sidebars.ts` (`src/css/sidebar-sub.css`).
+- **`<WebhookValidator />`** (`src/components/WebhookValidator/`): the webhooks page's Testing panel. The reader enters a receiver URL and HMAC key and presses Run; the docs relay sends five signed requests and the panel runs six checks on the answers. It reuses `ApiExecute/styles.module.css` and `ApiPanel`; the key is never stored.
 - **Name things after what the reader wants** ("Get told when deliveries fail", not "Failure email").
 
 ### Additional Rules

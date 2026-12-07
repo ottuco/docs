@@ -24,6 +24,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Test
+        run: npm test
+
       - name: Test MCP + Webhook server
         run: |
           cd mcp-server

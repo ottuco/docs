@@ -11,7 +11,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
 import http from "http";
+import https from "https";
 import os from "os";
+import crypto from "crypto";
+import { execFileSync } from "child_process";
 import { loadIndexer } from "docusaurus-plugin-mcp-server";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,7 +22,12 @@ const PORT = 9876;
 const BASE_URL = `http://localhost:${PORT}`;
 
 let server;
+let serverOut = ""; // everything the server printed, for the log-line test
 let origin; // stands in for the docs site that serves /_mcp-data
+let certDir; // throwaway CA + leaf certificates for the validator receivers
+let receiver; // HTTPS receiver signed by the test CA the relay trusts
+let strangerReceiver; // HTTPS receiver signed by a CA the relay is not given
+const received = []; // { path, headers, body } per request the receivers got
 const DOCS_ORIGIN_PORT = 9877;
 const DOCS_ORIGIN = `http://localhost:${DOCS_ORIGIN_PORT}`;
 
@@ -115,15 +123,24 @@ async function startServer() {
   return new Promise((resolve, reject) => {
     server = spawn("node", ["server.mjs"], {
       cwd: __dirname,
-      env: { ...process.env, PORT: String(PORT), BASE_URL: DOCS_ORIGIN },
+      env: {
+        ...process.env,
+        PORT: String(PORT),
+        BASE_URL: DOCS_ORIGIN,
+        // Validator test seam: allow https://127.0.0.1:<port>, trust the
+        // test CA in addition to the system roots, short timeout.
+        NODE_ENV: "test",
+        VALIDATOR_TEST_TARGET: "1",
+        VALIDATOR_TEST_CA: path.join(certDir, "ca.pem"),
+        VALIDATOR_TIMEOUT_MS: "500",
+      },
       stdio: ["pipe", "pipe", "pipe"],
     });
 
     let started = false;
-    let out = "";
     server.stdout.on("data", (data) => {
-      out += data.toString();
-      if (!started && out.includes("MCP server ready.")) {
+      serverOut += data.toString();
+      if (!started && serverOut.includes("MCP server ready.")) {
         started = true;
         resolve();
       }
@@ -141,6 +158,121 @@ async function startServer() {
 function stopServer() {
   if (server) server.kill("SIGTERM");
   if (origin) origin.close();
+  for (const r of [receiver, strangerReceiver]) {
+    if (!r) continue;
+    r.closeAllConnections();
+    r.close();
+  }
+  if (certDir) fs.rmSync(certDir, { recursive: true, force: true });
+}
+
+// ── Validator receivers ──
+// Two throwaway CAs, each signing a leaf for 127.0.0.1 (IP SAN). The relay is
+// given ca.pem (VALIDATOR_TEST_CA); stranger-ca.pem stays unknown to it.
+
+const OPENSSL_CNF = `[req]
+distinguished_name = dn
+prompt = no
+[dn]
+CN = placeholder
+[ca]
+basicConstraints = critical, CA:TRUE
+keyUsage = critical, keyCertSign, cRLSign
+[leaf]
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = IP:127.0.0.1
+`;
+
+function makeCerts() {
+  certDir = fs.mkdtempSync(path.join(os.tmpdir(), "validator-certs-"));
+  const cnf = path.join(certDir, "openssl.cnf");
+  fs.writeFileSync(cnf, OPENSSL_CNF);
+  const ssl = (...args) => execFileSync("openssl", args, { cwd: certDir, stdio: "pipe" });
+  const ec = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes"];
+  for (const name of ["ca", "stranger-ca"]) {
+    ssl("req", "-x509", ...ec, "-config", cnf, "-extensions", "ca", "-subj", `/CN=${name}`,
+      "-days", "2", "-keyout", `${name}.key`, "-out", `${name}.pem`);
+  }
+  for (const [leaf, ca] of [["leaf", "ca"], ["stranger-leaf", "stranger-ca"]]) {
+    ssl("req", "-new", ...ec, "-config", cnf, "-subj", "/CN=127.0.0.1",
+      "-keyout", `${leaf}.key`, "-out", `${leaf}.csr`);
+    ssl("x509", "-req", "-in", `${leaf}.csr`, "-CA", `${ca}.pem`, "-CAkey", `${ca}.key`,
+      "-CAcreateserial", "-days", "2", "-extfile", cnf, "-extensions", "leaf", "-out", `${leaf}.pem`);
+  }
+}
+
+// /ok answers 200 with a body the relay must not pass back, /redirect answers
+// 302 to /ok, /slow never answers.
+const RECEIVER_SECRET = "receiver-secret-body-7f3a";
+
+function receiverHandler(req, res) {
+  const chunks = [];
+  req.on("data", (c) => chunks.push(c));
+  req.on("end", () => {
+    received.push({ path: req.url, headers: req.headers, body: Buffer.concat(chunks).toString("utf8") });
+    if (req.url === "/slow") return; // hold the request open
+    if (req.url === "/redirect") {
+      res.writeHead(302, { Location: `https://127.0.0.1:${receiver.address().port}/ok` });
+      res.end();
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "text/plain", "X-Receiver-Secret": RECEIVER_SECRET });
+    res.end(RECEIVER_SECRET);
+  });
+}
+
+async function startReceivers() {
+  const read = (name) => fs.readFileSync(path.join(certDir, name));
+  receiver = https.createServer({ key: read("leaf.key"), cert: read("leaf.pem") }, receiverHandler);
+  strangerReceiver = https.createServer(
+    { key: read("stranger-leaf.key"), cert: read("stranger-leaf.pem") },
+    receiverHandler
+  );
+  for (const r of [receiver, strangerReceiver]) {
+    await new Promise((resolve) => r.listen(0, "127.0.0.1", resolve));
+  }
+}
+
+const receiverUrl = (p, r = receiver) => `https://127.0.0.1:${r.address().port}${p}`;
+
+// A send request exactly as the page builds it: the fixed template with a
+// fresh id and created, signed with a test key.
+const VALIDATOR_TEMPLATES = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "validator-templates.json"), "utf8")
+);
+const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+function validatorSend({ url, check = 2, template = "payment.paid", runId = crypto.randomUUID(), body } = {}) {
+  const id = "evt_test_" + Array.from(crypto.randomBytes(26), (b) => CROCKFORD[b % 32]).join("");
+  const now = Math.floor(Date.now() / 1000);
+  const created = new Date(now * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const source = check === 6 ? VALIDATOR_TEMPLATES.unknown : VALIDATOR_TEMPLATES.events[template];
+  const raw = body ?? JSON.stringify({ ...source, id, created });
+  const v2 = crypto.createHmac("sha256", "test-key").update(`${now}.${raw}`).digest("hex");
+  return {
+    run_id: runId,
+    url,
+    check,
+    ...(check === 6 ? {} : { template }),
+    body: raw,
+    headers: { "Idempotency-Key": id, "Ottu-Signature": `t=${now},v2=${v2}` },
+  };
+}
+
+async function postSend(payload, ip = "203.0.113.10", route = "/validate/send") {
+  const res = await fetch(`${BASE_URL}${route}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "do-connecting-ip": ip },
+    body: JSON.stringify(payload),
+  });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch {}
+  return { res, text, json };
 }
 
 // Calls an MCP tool the way a client does and returns the text it answers.
@@ -372,10 +504,224 @@ async function test404() {
   pass("Unknown routes return 404");
 }
 
+// ── Validator relay ──
+// Per-host budget: the relay allows 10 sends per minute to one host, and every
+// receiver here is 127.0.0.1 (the test seam accepts no other host, and every
+// spelling of it, 127.1, 0x7f.0.0.1, 127.0.0.1., parses to the same key). The
+// suite spends 8 of the 10: http URL 1 (counted before the scheme is judged),
+// 2xx 1, slow 1, redirect 1, run limit 3 (the 4th is refused by the per-IP
+// limit and uses nothing), unknown CA 1. The template mismatches are refused
+// before the limiter, and the lookup test targets another host. More than 2
+// new 127.0.0.1 sends will get 429: add them with this count in mind.
+
+let okSend = null; // the 2xx send, reused by the body and log-line tests
+
+async function testValidatorTemplateMismatch() {
+  const name = "validator: a template mismatch is 400 and nothing is sent";
+  const before = received.length;
+  const payload = validatorSend({ url: receiverUrl("/ok") });
+  const event = JSON.parse(payload.body);
+  event.data.amount = "1000.000";
+  payload.body = JSON.stringify(event);
+  const { res, json } = await postSend(payload, "203.0.113.1");
+  if (res.status !== 400) return fail(name, `status ${res.status}`);
+  if (json?.error !== "not a test event") return fail(name, `error ${JSON.stringify(json)}`);
+  if (received.length !== before) return fail(name, "the receiver got a request");
+  pass(name);
+}
+
+async function testValidatorUnknownTemplate() {
+  const name = "validator: a template that is not a test event is 400 and nothing is sent";
+  const before = received.length;
+  const payload = validatorSend({ url: receiverUrl("/ok"), template: "payment.failed" });
+  payload.template = "payment.paid";
+  const wrong = await postSend(payload, "203.0.113.1");
+  if (wrong.res.status !== 400 || wrong.json?.error !== "not a test event") {
+    return fail(name, `body of another event: ${wrong.res.status} ${wrong.text}`);
+  }
+  payload.template = "payment.nope";
+  const unknown = await postSend(payload, "203.0.113.1");
+  if (unknown.res.status !== 400 || unknown.json?.error !== "not a test event") {
+    return fail(name, `unknown key: ${unknown.res.status} ${unknown.text}`);
+  }
+  if (received.length !== before) return fail(name, "the receiver got a request");
+  pass(name);
+}
+
+async function testValidatorHttpUrl() {
+  const name = "validator: http URL is 400";
+  const { res, json } = await postSend(
+    validatorSend({ url: `http://127.0.0.1:${receiver.address().port}/ok` }),
+    "203.0.113.2"
+  );
+  if (res.status !== 400) return fail(name, `status ${res.status}`);
+  if (json?.error !== "Use an https:// URL.") return fail(name, `error ${JSON.stringify(json)}`);
+  pass(name);
+}
+
+async function testValidatorOk() {
+  const name = "validator: a 2xx receiver gives {status:200}";
+  const before = received.length;
+  const payload = validatorSend({ url: receiverUrl("/ok?ref=q1") });
+  // prod strips /webhook; locally the prefixed route answers too
+  const sent = await postSend(payload, "203.0.113.3", "/webhook/validate/send");
+  okSend = { payload, ...sent };
+  const { res, json } = sent;
+  if (res.status !== 200) return fail(name, `status ${res.status} ${sent.text}`);
+  if (json?.status !== 200 || !Number.isInteger(json.ms)) return fail(name, `answer ${sent.text}`);
+  const got = received.slice(before);
+  if (got.length !== 1) return fail(name, `receiver got ${got.length} requests`);
+  const [r] = got;
+  if (r.path !== "/ok?ref=q1") return fail(name, `path ${r.path}`);
+  if (r.body !== payload.body) return fail(name, "body bytes changed on the way");
+  if (r.headers["ottu-signature"] !== payload.headers["Ottu-Signature"]) return fail(name, "signature changed");
+  if (r.headers["idempotency-key"] !== payload.headers["Idempotency-Key"]) return fail(name, "idempotency key changed");
+  if (r.headers["content-type"] !== "application/json") return fail(name, `content-type ${r.headers["content-type"]}`);
+  if (r.headers["user-agent"] !== "Ottu-Webhook-Validator/1 (+https://docs.ottu.com/developers/webhooks/#testing)") {
+    return fail(name, `user-agent ${r.headers["user-agent"]}`);
+  }
+  if (r.headers.host !== `127.0.0.1:${receiver.address().port}`) return fail(name, `host ${r.headers.host}`);
+  if ("do-connecting-ip" in r.headers || "x-forwarded-for" in r.headers) return fail(name, "client headers leaked");
+  pass(name);
+}
+
+async function testValidatorBodyNotReturned() {
+  const name = "validator: the receiver's body is not returned";
+  if (!okSend) return fail(name, "no 2xx send to inspect");
+  if (okSend.text.includes(RECEIVER_SECRET)) return fail(name, "receiver body or header came back");
+  const keys = Object.keys(okSend.json || {}).sort().join(",");
+  if (keys !== "ms,status") return fail(name, `answer keys ${keys}`);
+  if (okSend.res.headers.get("x-receiver-secret")) return fail(name, "receiver header came back");
+  pass(name);
+}
+
+async function testValidatorSlow() {
+  const name = 'validator: a slow receiver gives "No answer within 10 seconds"';
+  const started = Date.now();
+  const { res, json, text } = await postSend(validatorSend({ url: receiverUrl("/slow") }), "203.0.113.4");
+  if (res.status !== 200) return fail(name, `status ${res.status} ${text}`);
+  if (json?.status !== null || json.error !== "No answer within 10 seconds") return fail(name, `answer ${text}`);
+  if (Date.now() - started > 5000) return fail(name, "took longer than the test timeout");
+  pass(name);
+}
+
+async function testValidatorRedirect() {
+  const name = "validator: a 302 is reported, not followed";
+  const before = received.length;
+  const { res, json, text } = await postSend(validatorSend({ url: receiverUrl("/redirect") }), "203.0.113.5");
+  if (res.status !== 200) return fail(name, `status ${res.status} ${text}`);
+  if (json?.status !== 302) return fail(name, `answer ${text}`);
+  const paths = received.slice(before).map((r) => r.path);
+  if (paths.join(",") !== "/redirect") return fail(name, `receiver saw ${paths.join(",")}`);
+  pass(name);
+}
+
+async function testValidatorRunLimit() {
+  const name = "validator: the 4th run_id from one IP in 10 minutes is 429 with Retry-After";
+  const ip = "203.0.113.6";
+  for (let i = 0; i < 3; i++) {
+    const { res, text } = await postSend(validatorSend({ url: receiverUrl("/ok") }), ip);
+    if (res.status !== 200) return fail(name, `run ${i + 1}: status ${res.status} ${text}`);
+  }
+  const before = received.length;
+  const { res, json, text } = await postSend(validatorSend({ url: receiverUrl("/ok") }), ip);
+  if (res.status !== 429) return fail(name, `4th run: status ${res.status} ${text}`);
+  if (json?.error !== "Limit reached") return fail(name, `answer ${text}`);
+  const retry = Number(res.headers.get("retry-after"));
+  if (!Number.isInteger(retry) || retry < 1 || retry > 600) return fail(name, `Retry-After ${res.headers.get("retry-after")}`);
+  if (json.retry_after !== retry) return fail(name, `retry_after ${json.retry_after} vs header ${retry}`);
+  if (received.length !== before) return fail(name, "the 4th run was sent");
+  pass(name);
+}
+
+async function testValidatorLimitBeforeLookup() {
+  const name = "validator: limits are checked before the lookup (4th run_id with an unresolvable host is 429)";
+  const ip = "203.0.113.6"; // its 3 runs were used up by the run limit test
+  const url = "https://does-not-resolve.invalid/webhook"; // .invalid never resolves
+  const { res, json, text } = await postSend(validatorSend({ url }), ip);
+  if (res.status !== 429 || json?.error !== "Limit reached") return fail(name, `4th run: status ${res.status} ${text}`);
+  if (!res.headers.get("retry-after")) return fail(name, "no Retry-After");
+  pass(name);
+}
+
+const GENERIC_URL_ERROR = "This URL does not point to a public internet address.";
+
+async function testValidatorUnusableTargetsAnswerOneError() {
+  const name = "validator: an unresolvable host and a non-public target both answer 400 with the same generic text";
+  const unresolved = await postSend(validatorSend({ url: "https://does-not-resolve.invalid/webhook" }), "203.0.113.11");
+  if (unresolved.res.status !== 400 || unresolved.json?.error !== GENERIC_URL_ERROR) {
+    return fail(name, `unresolved: ${unresolved.res.status} ${unresolved.text}`);
+  }
+  const notPublic = await postSend(validatorSend({ url: "https://10.0.0.5/webhook" }), "203.0.113.12");
+  if (notPublic.res.status !== 400 || notPublic.json?.error !== GENERIC_URL_ERROR) {
+    return fail(name, `non-public: ${notPublic.res.status} ${notPublic.text}`);
+  }
+  if (!/status=unresolved/.test(serverOut) || !/status=not_public/.test(serverOut)) {
+    return fail(name, "the log line does not keep the two causes apart");
+  }
+  pass(name);
+}
+
+async function testValidatorFailedLookupsAreBounded() {
+  const name = "validator: repeated failed lookups from one IP are cut off with 429 (nothing is refunded)";
+  const ip = "203.0.113.9";
+  const url = "https://does-not-resolve.invalid/webhook";
+  const runId = crypto.randomUUID();
+  for (let i = 0; i < 5; i++) {
+    const { res, json, text } = await postSend(validatorSend({ url, runId }), ip);
+    if (res.status !== 400 || json?.error !== GENERIC_URL_ERROR) return fail(name, `try ${i + 1}: ${res.status} ${text}`);
+  }
+  const { res, json, text } = await postSend(validatorSend({ url, runId }), ip);
+  if (res.status !== 429 || json?.error !== "Limit reached") return fail(name, `6th try: ${res.status} ${text}`);
+  if (!res.headers.get("retry-after")) return fail(name, "no Retry-After");
+  pass(name);
+}
+
+async function testValidatorLogLine() {
+  const name = "validator: the log line has host and status but no signature";
+  if (!okSend) return fail(name, "no 2xx send to inspect");
+  const lines = serverOut.split("\n").filter((l) => l.includes("ip=203.0.113.3"));
+  if (lines.length !== 1) return fail(name, `${lines.length} log lines for the 2xx send`);
+  if (!/^validator send host=127\.0\.0\.1 check=2 status=200 ms=\d+ ip=203\.0\.113\.3$/.test(lines[0])) {
+    return fail(name, `line: ${lines[0]}`);
+  }
+  const v2 = okSend.payload.headers["Ottu-Signature"].split("v2=")[1];
+  for (const secret of [v2, okSend.payload.headers["Idempotency-Key"], "ref=q1", "payment.paid"]) {
+    if (serverOut.includes(secret)) return fail(name, `server output contains ${secret}`);
+  }
+  pass(name);
+}
+
+async function testValidatorUnknownCa() {
+  const name = 'validator: a receiver with a certificate from an unknown CA gives "TLS error: UNABLE_TO_VERIFY_LEAF_SIGNATURE"';
+  const before = received.length;
+  const { res, json, text } = await postSend(
+    validatorSend({ url: receiverUrl("/ok", strangerReceiver) }),
+    "203.0.113.7"
+  );
+  if (res.status !== 200) return fail(name, `status ${res.status} ${text}`);
+  if (json?.status !== null || json.error !== "TLS error: UNABLE_TO_VERIFY_LEAF_SIGNATURE") return fail(name, `answer ${text}`);
+  if (received.length !== before) return fail(name, "the body reached an unverified receiver");
+  pass(name);
+}
+
+async function testValidatorOversizedRequest() {
+  const name = "validator: a request body over 16 KB is refused before parsing";
+  const res = await fetch(`${BASE_URL}/validate/send`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "do-connecting-ip": "203.0.113.8" },
+    body: "x".repeat(64 * 1024),
+  });
+  if (res.status !== 413) return fail(name, `status ${res.status}`);
+  pass(name);
+}
+
 // ── Runner ──
 
 async function run() {
   console.log("\nStarting MCP + Webhook server...");
+  makeCerts();
+  await startReceivers();
   await startServer();
   console.log(`Server running on port ${PORT}\n`);
 
@@ -393,6 +739,20 @@ async function run() {
   await testSearchSurvivesMissingAndCommonWords();
   await testSearchNoMatch();
   await test404();
+  await testValidatorTemplateMismatch();
+  await testValidatorUnknownTemplate();
+  await testValidatorHttpUrl();
+  await testValidatorOk();
+  await testValidatorBodyNotReturned();
+  await testValidatorSlow();
+  await testValidatorRedirect();
+  await testValidatorRunLimit();
+  await testValidatorLimitBeforeLookup();
+  await testValidatorUnusableTargetsAnswerOneError();
+  await testValidatorFailedLookupsAreBounded();
+  await testValidatorLogLine();
+  await testValidatorUnknownCa();
+  await testValidatorOversizedRequest();
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
 
