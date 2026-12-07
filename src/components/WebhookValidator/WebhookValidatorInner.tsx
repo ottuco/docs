@@ -74,6 +74,8 @@ export default function WebhookValidatorInner(): React.JSX.Element {
   // Lives only here, for the input. Cleared when a run ends.
   const [key, setKey] = useState("");
   const [running, setRunning] = useState(false);
+  // The checks list shows from the first press of Run onward.
+  const [started, setStarted] = useState(false);
   const [rows, setRows] = useState<Rows>(emptyRows);
   const [urlError, setUrlError] = useState<string | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
@@ -83,6 +85,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
   async function onRun() {
     const target = url.trim();
     setRunning(true);
+    setStarted(true);
     setUrlError(null);
     setRunError(null);
     setRows(emptyRows());
@@ -199,6 +202,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
         skips that rule (for example a tunnel to your machine).
       </div>
 
+      {started && (
       <ol className={run.steps} aria-live="polite">
         {CHECKS.map(({ id, title }) => {
           const row = rows[id];
@@ -233,6 +237,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
           );
         })}
       </ol>
+      )}
     </div>
   );
 }
