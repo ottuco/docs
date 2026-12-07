@@ -82,13 +82,13 @@ export default function WebhookValidatorInner(): React.JSX.Element {
 
   async function onRun() {
     const target = url.trim();
-    const runId = crypto.randomUUID();
-    const base = getWebhookRelayUrl();
     setRunning(true);
     setUrlError(null);
     setRunError(null);
     setRows(emptyRows());
     try {
+      const runId = crypto.randomUUID();
+      const base = getWebhookRelayUrl();
       const plan = await planRun(key, Math.floor(Date.now() / 1000), newTestEventId);
       for (const send of plan) {
         if (send.check === 2) patch(1, { state: "running" });
@@ -101,7 +101,8 @@ export default function WebhookValidatorInner(): React.JSX.Element {
           return;
         }
         if (answer.kind === "limited") {
-          setRunError(`Limit reached: try again in ${Math.ceil(answer.retryAfter / 60)} minutes.`);
+          const minutes = Math.ceil(answer.retryAfter / 60);
+          setRunError(`Limit reached: try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`);
           setRows(settle);
           return;
         }
@@ -160,6 +161,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
             autoComplete="off"
             spellCheck={false}
             value={url}
+            readOnly={running}
             onChange={(e) => {
               setUrl(e.target.value);
               setUrlError(null);
@@ -175,6 +177,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
             autoComplete="off"
             spellCheck={false}
             value={key}
+            readOnly={running}
             onChange={(e) => setKey(e.target.value)}
           />
         </label>

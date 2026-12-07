@@ -100,6 +100,21 @@ describe("relaySend", () => {
     assert.equal(r.kind === "answered" && r.error, "Could not connect");
   });
 
+  it("gives the relay call a timeout signal", async () => {
+    const calls = stubFetch(() => json(200, { status: 200, ms: 5 }));
+    await relaySend(BASE, RUN_ID, URL_, SEND);
+    assert.ok(calls[0].init.signal instanceof AbortSignal);
+  });
+
+  it("a relay call that times out maps to answered with status null and \"Could not connect\"", async () => {
+    // What fetch rejects with when AbortSignal.timeout fires.
+    stubFetch(() => {
+      throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    });
+    const r = await relaySend(BASE, RUN_ID, URL_, SEND);
+    assert.deepEqual(r.kind === "answered" && [r.status, r.error], [null, "Could not connect"]);
+  });
+
   it("a non-JSON answer maps to answered with status null and \"Could not connect\"", async () => {
     stubFetch(() => new Response("<html>Bad gateway</html>", { status: 502 }));
     const r = await relaySend(BASE, RUN_ID, URL_, SEND);

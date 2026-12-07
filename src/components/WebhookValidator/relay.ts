@@ -9,6 +9,8 @@ export type RelayResult =
 
 const COULD_NOT_CONNECT = "Could not connect";
 const DEFAULT_RETRY_SECONDS = 60;
+// Above the relay's own 10 s limit to the receiver: a stalled relay never leaves the run pending.
+const RELAY_TIMEOUT_MS = 20_000;
 
 const unreachable = (ms: number): RelayResult => ({ kind: "answered", status: null, ms, error: COULD_NOT_CONNECT });
 
@@ -32,6 +34,7 @@ export async function relaySend(base: string, runId: string, url: string, s: Pla
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ run_id: runId, url, check: s.check, body: s.raw, headers: s.headers }),
+      signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
     });
   } catch {
     return unreachable(Date.now() - started);
