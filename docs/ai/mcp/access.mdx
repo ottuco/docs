@@ -31,6 +31,28 @@ Through Ottu's address (`mcp.ottu.com`), connections read only for now. To make 
 
 </ReferenceAside>
 
+## How you sign in {#sign-in}
+
+Every AI tool sends you to the same place: your merchant's own sign-in page, the one your dashboard uses. Your password and one-time code go to Ottu only, never to the AI tool.
+
+<StepShow>
+<Step image="/img/ai/mcp/shared/01-signin.png" alt="The merchant's sign-in page">
+
+Sign in with your dashboard user. Through Ottu's address (`mcp.ottu.com`), you type your merchant ID first.
+
+</Step>
+<Step image="/img/ai/mcp/shared/02-mfa-setup.png" alt="Mobile Authenticator Setup, with the QR code hidden">
+
+If your account uses a one-time code, type the code from your authenticator app. The first time, the page asks you to set one up: scan the QR code with an authenticator app, then type the code it shows.
+
+</Step>
+<Step image="/img/ai/mcp/shared/03-consent.png" alt="Grant Access to AI tools (MCP): what the AI tool gets, with Yes and No" spot="4,86,45,10">
+
+Ottu lists what your AI tool gets: your name and username, your roles, the use of your dashboard with your own permissions, a connection that lasts up to 14 days, your time zone and your email address. Choose **Yes** to connect, or **No** to stop.
+
+</Step>
+</StepShow>
+
 ## API keys for agents {#api-keys}
 
 An agent that Ottu support has [reviewed](/ai/agents/#your-own-agent) and that runs on your server, with no person to sign in, uses an Ottu API key instead, sent to your merchant address as `Authorization: Api-Key {your_api_key}`. Ottu's address does not take API keys. Like a sign-in, an API key can do whatever its permissions allow. Create a key for each agent with only the [permissions](/developers/reference/api-key-permissions) that agent needs, keep it on your server, and never paste it into a chat. See [Agents](/ai/agents/).
