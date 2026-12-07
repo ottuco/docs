@@ -2,6 +2,7 @@
 // (#161111 R23: "Your part" beside the AutoPay diagram). Pointing at a step,
 // or tabbing to its link, lights its box; a click keeps it lit; pointing at a
 // box in the diagram marks its step here. Steps without a box stay plain.
+// On a touch screen a tap on a line's text pins its box (no hover there).
 //
 // Usage in MDX (the diagram needs the same `name`):
 //
@@ -70,9 +71,20 @@ export default function StorySteps({ story, boxes, children }: Props): React.JSX
     <div
       ref={root}
       className={styles.steps}
-      onMouseOver={(e) => light(boxAt(e.target))}
-      onMouseLeave={() => light(null)}
-      onFocus={(e) => light(boxAt(e.target))}
+      // Pointing lights a box only with a mouse or pen: a tap on a touch screen
+      // sends no "leave", so its light would stay on after the reader moved
+      // on (a tap on the line's text still pins it, below).
+      onPointerOver={(e) => {
+        if (e.pointerType !== "touch") light(boxAt(e.target));
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "touch") light(null);
+      }}
+      // Focus lights a box only from the keyboard: a tapped link keeps the
+      // focus while the page scrolls to its section.
+      onFocus={(e) => {
+        if ((e.target as HTMLElement).matches(":focus-visible")) light(boxAt(e.target));
+      }}
       onBlur={() => light(null)}
       onClick={(e) => {
         // A link goes to its section; a click elsewhere on the line pins its box.

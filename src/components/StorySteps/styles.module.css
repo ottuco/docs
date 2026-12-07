@@ -11,9 +11,15 @@
   transition: background-color 120ms ease;
 }
 
-.steps > ol > li[data-box]:hover,
 .steps > ol > li.lit {
   background: var(--ottu-selected);
+}
+
+/* Only where there is real hover: on a touch screen :hover sticks after a tap. */
+@media (hover: hover) {
+  .steps > ol > li[data-box]:hover {
+    background: var(--ottu-selected);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

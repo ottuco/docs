@@ -159,7 +159,7 @@ Set by Dacian's reviews of 2026-11-17 and 2026-11-18 (#160604 R9-R17, #160903, #
 - **Webhook first.** Never tell the reader to poll. The Payment Status Query is for a missed webhook, for reconciliation, and after a `502` or `504`.
 - **An object is not a response.** An object section does not say "Response" and has no required badges. An operation ends with a `**Returns**` line that links the object.
 - **Interactivity reuses what exists**: Run (`<ApiReference … run>`), the Live Demo components, `<StoryDiagram>`, `<StepShow>`, `<FAQ>`. No page-specific widget. A widget must do what it says.
-- **Diagrams are React Flow.** A story diagram uses `controls="side"` (chips on the left of the diagram), and its part buttons read "Your part", "Ottu's part", "Customer's part", in that order.
+- **Diagrams are React Flow.** A story diagram uses `controls="side"` (chips on the left of the diagram) (the one exception: a story beside its steps in `<TextBeside wideVisual>`, such as the AutoPay Workflow, uses `controls="top"`, so its lanes get the column's whole width), and its part buttons read "Your part", "Ottu's part", "Customer's part", in that order.
 - **Examples are clean.** `customer@example.com` as the email, never an `@ottu.com` address or a colleague's name; only the fields the call needs; `{name}` placeholders (`{your_api_key}`). JSON is pretty-printed, one key per line, and no code line runs past its column.
 - **Calm pages.** No emoji, no bold headings, no checkbox lists, no colour beyond the design tokens.
 
