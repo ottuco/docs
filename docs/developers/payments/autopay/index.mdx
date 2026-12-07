@@ -468,8 +468,10 @@ Any expiry and CVV. All [sandbox test cards](/developers/payments/ottu-sandbox#t
 <ReferenceCard title="Sandbox connector">
 
 ```json
-"pg_codes": ["ottu-sandbox-kwd"]
+"pg_codes": ["{sandbox_pg_code}"]
 ```
+
+Your Ottu Sandbox `pg_code`, with card saving and auto-debit on.
 
 </ReferenceCard>
 <ReferenceCard title="Renewals">
@@ -479,7 +481,7 @@ The first renewal is charged one billing period after `start_date`; the sandbox 
 </ReferenceCard>
 
 
-Test on the sandbox with `pg_codes: ["ottu-sandbox-kwd"]` (the Ottu Sandbox connector, KWD) and the [sandbox test cards](/developers/payments/ottu-sandbox#test-cards). The [Live Demo](#live-demo) runs a successful first payment and a cancel for you. Every scenario below was run on the sandbox.
+Test on the sandbox with your [Ottu Sandbox](/developers/payments/ottu-sandbox/) `pg_code` in `pg_codes` and the [sandbox test cards](/developers/payments/ottu-sandbox#test-cards). The code needs card saving and auto-debit on (`is_tokenizable` and `auto_debit_enabled`); no Sandbox code yet? [Provision one](/developers/payments/ottu-sandbox#provisioning-a-sandbox-mid). The [Live Demo](#live-demo) runs a successful first payment and a cancel for you. Every scenario below was run on the sandbox.
 
 #### First payment succeeds {#test-first-payment}
 
@@ -988,7 +990,7 @@ Same key and body: the first response. Same key, other body: `409`.
     No. A running subscription cannot be edited (see [Limits](#limits)). [Cancel](/developers/payments/autopay/?autopay-api=cancel#api-reference) the subscription with `mode: "at_period_end"` so the paid period runs out, then have the customer start a new one through checkout with the new `autopay.recurring_amount`. There is no proration.
   </FAQItem>
   <FAQItem question="How do I test a failed renewal?">
-    The sandbox [test cards](/developers/payments/ottu-sandbox#test-cards) include three Visa cards that decline renewals: `411111111111114`, `411111111111115` and `411111111111116`. They save normally on the first payment and decline on every later merchant-initiated charge. Create the subscription with `pg_codes: ["ottu-sandbox-kwd"]` (the Ottu Sandbox connector, KWD) and pay the first charge with one of them. Other sandbox connectors don't recognise these cards. The sandbox has no way to trigger a renewal early: the first renewal is charged one billing period after `start_date`. When it declines, follow the cycle in [Billing cycles](/developers/payments/autopay/?autopay-api=cycles#api-reference): it moves through `retry_scheduled` to `failed`, and the subscription becomes `past_due`. Every scenario is in [Testing](#testing).
+    The sandbox [test cards](/developers/payments/ottu-sandbox#test-cards) include three Visa cards that decline renewals: `411111111111114`, `411111111111115` and `411111111111116`. They save normally on the first payment and decline on every later merchant-initiated charge. Create the subscription with your [Ottu Sandbox](/developers/payments/ottu-sandbox/) `pg_code` (card saving and auto-debit on) and pay the first charge with one of them. Connectors other than the Ottu Sandbox don't recognise these cards. The sandbox has no way to trigger a renewal early: the first renewal is charged one billing period after `start_date`. When it declines, follow the cycle in [Billing cycles](/developers/payments/autopay/?autopay-api=cycles#api-reference): it moves through `retry_scheduled` to `failed`, and the subscription becomes `past_due`. Every scenario is in [Testing](#testing).
   </FAQItem>
   <FAQItem question="Does Ottu send a webhook when a renewal is charged?">
     Not to your `webhook_url`. Only the first payment, made through your checkout session, calls your [`webhook_url`](/developers/webhooks/). Ottu charges renewals itself. Ottu sends [`subscription.renewed`](#event-renewed) to your [events endpoint](#webhook-events) when a renewal is paid, and [`subscription.payment_failed`](#event-payment-failed) or [`subscription.past_due`](#event-past-due) when it fails. If you have no events endpoint, send one URL to Ottu support. Ottu sends every `subscription.*` event to that URL.
