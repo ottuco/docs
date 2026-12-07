@@ -1,15 +1,18 @@
-// Ottu palette tokens, mirrored from the docs site so clips match the brand.
+// Ottu colours for the clips: orange, blue and charcoal from the Ottu brand
+// page, the greys from the docs site (src/css/custom.css).
 export const ottu = {
-  primary: "#0B82BE",
+  /** Ottu orange. Labels and accents. */
+  primary: "#F57D2D",
+  /** Ottu blue: replies and results, as in the React Flow diagrams. */
+  info: "#1983BC",
+  /** Ottu charcoal: headings and body text. */
   ink: "#302F37",
-  bg: "#FAFAFA",
+  muted: "#6B7280",
+  background: "#FAFAFA",
   surface: "#FFFFFF",
   border: "#E5E7EB",
-  ok: "#22C55E",
-  danger: "#ED2833",
-  warn: "#F59E0B",
-  fontFamily:
-    'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  fontFamily: 'Poppins, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
 };
 
+/** Default frame size and rate of a clip. A clip can set its own width and height. */
 export const VIDEO = { width: 1280, height: 720, fps: 30 };
