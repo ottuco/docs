@@ -247,7 +247,6 @@ These files exist but are empty (0 bytes). Priority for content creation:
 |------|---------|
 | `index.md` | Developer hub landing page — overview of all developer resources |
 | `payments/index.md` | Payments section overview — what Ottu's payment capabilities are |
-| `reference/error-codes.md` | Legacy (unlisted): the error bodies of the APIs not on the `/errors` format, such as the Checkout API |
 | `reference/glossary.md` | Developer-focused payment glossary |
 | `cards-and-tokens/recurring-payments.mdx` | Auto-debit and recurring payment guide |
 
