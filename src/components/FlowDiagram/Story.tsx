@@ -133,6 +133,9 @@ export default function Story(input: StoryProps): React.JSX.Element {
   const [stop, setStop] = useState(0); // current stop of the pinned journey
   // The step the page text points at (storyLight.ts), outlined while it does.
   const [marked, setMarked] = useState<number | null>(null);
+  // A pin made from the page text: the reader is reading that text, so the
+  // page must not scroll away to show the panel (the effect below).
+  const pinnedFromText = useRef(false);
 
   /** Index of what is pinned, if it is of this kind. */
   const pinnedOf = (kind: NonNullable<Pin>["kind"]) =>
@@ -231,7 +234,9 @@ export default function Story(input: StoryProps): React.JSX.Element {
   // down just enough to show it, but never so far that the clicked step
   // leaves the screen.
   useEffect(() => {
-    if (!pin || side) return;
+    const fromText = pinnedFromText.current;
+    pinnedFromText.current = false;
+    if (!pin || side || fromText) return;
     const panel = document.getElementById(`${scope}-panel`);
     if (!panel) return;
     let delta =
@@ -291,7 +296,10 @@ export default function Story(input: StoryProps): React.JSX.Element {
   useStoryLightRequests(name, ({ step, pin: keep }) => {
     if (keep) {
       if (step === null) showAll();
-      else toggle({ kind: "step", i: step });
+      else {
+        pinnedFromText.current = true;
+        toggle({ kind: "step", i: step });
+      }
       return;
     }
     setMarked(step);
