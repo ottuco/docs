@@ -4,6 +4,7 @@ import { signV2, planRun, verdict, notRunReason, newTestEventId, EVENT_OPTIONS, 
 // @ts-ignore the server module is plain JS
 import { checkSend } from "../../../mcp-server/validator.mjs";
 import templates from "../../../mcp-server/validator-templates.json";
+import { SENDS_PER_RUN } from "../../../mcp-server/relay.mjs";
 
 const NOW = 1792417440;
 const RUN_ID = "3f2b8c1e-5a4d-4e6f-8a1b-9c0d1e2f3a4b";
@@ -244,5 +245,12 @@ describe("verdict", () => {
     assert.equal(f.pass, false);
     assert.equal(f.hint?.text, "Answer 2xx to an event name you don't know yet.");
     assert.equal(f.hint?.href, "/developers/webhooks/reference#ordering");
+  });
+});
+
+describe("planRun vs the relay's per-run cap", () => {
+  it("sends no more requests per run than the relay allows", async () => {
+    const plan = await planRun("k", 1_800_000_000, () => newTestEventId());
+    assert.ok(plan.length <= SENDS_PER_RUN, `planRun sends ${plan.length}, the relay allows ${SENDS_PER_RUN} per run`);
   });
 });
