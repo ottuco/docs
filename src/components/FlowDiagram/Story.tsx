@@ -49,6 +49,7 @@ import { routeLink } from "./storyRoutes";
 import { focusCss, type Hover, type Pin } from "./storyFocus";
 import { laneId, linkId, stepId, stepOf } from "./storyIds";
 import StoryPanel from "./StoryPanel";
+import { noticeStoryLit, useStoryLightRequests } from "./storyLight";
 import { useWidthFlag } from "./useWidthFlag";
 import type { StoryLane, StoryProps } from "./types";
 import styles from "./styles.module.css";
@@ -119,6 +120,7 @@ export default function Story(input: StoryProps): React.JSX.Element {
     controls = "top",
     fillWidth = false,
     textLeft = false,
+    name,
   } = props;
   const journeys = props.journeys ?? [];
   const hasPanel = journeys.length > 0;
@@ -129,6 +131,8 @@ export default function Story(input: StoryProps): React.JSX.Element {
   const [pin, setPin] = useState<Pin>(null);
   const [hover, setHover] = useState<Hover>(null);
   const [stop, setStop] = useState(0); // current stop of the pinned journey
+  // The step the page text points at (storyLight.ts), outlined while it does.
+  const [marked, setMarked] = useState<number | null>(null);
 
   /** Index of what is pinned, if it is of this kind. */
   const pinnedOf = (kind: NonNullable<Pin>["kind"]) =>
@@ -275,6 +279,26 @@ export default function Story(input: StoryProps): React.JSX.Element {
     if (step === null) showAll();
     else toggle({ kind: "step", i: step });
   };
+  // Page text lights a step: pointing at it previews it, a click pins it.
+  useStoryLightRequests(name, ({ step, pin: keep }) => {
+    if (keep) {
+      setMarked(null);
+      if (step === null) showAll();
+      else toggle({ kind: "step", i: step });
+      return;
+    }
+    setMarked(step);
+    setHover(step === null ? null : { kind: "step", i: step });
+  });
+  // ...and is told which step is lit, from either side, to mark its line.
+  const litStep =
+    marked ??
+    (hover?.kind === "step" ? hover.i : null) ??
+    (pin?.kind === "step" && !hover ? pin.i : null);
+  useEffect(() => {
+    if (name) noticeStoryLit({ story: name, step: litStep });
+  }, [name, litStep]);
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") return showAll();
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -296,6 +320,7 @@ export default function Story(input: StoryProps): React.JSX.Element {
     laneCount: lanes.length,
     steps,
     links,
+    marked,
   });
 
   // The side buttons, the journey buttons, and the body (lanes and cards):

@@ -21,6 +21,7 @@ import ApiShortcuts from "@site/src/components/ApiReference/Shortcuts";
 import { autopayEvents } from "@site/src/data/autopay-webhook-events";
 import ApiExecuteGroup from "@site/src/components/ApiExecute/Group";
 import TextBeside from "@site/src/components/TextBeside";
+import StorySteps from "@site/src/components/StorySteps";
 import { ZoomImage } from "@site/src/components/Lightbox";
 import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
 import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
@@ -102,9 +103,12 @@ To go live, check the same list on your live account. Also call your own merchan
 
 ### Workflow
 
-<AutoPayStory />
+{/* The steps light their boxes in the diagram beside them (#161111 R23, Dacian's video 03:50): point at a step, or click it to keep it lit. `boxes` is the diagram card each step lights, in order; Setup has none. */}
+<TextBeside wideVisual visual={<AutoPayStory />}>
 
 Your part, in order:
+
+<StorySteps story="autopay" boxes={[null, 2, 3, 5, 6, 7]}>
 
 1. **Check the [Setup](#setup) list** before your first call.
 2. **[Create the subscription](/developers/payments/autopay/?autopay-api=create#create-api)** with one Checkout API call, and store `extra.autopay.subscription_id`.
@@ -112,6 +116,10 @@ Your part, in order:
 4. **[Receive the first-payment result](#first-payment-and-activation)** on your `webhook_url`, and [verify its signature](/developers/webhooks/verify-signatures#which-signature).
 5. **Give access on [`subscription.activated`](#event-activated)**, sent to your [events endpoint](#webhook-events).
 6. **Let Ottu charge every cycle.** Decide access on [`subscription.past_due`](#event-past-due), and [cancel](/developers/payments/autopay/?autopay-api=cancel#api-reference) when you stop the service.
+
+</StorySteps>
+
+</TextBeside>
 
 ### Live Demo {#live-demo}
 

@@ -80,6 +80,11 @@ export type StoryProps = {
    * text goes under the diagram. Default false: the boxed panel on the right.
    */
   textLeft?: boolean;
+  /**
+   * Lets page text light this diagram's steps: <StorySteps story="<name>">
+   * around a list (src/components/StorySteps). Unique on the page.
+   */
+  name?: string;
 };
 
 // ---------- Sequence ----------

@@ -226,8 +226,11 @@ export default function AutoPayStory(): React.JSX.Element {
       steps={autopaySteps}
       links={autopayLinks}
       journeys={autopayJourneys}
-      controls="side"
+      // Beside the Workflow steps (#161111 R23): the buttons go above the
+      // lanes, so the lanes get the column's full width.
+      controls="top"
       fillWidth
+      name="autopay"
     />
   );
 }

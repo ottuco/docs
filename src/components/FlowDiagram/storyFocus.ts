@@ -23,6 +23,8 @@ export type Focus = {
   laneCount: number;
   steps: StoryStep[];
   links: StoryLink[];
+  /** Step the page text points at (storyLight.ts): outlined, like a pinned step. */
+  marked?: number | null;
 };
 
 type Lit = {
@@ -69,7 +71,7 @@ function whatIsLit({ hover, pin, walked, steps, links }: Focus): Lit | null {
 
 /** CSS for what the reader is looking at, scoped to the element `#scope`. */
 export function focusCss(focus: Focus): string {
-  const { scope, pin, walked, laneCount } = focus;
+  const { scope, pin, walked, laneCount, marked = null } = focus;
   const lit = whatIsLit(focus);
   if (!lit) return "";
 
@@ -87,7 +89,9 @@ export function focusCss(focus: Focus): string {
   // Outline the journey's current stop, or the pinned step, but only when it
   // is lit: never an outline on a faded card.
   const current =
-    pin?.kind === "journey"
+    marked !== null
+      ? marked
+      : pin?.kind === "journey"
       ? walked[walked.length - 1]
       : pin?.kind === "step"
         ? pin.i
