@@ -13,17 +13,28 @@
 //
 // A screenshot as the visual: visual={<ZoomImage src="/img/…" alt="…" />}
 // (src/components/Lightbox). It opens large on click.
+//
+// A wide visual (a diagram with lanes) next to short text:
+// <TextBeside wideVisual visual={…}> gives it 60% instead of 45%.
 import React from "react";
 import SplitColumns from "@site/src/components/SplitColumns";
+import styles from "./styles.module.css";
 
 export default function TextBeside({
   visual,
+  wideVisual = false,
   children,
 }: {
   /** What goes on the right. */
   visual: React.ReactNode;
+  /** The visual gets 60% of the width, the text 40% (default 45 / 55). */
+  wideVisual?: boolean;
   /** The text on the left. */
   children: React.ReactNode;
 }): React.JSX.Element {
-  return <SplitColumns aside={visual}>{children}</SplitColumns>;
+  return (
+    <SplitColumns aside={visual} className={wideVisual ? styles.wideVisual : undefined}>
+      {children}
+    </SplitColumns>
+  );
 }

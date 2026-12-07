@@ -49,6 +49,7 @@ import { routeLink } from "./storyRoutes";
 import { focusCss, type Hover, type Pin } from "./storyFocus";
 import { laneId, linkId, stepId, stepOf } from "./storyIds";
 import StoryPanel from "./StoryPanel";
+import { noticeStoryLit, useStoryLightRequests } from "./storyLight";
 import { useWidthFlag } from "./useWidthFlag";
 import type { StoryLane, StoryProps } from "./types";
 import styles from "./styles.module.css";
@@ -119,6 +120,7 @@ export default function Story(input: StoryProps): React.JSX.Element {
     controls = "top",
     fillWidth = false,
     textLeft = false,
+    name,
   } = props;
   const journeys = props.journeys ?? [];
   const hasPanel = journeys.length > 0;
@@ -129,6 +131,11 @@ export default function Story(input: StoryProps): React.JSX.Element {
   const [pin, setPin] = useState<Pin>(null);
   const [hover, setHover] = useState<Hover>(null);
   const [stop, setStop] = useState(0); // current stop of the pinned journey
+  // The step the page text points at (storyLight.ts), outlined while it does.
+  const [marked, setMarked] = useState<number | null>(null);
+  // A pin made from the page text: the reader is reading that text, so the
+  // page must not scroll away to show the panel (the effect below).
+  const pinnedFromText = useRef(false);
 
   /** Index of what is pinned, if it is of this kind. */
   const pinnedOf = (kind: NonNullable<Pin>["kind"]) =>
@@ -227,7 +234,9 @@ export default function Story(input: StoryProps): React.JSX.Element {
   // down just enough to show it, but never so far that the clicked step
   // leaves the screen.
   useEffect(() => {
-    if (!pin || side) return;
+    const fromText = pinnedFromText.current;
+    pinnedFromText.current = false;
+    if (!pin || side || fromText) return;
     const panel = document.getElementById(`${scope}-panel`);
     if (!panel) return;
     let delta =
@@ -260,12 +269,20 @@ export default function Story(input: StoryProps): React.JSX.Element {
   // Clicking the pinned thing again unpins it. A click also drops the hover
   // preview: touch never sends mouseleave, and after unpinning the reader
   // should see the whole story.
+  // The reader acting in the diagram takes over from the page text: whatever
+  // step the text lit (`marked`) is dropped.
+  const hoverHere = (next: Hover) => {
+    setMarked(null);
+    setHover(next);
+  };
   const toggle = (next: NonNullable<Pin>) => {
+    setMarked(null);
     setHover(null);
     setStop(0);
     setPin(pinnedOf(next.kind) === next.i ? null : next);
   };
   const showAll = () => {
+    setMarked(null);
     setHover(null);
     setPin(null);
   };
@@ -275,6 +292,28 @@ export default function Story(input: StoryProps): React.JSX.Element {
     if (step === null) showAll();
     else toggle({ kind: "step", i: step });
   };
+  // Page text lights a step: pointing at it previews it, a click pins it.
+  useStoryLightRequests(name, ({ step, pin: keep }) => {
+    if (keep) {
+      if (step === null) showAll();
+      else {
+        pinnedFromText.current = true;
+        toggle({ kind: "step", i: step });
+      }
+      return;
+    }
+    setMarked(step);
+    setHover(step === null ? null : { kind: "step", i: step });
+  });
+  // ...and is told which step is lit, from either side, to mark its line.
+  const litStep =
+    marked ??
+    (hover?.kind === "step" ? hover.i : null) ??
+    (pin?.kind === "step" && !hover ? pin.i : null);
+  useEffect(() => {
+    if (name) noticeStoryLit({ story: name, step: litStep });
+  }, [name, litStep]);
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") return showAll();
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -296,6 +335,7 @@ export default function Story(input: StoryProps): React.JSX.Element {
     laneCount: lanes.length,
     steps,
     links,
+    marked,
   });
 
   // The side buttons, the journey buttons, and the body (lanes and cards):
@@ -312,10 +352,10 @@ export default function Story(input: StoryProps): React.JSX.Element {
             type="button"
             className={`${styles.chip} ${pinnedOf("lane") === i ? styles.chipOn : ""}`}
             aria-pressed={pinnedOf("lane") === i}
-            onMouseEnter={() => setHover({ kind: "lane", i })}
-            onMouseLeave={() => setHover(null)}
-            onFocus={() => setHover({ kind: "lane", i })}
-            onBlur={() => setHover(null)}
+            onMouseEnter={() => hoverHere({ kind: "lane", i })}
+            onMouseLeave={() => hoverHere(null)}
+            onFocus={() => hoverHere({ kind: "lane", i })}
+            onBlur={() => hoverHere(null)}
             onClick={() => toggle({ kind: "lane", i })}
           >
             <Icon path={l.icon} size={controls === "side" ? 0.65 : 0.55} />
@@ -371,9 +411,9 @@ export default function Story(input: StoryProps): React.JSX.Element {
           {...readOnlyFlow}
           onNodeMouseEnter={(_, n) => {
             const step = stepOf(n.id);
-            if (step !== null) setHover({ kind: "step", i: step });
+            if (step !== null) hoverHere({ kind: "step", i: step });
           }}
-          onNodeMouseLeave={() => setHover(null)}
+          onNodeMouseLeave={() => hoverHere(null)}
           onNodeClick={(_, n) => pickNode(n.id)}
           onPaneClick={showAll}
         >
