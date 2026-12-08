@@ -162,3 +162,18 @@ button.toggle:hover .name {
     transition: none;
   }
 }
+
+/* A row with a plain title (a tool): the title leads, the name follows small. */
+.title {
+  font-weight: 600;
+  color: var(--ottu-text);
+}
+
+.subName.subName {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  font-size: 0.78rem;
+  color: var(--ottu-text-secondary);
+}

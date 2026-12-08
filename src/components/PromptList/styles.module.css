@@ -1,0 +1,64 @@
+/* Colours are jobs from src/css/colors.css. Classes are doubled where the
+   page's `.markdown ul` / `li` rules would otherwise win. */
+.list.list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 1px solid var(--ottu-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.row.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.55rem 0.6rem 0.55rem 1rem;
+}
+
+.row + .row {
+  border-top: 1px solid var(--ottu-border);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  color: var(--ottu-text);
+  line-height: 1.45;
+}
+
+.copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--ottu-text-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--ottu-border);
+  color: var(--ottu-text);
+}
+
+.copy svg {
+  width: 16px;
+  height: 16px;
+}
+
+.done {
+  color: var(--ottu-success);
+}
+
+.state:empty {
+  display: none;
+}

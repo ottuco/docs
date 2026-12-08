@@ -909,23 +909,6 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: "category",
-          label: "MCP Tools",
-          link: { type: "doc", id: "developers/mcp-tools/index" },
-          items: [
-            {
-              type: "doc",
-              id: "developers/mcp-tools/index",
-              label: "Overview",
-            },
-            {
-              type: "doc",
-              id: "developers/mcp-tools/pg-capabilities",
-              label: "Connector Capabilities",
-            },
-          ],
-        },
-        {
-          type: "category",
           label: "Reference",
           link: { type: "doc", id: "developers/reference/v3-errors" },
           items: [
@@ -1338,6 +1321,35 @@ const sidebars: SidebarsConfig = {
           ],
         },
         "business/compliance",
+      ],
+    },
+  ],
+
+  // AI and agents: the Ottu MCP, agents, and the docs for AI tools. Its own
+  // section after Business (Dacian, 4 Dec 2026). The root category mirrors the
+  // Developers and Business wrappers so the tree indent matches.
+  aiSidebar: [
+    {
+      type: "category",
+      label: "AI & Agents",
+      link: { type: "doc", id: "ai/index" },
+      collapsible: false,
+      items: [
+        // The setup tabs, one click from anywhere in the section (Dacian, 8 Dec 2026).
+        // sidebar-connect: not highlighted as the current page on /ai/mcp/ (src/css/custom.css).
+        { type: "link", label: "Connect your AI tool", href: "/ai/mcp/#connect-your-ai-tool", className: "sidebar-connect" },
+        {
+          type: "category",
+          label: "Ottu MCP",
+          link: { type: "doc", id: "ai/mcp/index" },
+          collapsed: false,
+          items: [
+            { type: "doc", id: "ai/mcp/tools", label: "Tools" },
+            { type: "doc", id: "ai/mcp/access", label: "Access & safety" },
+          ],
+        },
+        { type: "doc", id: "ai/agents", label: "Agents" },
+        { type: "doc", id: "ai/docs-mcp", label: "Ottu Docs MCP" },
       ],
     },
   ],

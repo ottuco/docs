@@ -1,0 +1,184 @@
+---
+title: Ottu Docs MCP
+sidebar_label: Ottu Docs MCP
+description: "Give Claude Code, Cursor, VS Code or any AI tool the Ottu documentation: the Ottu Docs MCP, llms.txt, Markdown pages and integration prompts."
+hide_table_of_contents: true
+agent_prompt: docs-mcp
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+import CodeBlock from "@theme/CodeBlock";
+import FAQ, { FAQItem } from "@site/src/components/FAQ";
+import TextBeside from "@site/src/components/TextBeside";
+import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
+
+# Ottu Docs MCP
+
+<ReferenceAside>
+
+<ReferenceCard title="The Ottu Docs MCP">
+
+```text
+https://docs.ottu.com/mcp
+```
+
+| | |
+|---|---|
+| Sign-in | None, it is public |
+| Reads | Every page of these docs |
+| Your Ottu account | Not reached: that is the [Ottu MCP](/ai/mcp/) |
+| Cost | Free |
+
+</ReferenceCard>
+
+The Ottu Docs MCP is the MCP server for these docs. Add it to your AI tool, and it can search and read every page while it works, so your coding assistant writes your Ottu integration from the docs instead of from memory.
+
+It is public and needs no sign-in. It reads the docs only: to let an AI tool reach your payments, connect the [Ottu MCP](/ai/mcp/) as well.
+
+</ReferenceAside>
+
+## Add it to your AI tool {#docs-mcp}
+
+Pick your AI tool. The address is the same everywhere: `https://docs.ottu.com/mcp`.
+
+<Tabs groupId="docs-client" queryString>
+<TabItem value="claude-code" label="Claude Code">
+
+<TextBeside visual={<CodeBlock language="bash">{`claude mcp add --transport http ottu-docs https://docs.ottu.com/mcp`}</CodeBlock>}>
+
+Run this once in your terminal. Claude Code adds the server for every project; start it, and `/mcp` lists **ottu-docs** as connected.
+
+</TextBeside>
+
+</TabItem>
+<TabItem value="codex" label="Codex">
+
+<TextBeside visual={<CodeBlock language="bash">{`codex mcp add ottu-docs --url https://docs.ottu.com/mcp`}</CodeBlock>}>
+
+Run this once in your terminal. Codex CLI keeps it for every project.
+
+</TextBeside>
+
+</TabItem>
+<TabItem value="cursor" label="Cursor">
+
+<TextBeside visual={<CodeBlock language="json" title="~/.cursor/mcp.json">{`{
+  "mcpServers": {
+    "ottu-docs": {
+      "type": "http",
+      "url": "https://docs.ottu.com/mcp"
+    }
+  }
+}`}</CodeBlock>}>
+
+Add **ottu-docs** to `~/.cursor/mcp.json` for every project, or to `.cursor/mcp.json` in one project. Keep any servers already in the file.
+
+</TextBeside>
+
+</TabItem>
+<TabItem value="vscode" label="VS Code">
+
+<TextBeside visual={<CodeBlock language="json" title=".vscode/mcp.json">{`{
+  "servers": {
+    "ottu-docs": {
+      "type": "http",
+      "url": "https://docs.ottu.com/mcp"
+    }
+  }
+}`}</CodeBlock>}>
+
+Add **ottu-docs** to `.vscode/mcp.json` in your project, keeping any servers already in it. Copilot's agent mode then uses it.
+
+</TextBeside>
+
+</TabItem>
+<TabItem value="claude" label="Claude">
+
+<TextBeside visual={<CodeBlock language="text" title="Server URL">{`https://docs.ottu.com/mcp`}</CodeBlock>}>
+
+In Claude, open **Plugins**, choose **Add**, then **Add custom connector**. Paste the server URL, choose **Continue**, name it **Ottu Docs** and choose **Add**. There is nothing to sign in to.
+
+</TextBeside>
+
+</TabItem>
+<TabItem value="chatgpt" label="ChatGPT">
+
+<TextBeside visual={<CodeBlock language="text" title="Server URL">{`https://docs.ottu.com/mcp`}</CodeBlock>}>
+
+In ChatGPT, open **Plugins**, choose **Add**, then **Add custom MCP server**. Type **Ottu Docs** as the **Name**, paste the server URL, choose no authentication, and create it. In a chat, type **@Ottu Docs** to use it.
+
+</TextBeside>
+
+</TabItem>
+</Tabs>
+
+Another AI tool: add `https://docs.ottu.com/mcp` as a remote HTTP MCP server, the way that tool's own docs say. No API key or sign-in is needed.
+
+## llms.txt {#llms-txt}
+
+<ReferenceAside>
+
+<ReferenceCard title="Two files">
+
+| File | What it holds |
+|---|---|
+| [`llms.txt`](https://docs.ottu.com/llms.txt) | Every page, with a one-line summary |
+| [`llms-full.txt`](https://docs.ottu.com/llms-full.txt) | Every page in full, in one file |
+
+</ReferenceCard>
+
+For an AI tool that cannot add an MCP server, [`https://docs.ottu.com/llms.txt`](https://docs.ottu.com/llms.txt) lists every page with a one-line summary, following the [llms.txt](https://llmstxt.org) convention. [`llms-full.txt`](https://docs.ottu.com/llms-full.txt) has every page in full, in one file, for tools that read a whole site at once.
+
+</ReferenceAside>
+
+## Any page as Markdown {#markdown}
+
+<ReferenceAside>
+
+<ReferenceCard title="Example">
+
+```text
+https://docs.ottu.com/developers/payments/autopay/intro.md
+```
+
+</ReferenceCard>
+
+Every page has a Markdown copy: choose **View as Markdown** at the top of the page, or add `intro.md` to its address. Paste it into any AI tool when you want it to read one page closely.
+
+</ReferenceAside>
+
+## Integration prompts {#prompts}
+
+<ReferenceAside>
+
+<ReferenceCard title="Pages with a prompt">
+
+| Page | The prompt |
+|---|---|
+| [AutoPay](/developers/payments/autopay/) | Build an AutoPay integration |
+| [Webhooks](/developers/webhooks/) | Build a webhook receiver |
+| [Ottu MCP](/ai/mcp/) | Connect your AI tool to the Ottu MCP |
+| This page | Add the Ottu Docs MCP |
+
+</ReferenceCard>
+
+Some pages have a ready prompt for your coding agent in their **Build with AI** menu, at the top of the page. It tells the agent what to build and which pages to read. Choose **Copy integration prompt** and paste it into your agent.
+
+</ReferenceAside>
+
+## FAQ {#faq}
+
+<FAQ>
+  <FAQItem question="What is the difference between the Ottu MCP and the Ottu Docs MCP?">
+
+  The [Ottu MCP](/ai/mcp/) reaches your Ottu account: your payments, with your sign-in. The Ottu Docs MCP reads these public docs only, with no sign-in. Add both to a coding assistant to let it read the docs and check your sandbox account.
+
+  </FAQItem>
+</FAQ>
+
+## What's Next? {#whats-next}
+
+- [Ottu MCP](/ai/mcp/): connect your AI tool to your account.
+- [Tools](/ai/mcp/tools/): what an AI tool can do in your account once connected.
+- [Getting started](/developers/getting-started/): your first API call.

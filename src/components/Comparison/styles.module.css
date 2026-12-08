@@ -77,7 +77,9 @@
   background: var(--ottu-bg-surface);
 }
 
-.cta {
+/* Doubled: the page's `.markdown a` link colour would otherwise paint the
+   label in the button's own blue. */
+.cta.cta {
   display: inline-block;
   padding: 0.35rem 0.9rem;
   border-radius: 6px;
@@ -89,7 +91,7 @@
   color: var(--ottu-button-text);
 }
 
-.cta:hover {
+.cta.cta:hover {
   text-decoration: none;
   color: var(--ottu-button-text);
   background: var(--ottu-button-hover);
@@ -116,7 +118,7 @@
   .headName {
     font-size: 0.8rem;
   }
-  .cta {
+  .cta.cta {
     padding: 0.3rem 0.5rem;
     font-size: 0.7rem;
     white-space: normal;
@@ -127,4 +129,12 @@
 .legend {
   font-size: 0.875rem;
   color: var(--ottu-text-secondary);
+}
+
+/* A cell that says something other than yes or no ("Coming soon"). */
+.note {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ottu-text-secondary);
+  text-align: center;
 }

@@ -1,0 +1,96 @@
+---
+title: Access & Safety
+sidebar_label: Access and safety
+description: "What an AI tool connected to the Ottu MCP may see and do: exactly what your dashboard user can do, and nothing more."
+hide_table_of_contents: true
+agent_prompt: ottu-mcp
+---
+
+import FAQ, { FAQItem } from "@site/src/components/FAQ";
+import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
+
+# Access & Safety
+
+An AI tool connected to the Ottu MCP acts as you: it sees what your dashboard user sees and can do only what that user may do. Ottu checks your permissions on every call, and your AI tool asks you before it acts.
+
+<ReferenceAside>
+
+<ReferenceCard title="The two rules">
+
+1. **Ottu** checks your user's permissions on every call.
+2. **Your AI tool** asks you before each change, while its approval prompts are on.
+
+</ReferenceCard>
+
+## What your AI tool can do {#permissions}
+
+One sign-in gives your AI tool exactly what your dashboard user can do, and nothing more. It reads what that user sees in the dashboard (payments, totals, logs) and makes the changes that user may make, such as [creating a payment link](/ai/mcp/tools/#create-a-payment-link). A team member who sees only some connectors' payments sees only those payments in their AI tool. Tools for Ottu's own staff never appear on your connection.
+
+When your user isn't allowed to do something, the tool answers with a permission error that names what was refused, for example "You do not have permission to view transactions." Nothing changes. Ask your account's admin for the permission in the dashboard.
+
+Through Ottu's address (`mcp.ottu.com`), connections read only for now. To make changes, use your merchant address.
+
+</ReferenceAside>
+
+## How you sign in {#sign-in}
+
+Every AI tool sends you to the same place: your merchant's own sign-in page, the one your dashboard uses. Your password and one-time code go to Ottu only, never to the AI tool.
+
+<StepShow>
+<Step image="/img/ai/mcp/shared/01-signin.png" alt="The merchant's sign-in page">
+
+Sign in with your dashboard user. Through Ottu's address (`mcp.ottu.com`), you type your merchant ID first.
+
+</Step>
+<Step image="/img/ai/mcp/shared/02-mfa-setup.png" alt="Mobile Authenticator Setup, with the QR code hidden">
+
+If your account uses a one-time code, type the code from your authenticator app. The first time, the page asks you to set one up: scan the QR code with an authenticator app, then type the code it shows.
+
+</Step>
+<Step image="/img/ai/mcp/shared/03-consent.png" alt="Grant Access to AI tools (MCP): what the AI tool gets, with Yes and No" spot="4,86,45,10">
+
+Ottu lists what your AI tool gets: your name and username, your roles, the use of your dashboard with your own permissions, a connection that lasts up to 14 days, your time zone and your email address. Choose **Yes** to connect, or **No** to stop.
+
+</Step>
+</StepShow>
+
+## API keys for agents {#api-keys}
+
+An agent that Ottu support has [reviewed](/ai/agents/#your-own-agent) and that runs on your server, with no person to sign in, uses an Ottu API key instead, sent to your merchant address as `Authorization: Api-Key {your_api_key}`. Ottu's address does not take API keys. Like a sign-in, an API key can do whatever its permissions allow. Create a key for each agent with only the [permissions](/developers/reference/api-key-permissions) that agent needs, keep it on your server, and never paste it into a chat. See [Agents](/ai/agents/).
+
+## Stay in control {#stay-in-control}
+
+- **Read each change before you approve it.** Your AI tool shows the tool and what it is about to send. Check the amount and the customer.
+- **Keep your AI tool's approval prompts on** for change tools.
+- **Be careful when other servers share the conversation.** Text from a web page, a file or another tool can try to steer your AI tool. Approve changes only in conversations you trust.
+- **Remember where answers go.** What Ottu answers, including customer names, emails and phone numbers, goes to your AI provider as part of your conversation.
+
+## Disconnect {#disconnect}
+
+Remove the Ottu connector in your AI tool's settings to stop it at once. A connection also ends by itself after 7 days without use, and after 14 days at most; your AI tool then asks you to sign in again.
+
+## FAQ {#faq}
+
+<FAQ>
+  <FAQItem question="Can the AI refund, capture or void a payment?">
+
+  No. No Ottu MCP tool moves money. Those stay in the dashboard and the [Operations API](/developers/operations).
+
+  </FAQItem>
+  <FAQItem question="Who did it, the AI or me?">
+
+  Your user. Every change appears in the payment's audit trail under the dashboard user who signed in.
+
+  </FAQItem>
+  <FAQItem question="Can Ottu staff use my connection?">
+
+  No. A connection belongs to the user who signed in, and Ottu's staff tools never appear on it.
+
+  </FAQItem>
+</FAQ>
+
+## What's Next? {#whats-next}
+
+- [Tools](/ai/mcp/tools/): every tool and what it needs.
+- [Agents](/ai/agents/): hand a task to an agent, or bring your own.
+- [API key permissions](/developers/reference/api-key-permissions): what each permission allows.

@@ -131,13 +131,11 @@ To activate these, uncomment the relevant sections in `custom.css`.
 | Component | Path | Purpose |
 |-----------|------|---------|
 | `HomepageFeatures` | `src/components/HomepageFeatures/index.tsx` | 3-column feature grid on homepage |
-| `McpButton` | `src/components/McpButton.tsx` | MCP server install button (navbar) |
 | `ApiDocEmbed` | `src/components/ApiDocEmbed.tsx` | Embeds auto-generated API docs inline |
 | `Schema` | `src/theme/Schema/index.tsx` | OpenAPI schema renderer with deep linking |
 | `SchemaItem` | `src/theme/SchemaItem/index.tsx` | Leaf property renderer with anchors |
 | `DocSidebarItem/Category` | `src/theme/DocSidebarItem/Category/` | Sidebar categories with `targetHref` |
 | `Authorization` | `src/theme/ApiExplorer/Authorization/` | API explorer auth form |
-| `NavbarItem/ComponentTypes` | `src/theme/NavbarItem/ComponentTypes.tsx` | Extends navbar with `custom-mcpButton` |
 
 ### Component Pattern
 

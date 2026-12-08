@@ -16,6 +16,7 @@ added here under a general name, not built for one page.
 | An API call the reader can run | `ApiReference` with `scenario` and `run` |
 | Check a reader's webhook receiver live | `WebhookValidator` |
 | Events, one row each | `EventList` (`EventRows/`) |
+| Items with a plain title, one row each (tools) | `EventList` with `title` on each `EventRow` |
 | Symptoms and their fixes | `SymptomList` (`SymptomRows/`) |
 | Settings or object fields | `AttributeList` |
 | An event or object, every field beside its example | `EventObject` |
@@ -24,6 +25,10 @@ added here under a general name, not built for one page.
 | A JSON example in the right column | `JsonCard` |
 | JSON or code in your own component | `ApiPanel` |
 | A screenshot that opens large on click | `ZoomImage` |
+| Two options compared, yes, no or a short label ("Coming soon") | `Comparison` |
+| A sample conversation with an AI tool, drawn the way Claude, ChatGPT or a terminal shows it (`clients` adds tabs to switch) | `ChatExample` |
+| A merchant ID the reader types once, filling every address on the page | `ValueInput` with `Value` / `ValueCode` (`PageValue/`) |
+| Sample questions or prompts, each with a copy button | `PromptList` |
 | Your own component with a right column | `SplitColumns` |
 
 ## What you get without doing anything

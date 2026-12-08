@@ -4,10 +4,10 @@ import styles from "./styles.module.css";
 export interface ComparisonRow {
   /** Plain-text benefit, 2-5 words. */
   label: string;
-  /** Does the product (first column) do it? */
-  withOk: boolean;
-  /** Does the build-it-yourself route do it? */
-  withoutOk: boolean;
+  /** Does the product (first column) do it? A short text (e.g. "Coming soon") shows as a label. */
+  withOk: boolean | string;
+  /** Does the build-it-yourself route do it? A short text shows as a label. */
+  withoutOk: boolean | string;
 }
 
 export interface ComparisonProps {
@@ -16,9 +16,13 @@ export interface ComparisonProps {
   withoutTitle?: string;
   ctaLabel?: string;
   ctaHref?: string;
+  /** A button under the second column's title too (for two options, neither "build it yourself"). */
+  withoutCtaLabel?: string;
+  withoutCtaHref?: string;
 }
 
-function Mark({ok}: {ok: boolean}) {
+function Mark({ok}: {ok: boolean | string}) {
+  if (typeof ok === "string") return <span className={styles.note}>{ok}</span>;
   return (
     <svg
       className={ok ? styles.yes : styles.no}
@@ -60,6 +64,8 @@ export default function Comparison({
   withoutTitle = "Build it yourself",
   ctaLabel = "Set up AutoPay",
   ctaHref = "#setting-up-autopay",
+  withoutCtaLabel,
+  withoutCtaHref,
 }: ComparisonProps): React.JSX.Element {
   return (
     <div className={styles.table} role="table">
@@ -71,6 +77,9 @@ export default function Comparison({
         </div>
         <div className={styles.head} role="columnheader">
           <span className={styles.headName}>{withoutTitle}</span>
+          {withoutCtaLabel && withoutCtaHref && (
+            <a className={styles.cta} href={withoutCtaHref}>{withoutCtaLabel}</a>
+          )}
         </div>
       </div>
       {rows.map((r) => (

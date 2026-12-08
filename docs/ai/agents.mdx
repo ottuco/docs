@@ -1,0 +1,117 @@
+---
+title: Agents
+sidebar_label: Agents
+description: "Let an AI agent work through payment tasks with the Ottu MCP: the agents Ottu supports, how to bring your own, and Ottu's own agents coming soon."
+hide_table_of_contents: true
+agent_prompt: ottu-mcp
+---
+
+import TextBeside from "@site/src/components/TextBeside";
+import ChatExample from "@site/src/components/ChatExample";
+import FAQ, { FAQItem } from "@site/src/components/FAQ";
+import { mdiAccountGroupOutline, mdiMessageProcessingOutline, mdiRocketLaunchOutline, mdiWhatsapp } from "@mdi/js";
+import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
+
+# Agents
+
+<TextBeside
+  visual={
+    <ChatExample
+      client="Claude Code"
+      merchant="sandbox.ottu.net"
+      messages={[
+        { from: "you", text: "Find today's expired card payments and check each one with its connector." },
+        { from: "tool", title: "Find payments", name: "find_payments", access: "read" },
+        { from: "tool", title: "Check a payment with its connector", name: "payment_status_query", access: "change" },
+        {
+          from: "ai",
+          text: "I checked 4 expired payments. 2 were paid at the bank and are now paid in Ottu; your server got their webhooks. 2 were not paid.",
+          facts: [
+            ["Now paid", "2"],
+            ["Not paid", "2"],
+          ],
+        },
+      ]}
+    />
+  }
+>
+
+An agent is an AI tool that works through a task on its own: it decides which Ottu tools to call, calls them one after another, and reports back. Give it a task such as "Check today's expired payments with their connectors", and it finds the payments, runs a [Payment Status Query (PSQ)](/ai/mcp/tools/#payment-status-query) on each, and tells you what changed. It asks you before each change while its approval prompts are on.
+
+The Ottu MCP has no model of its own: the agent runs on its own model, and Ottu checks every call against your [user permissions](/ai/mcp/access/#permissions).
+
+</TextBeside>
+
+## Agents Ottu supports {#supported}
+
+<ReferenceAside>
+
+<ReferenceCard title="Works as an agent">
+
+| AI tool | How |
+|---|---|
+| Claude Code | Out of the box |
+| Codex CLI | Out of the box |
+| Google Antigravity | The app and the CLI |
+| ChatGPT, Claude | Give them a task of several steps |
+
+</ReferenceCard>
+
+Claude Code, Codex CLI and Google Antigravity (the app and the CLI) work as agents out of the box, and so do ChatGPT and Claude when you give them a task of several steps. Connect one with the steps on [Ottu MCP](/ai/mcp/#connect-your-ai-tool): it is the same sign-in, and the same rules apply.
+
+</ReferenceAside>
+
+## Your own agent {#your-own-agent}
+
+<ReferenceAside>
+
+<ReferenceCard title="Tell Ottu support">
+
+1. What the agent does, and which [tools](/ai/mcp/tools/) it needs.
+2. Whether it acts for a person who signs in, or runs on its own on your server.
+3. Which merchant IDs it works with.
+
+</ReferenceCard>
+
+Ottu connects only the AI tools and agents it has reviewed. To connect an agent you built, or an AI tool that is not listed, ask [Ottu support](/resources/#contact) to review it, with the three answers in the card.
+
+Ottu reviews it and tells you how it connects. An agent that runs on its own gets an [API key](/ai/mcp/access/#api-keys) with only the permissions it needs.
+
+</ReferenceAside>
+
+## Coming soon: Ottu's own agents {#ottus-agents}
+
+Ottu is building its own AI agents for merchants. Like the Ottu MCP, they answer from your own account and follow your user's permissions. They run on your own OpenAI or Anthropic API key, with the model you pick, so the AI bill stays between you and your provider. To hear when each one is ready, tell [Ottu support](/resources/#contact).
+
+<UseCases>
+  <UseCase icon={mdiMessageProcessingOutline} title="Ottu Assist" href="/resources/#contact" cta="Coming soon">Ask about your payments, connectors and logs, or set up Apple Pay and Google Pay, inside your Ottu dashboard. Your team sees only its own conversations.</UseCase>
+  <UseCase icon={mdiRocketLaunchOutline} title="Ottu Launchpad" href="/resources/#contact" cta="Coming soon">For a business new to Ottu: answers its first questions, such as what Ottu offers and which payment methods fit, before it signs up.</UseCase>
+  <UseCase icon={mdiWhatsapp} title="Ottu's assistant on WhatsApp" href="/resources/#contact" cta="Coming soon, as a preview">Connect your business's WhatsApp number and ask Ottu's assistant from your phone.</UseCase>
+  <UseCase icon={mdiAccountGroupOutline} title="Your agents, working with Ottu's" href="/resources/#contact" cta="Coming soon">Your own agents hand a task to an Ottu agent over the Agent2Agent (A2A) protocol and get the result back.</UseCase>
+</UseCases>
+
+## FAQ {#faq}
+
+<FAQ>
+  <FAQItem question="Can I use my own model?">
+
+  Yes. The Ottu MCP has no model of its own: the agent runs on the model you choose, and calls Ottu's tools. Ottu's own agents, when they come, run on your own OpenAI or Anthropic API key, with the model you pick.
+
+  </FAQItem>
+  <FAQItem question="Can an agent make changes without asking me?">
+
+  Most AI tools ask before they call a tool, unless you switch that off. Keep it on for change tools. See [Access and safety](/ai/mcp/access/#stay-in-control).
+
+  </FAQItem>
+  <FAQItem question="Does it cost anything?">
+
+  No. The Ottu MCP is free. Your AI provider's charges are yours.
+
+  </FAQItem>
+</FAQ>
+
+## What's Next? {#whats-next}
+
+- [Connect your AI tool](/ai/mcp/#connect-your-ai-tool): ChatGPT, Claude, Claude Code, Codex CLI or Antigravity.
+- [Tools](/ai/mcp/tools/): what an agent can call.
+- [Access and safety](/ai/mcp/access/): what your AI tool can see and do, and API keys.

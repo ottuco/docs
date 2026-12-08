@@ -1,0 +1,308 @@
+---
+title: Tools
+sidebar_label: Tools
+description: "Every tool of the Ottu MCP: what it does, what to ask, and what it needs."
+hide_table_of_contents: true
+agent_prompt: ottu-mcp
+---
+
+import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
+import ChatExample from "@site/src/components/ChatExample";
+import FAQ, { FAQItem } from "@site/src/components/FAQ";
+
+# Tools
+
+These are the tools your AI tool can call once it is connected to the Ottu MCP. You don't call them yourself: ask in plain words and your AI tool picks the right one. Each tool answers with what your own dashboard user may see.
+
+**Read** tools only look. **Change** tools need your user to have the [permission](/ai/mcp/access/#permissions) for that change, and your AI tool asks you before each one while its approval prompts are on. Open a tool to see what to ask and what it needs.
+
+<EventList
+  example={
+    <ChatExample
+      client="Claude"
+      merchant="sandbox.ottu.net"
+      messages={[
+        { from: "you", text: "Find yesterday's failed payments over 100 KWD." },
+        { from: "tool", title: "Find payments", name: "find_payments", access: "read" },
+        {
+          from: "ai",
+          text: "Three payments over 100 KWD failed yesterday, all on KNET. Two customers paid on a second try.",
+          facts: [
+            ["Failed", "3"],
+            ["Paid later", "2"],
+          ],
+        },
+      ]}
+    />
+  }
+>
+<EventGroup title="Payments">
+<EventRow
+  id="find-payments"
+  title="Find payments"
+  name="find_payments"
+  when="Searches your payments by text, date, state, connector, currency or amount, newest first."
+  action="Read"
+>
+
+**Try asking:** "Show yesterday's failed KNET payments over 100 KWD."
+
+**Searches:** order number, customer email or phone, and reference. Each row says what, when, how much, which connector and what state.
+
+</EventRow>
+<EventRow
+  id="get-payment-details"
+  title="Get payment details"
+  name="get_payment_details"
+  when="Shows one payment in full: state, amount, customer, order and the connector's response."
+  action="Read"
+>
+
+**Try asking:** "What happened to order A-1001?"
+
+**Needs:** the order number or the session ID.
+
+</EventRow>
+<EventRow
+  id="summarize-payments"
+  title="Summarize payments"
+  name="get_payments_summary"
+  when="Totals by day, week or month: created, paid, failed, refunded and pending, the success rate, and each connector."
+  action="Read"
+  example={
+    <ChatExample
+      client="ChatGPT"
+      merchant="sandbox.ottu.net"
+      messages={[
+        { from: "you", text: "Compare this month with last month." },
+        { from: "tool", title: "Summarize payments", name: "get_payments_summary", access: "read" },
+        {
+          from: "ai",
+          text: "This month you were paid 8% more than last month, with a higher success rate.",
+          facts: [
+            ["This month", "184,220 KWD"],
+            ["Last month", "170,575 KWD"],
+          ],
+        },
+      ]}
+    />
+  }
+>
+
+**Try asking:** "Compare this month with last month." or "How did the last 6 months go?"
+
+**Good to know:** days follow your account's time zone. Paid includes captured, authorized and cash on delivery, shown apart.
+
+</EventRow>
+<EventRow
+  id="list-why-payments-failed"
+  title="List why payments failed"
+  name="get_payment_failure_reasons"
+  when="The most common reasons payments failed, per connector, over up to 31 days."
+  action="Read"
+>
+
+**Try asking:** "Why are card payments failing this week?"
+
+**Each reason** comes with how many times it happened and an example payment.
+
+</EventRow>
+<EventRow
+  id="get-payment-audit-trail"
+  title="Get a payment's audit trail"
+  name="get_payment_logs"
+  when="Every change to a payment: what changed, when, and who or what changed it."
+  action="Read"
+>
+
+**Try asking:** "Who refunded order A-1001, and when?"
+
+</EventRow>
+<EventRow
+  id="get-webhook-deliveries"
+  title="Get a payment's webhook deliveries"
+  name="get_webhook_notification_logs"
+  when="What Ottu sent to your webhook URL for a payment, and what your server answered."
+  action="Read"
+>
+
+**Try asking:** "Did our server get the webhook for order A-1001?"
+
+</EventRow>
+<EventRow
+  id="get-customer-message-logs"
+  title="Get customer message logs"
+  name="get_communication_logs"
+  when="The emails, SMS and WhatsApp messages sent to your customers, and any delivery errors."
+  action="Read"
+>
+
+**Try asking:** "Did the customer of order A-1001 get the payment link by SMS?"
+
+</EventRow>
+</EventGroup>
+
+<EventGroup title="Connectors and payment methods">
+<EventRow
+  id="list-checkout-payment-methods"
+  title="List checkout payment methods"
+  name="get_capabilities"
+  when="The payment methods your checkout can offer, by currency or feature."
+  action="Read"
+>
+
+**Try asking:** "Which payment methods can take KWD with a saved card?"
+
+**Needs:** permission to view the connector setup in the dashboard.
+
+</EventRow>
+<EventRow
+  id="list-connectors-by-country"
+  title="List connectors by country"
+  name="get_connector_capabilities"
+  when="Which connectors and banks Ottu works with in a country."
+  action="Read"
+>
+
+**Try asking:** "Which connectors does Ottu support in Saudi Arabia?"
+
+</EventRow>
+<EventRow
+  id="list-connector-setup-fields"
+  title="List connector setup fields"
+  name="get_connector_config_options"
+  when="The details a connector type needs before it can be set up."
+  action="Read"
+>
+
+**Try asking:** "What do we need from our bank to set up MPGS?"
+
+</EventRow>
+</EventGroup>
+
+<EventGroup title="Your team">
+<EventRow
+  id="check-access-to-payments"
+  title="Check access to payments"
+  name="check_payment_permissions"
+  when="What a user on your team may do with payments, and which connectors' payments they see."
+  action="Read"
+>
+
+**Try asking:** "Can sara@example.com refund payments?"
+
+**Needs:** the permission to check other users' access.
+
+</EventRow>
+</EventGroup>
+
+<EventGroup title="Changes">
+<EventRow
+  id="create-a-payment-link"
+  title="Create a payment link"
+  name="create_payment_link"
+  when="Creates a checkout link for an amount, ready to send to a customer."
+  action="Change"
+  example={
+    <ChatExample
+      client="Claude"
+      merchant="sandbox.ottu.net"
+      messages={[
+        { from: "you", text: "Create a 25 KWD payment link for Sara, sara@example.com." },
+        { from: "tool", title: "Create a payment link", name: "create_payment_link", access: "change" },
+        { from: "ai", text: "Done. Sara's link for 25.000 KWD is ready to send." },
+      ]}
+    />
+  }
+>
+
+**Try asking:** "Create a 25 KWD payment link for Sara, sara@example.com."
+
+**Needs:** permission to create that type of payment. The link reaches a real customer: check the amount before you allow it.
+
+</EventRow>
+<EventRow
+  id="payment-status-query"
+  title="Check a payment with its connector"
+  name="payment_status_query"
+  when="Runs a Payment Status Query (PSQ): asks the connector for the payment's real status and updates it in Ottu."
+  action="Change"
+>
+
+**Try asking:** "Order A-1001 shows expired, but the customer says they paid. Check it."
+
+**Limits:** three PSQs per payment: the first 10 minutes after the payment attempt, then 30 minutes apart. If the status changes, Ottu sends your webhook.
+
+</EventRow>
+<EventRow
+  id="resend-a-payment-webhook"
+  title="Resend a payment webhook"
+  name="retry_webhook_notification"
+  when="Sends a payment's webhook to your server again."
+  action="Change"
+>
+
+**Try asking:** "Our server was down this morning. Resend the webhook for order A-1001."
+
+**Limits:** a few resends per payment.
+
+</EventRow>
+<EventRow
+  id="restore-a-deleted-payment"
+  title="Restore a deleted payment"
+  name="restore_payment"
+  when="Brings back a paid payment that was deleted, with its invoice."
+  action="Change"
+>
+
+**Needs:** permission to restore that type of payment. Only paid payments can be restored.
+
+</EventRow>
+<EventRow
+  id="send-a-password-reset-email"
+  title="Send a password reset email"
+  name="get_direct_password_reset_link"
+  when="Emails a user on your team a link to set a new password."
+  action="Change"
+>
+
+**Needs:** permission to manage users. The password itself never changes until the user sets a new one.
+
+</EventRow>
+</EventGroup>
+
+<EventGroup title="Help">
+<EventRow
+  id="show-how-to-use-these-tools"
+  title="Show how to use these tools"
+  name="get_server_instructions"
+  when="How the tools work: dates, paging and errors. Your AI tool reads it by itself."
+  action="Read"
+/>
+</EventGroup>
+</EventList>
+
+## Need another tool? {#request-a-tool}
+
+Tell [Ottu support](/resources/#contact) what you want to ask or do from your AI tool. New tools appear on both addresses at once, with nothing to change on your side.
+
+## FAQ {#faq}
+
+<FAQ>
+  <FAQItem question="Why doesn't my AI tool list a tool from this page?">
+
+  Some tools need a permission your user doesn't have. Ask your account's admin.
+
+  </FAQItem>
+  <FAQItem question="Can it refund, capture or void a payment?">
+
+  No. No tool moves money. Refunds, captures and voids stay in the dashboard and the [Operations API](/developers/operations).
+
+  </FAQItem>
+</FAQ>
+
+## What's Next? {#whats-next}
+
+- [Access and safety](/ai/mcp/access/): what your AI tool can see and do.
+- [Ottu MCP](/ai/mcp/#connect-your-ai-tool): connect your AI tool.
+- [Agents](/ai/agents/): hand a task to an agent.
