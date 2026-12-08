@@ -2,6 +2,8 @@
 // its own in the "Build with AI" menu (src/components/PageActions) with
 // `agent_prompt: <topic>` in its front matter.
 import { AUTOPAY_PROMPT } from "./autopay";
+import { DOCS_MCP_PROMPT } from "./docs-mcp";
+import { OTTU_MCP_PROMPT } from "./ottu-mcp";
 import { WEBHOOKS_PROMPT } from "./webhooks";
 
 export const PROMPTS = {
@@ -12,6 +14,14 @@ export const PROMPTS = {
   autopay: {
     prompt: AUTOPAY_PROMPT,
     about: "For Claude Code, Cursor or Copilot: create, access from status, events, cancel, tests",
+  },
+  "ottu-mcp": {
+    prompt: OTTU_MCP_PROMPT,
+    about: "For Claude Code, Codex or Antigravity: add the Ottu MCP, sign in, check it works",
+  },
+  "docs-mcp": {
+    prompt: DOCS_MCP_PROMPT,
+    about: "For Claude Code, Codex, Cursor or VS Code: add the Ottu Docs MCP, or read llms.txt",
   },
 } as const;
 
