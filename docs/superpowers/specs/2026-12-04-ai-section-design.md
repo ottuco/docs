@@ -6,6 +6,10 @@ For Dacian's approval, 2026-12-04. Decisions carry who made them and when; "my c
 
 Merchants already ask Claude and ChatGPT about their business. The Ottu MCP lets those tools read a merchant's own payments with the merchant's own sign-in and permissions, and Ottu's address (`mcp.ottu.com`) is what Ottu will submit to the AI app directories. The docs must make it easy to start, show every tool, be honest about what an AI may do, and show that Ottu is ahead in the region: none of the Gulf players checked (Tap, Moyasar, HyperPay, PayTabs, MyFatoorah, Telr, Network International, Amazon Payment Services) documents an official MCP; most stop at `llms.txt`.
 
+## Review of 2026-12-08 (Dacian's video)
+
+Navbar "AI & Agents" with a sparkle; a "Connect your AI tool" sidebar link; chat examples that look like Claude, ChatGPT and a terminal, with tabs on the AI page; the AutoPay two-column layout and "Build with AI" header on every page; a merchant address card in place of the bare field; copyable sample questions; a Codex app tab; Ottu Assist and Ottu Launchpad on the Agents page; "Docs for AI tools" renamed the Ottu Docs MCP (`/ai/docs-mcp/`), with tabs per AI tool instead of the plugin's install menu. Plan: `~/.claude/plans/recursive-brewing-whisper-of-183df561-8d25-47aa-87f0-7bb2ce04ed11.md`.
+
 ## Goals, non-goals, anti-goals
 
 - **Goals:** a new top-level **AI** section after Business, for business users and developers alike (Dacian); connect a supported AI tool in a minute; list every tool, and say how to ask for a new one; compare the two addresses; say it is free and on every merchant; agents, including Ottu's own as coming soon.

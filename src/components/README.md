@@ -26,8 +26,9 @@ added here under a general name, not built for one page.
 | JSON or code in your own component | `ApiPanel` |
 | A screenshot that opens large on click | `ZoomImage` |
 | Two options compared, yes, no or a short label ("Coming soon") | `Comparison` |
-| A sample conversation with an AI tool | `ChatExample` |
+| A sample conversation with an AI tool, drawn the way Claude, ChatGPT or a terminal shows it (`clients` adds tabs to switch) | `ChatExample` |
 | A merchant ID the reader types once, filling every address on the page | `ValueInput` with `Value` / `ValueCode` (`PageValue/`) |
+| Sample questions or prompts, each with a copy button | `PromptList` |
 | Your own component with a right column | `SplitColumns` |
 
 ## What you get without doing anything
