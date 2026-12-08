@@ -8,7 +8,7 @@ Merchants already ask Claude and ChatGPT about their business. The Ottu MCP lets
 
 ## Review of 2026-12-08 (Dacian's video)
 
-Navbar "AI & Agents" with a sparkle; a "Connect your AI tool" sidebar link; chat examples that look like Claude, ChatGPT and a terminal, with tabs on the AI page; the AutoPay two-column layout and "Build with AI" header on every page; a merchant address card in place of the bare field; copyable sample questions; a Codex app tab; Ottu Assist and Ottu Launchpad on the Agents page; "Docs for AI tools" renamed the Ottu Docs MCP (`/ai/docs-mcp/`), with tabs per AI tool instead of the plugin's install menu. Plan: `~/.claude/plans/recursive-brewing-whisper-of-183df561-8d25-47aa-87f0-7bb2ce04ed11.md`.
+Navbar "AI & Agents" with a sparkle; a "Connect your AI tool" sidebar link; chat examples that look like Claude, ChatGPT and a terminal, with tabs on the AI page; the AutoPay two-column layout and "Build with AI" header on every page; a merchant address card in place of the bare field; copyable sample questions; ChatGPT desktop app steps in the ChatGPT tab (there is no separate Codex app: Codex is the CLI); Ottu Assist and Ottu Launchpad on the Agents page; "Docs for AI tools" renamed the Ottu Docs MCP (`/ai/docs-mcp/`), with tabs per AI tool instead of the plugin's install menu. Plan: `~/.claude/plans/recursive-brewing-whisper-of-183df561-8d25-47aa-87f0-7bb2ce04ed11.md`.
 
 ## Goals, non-goals, anti-goals
 
