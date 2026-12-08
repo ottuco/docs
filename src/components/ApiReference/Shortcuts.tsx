@@ -60,15 +60,18 @@ function groupEvents(
 export default function ApiShortcuts({
   endpoints = [],
   events = [],
+  eventsLabel = "Events",
   children,
 }: {
   endpoints?: ShortcutEndpoint[];
   events?: ShortcutEvent[];
+  /** The events tab's name, when its lines are not webhook events (the Ottu MCP's "Tools"). */
+  eventsLabel?: string;
   children?: React.ReactNode;
 }): React.JSX.Element {
   const tabs: [Tab, string][] = [];
   if (endpoints.length > 0) tabs.push(["endpoints", "Endpoints"]);
-  if (events.length > 0) tabs.push(["events", "Events"]);
+  if (events.length > 0) tabs.push(["events", eventsLabel]);
   const [picked, setTab] = useState<Tab>();
   const tab = picked ?? tabs[0]?.[0];
   if (!tab) return <ReferenceAside>{children}</ReferenceAside>;

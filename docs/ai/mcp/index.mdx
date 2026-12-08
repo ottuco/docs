@@ -14,10 +14,29 @@ import McpAddressesFlow from "@site/src/diagrams/flow/McpAddressesFlow";
 import { ValueInput, Value, ValueCode } from "@site/src/components/PageValue";
 import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
 import PromptList from "@site/src/components/PromptList";
+import ApiShortcuts from "@site/src/components/ApiReference/Shortcuts";
+import { ottuMcpTools } from "@site/src/data/ottu-mcp-tools";
 
 # Ottu MCP
 
+{/* The Tools box fills the right half beside the opening text, like AutoPay's Endpoints / Events box (Dacian, 8 Dec 2026). */}
+
+<ApiShortcuts events={ottuMcpTools} eventsLabel="Tools">
+
 The Ottu MCP lets an AI tool work with your Ottu account: find payments, total them, explain failures and make changes such as creating a payment link. You sign in once with your own dashboard user, and your AI tool can then do what that user can do in the dashboard, and nothing more. [MCP](https://modelcontextprotocol.io/) is the open standard that Claude, ChatGPT and agent frameworks use to call outside tools.
+
+It has 12 tools that read and 5 that make changes: the box lists them all, and each opens its entry on [Tools](/ai/mcp/tools/). To connect, use one of the two addresses below and follow [Connect your AI tool](#connect-your-ai-tool).
+
+<ReferenceCard title="Addresses">
+
+| | |
+|---|---|
+| Your merchant address | `https://{merchant_id}/b/mcp/` |
+| Ottu's address | `https://mcp.ottu.com/mcp` |
+
+</ReferenceCard>
+
+</ApiShortcuts>
 
 ## Two ways to connect {#two-ways-to-connect}
 
