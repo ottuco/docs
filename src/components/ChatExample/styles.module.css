@@ -1,16 +1,95 @@
-/* Colours are jobs from src/css/colors.css, so dark mode needs no rules here.
-   Classes are doubled where the page's `.markdown p` / `.markdown code` rules
+/* Three looks, one per AI tool: .claude, .chatgpt and .terminal set the
+   card's variables from the --client-* jobs in src/css/colors.css, so dark
+   mode needs no rules here. The tabs above the card are the docs' own.
+   Classes are doubled where the page's `.markdown p` / `.markdown ul` rules
    would otherwise win. */
 
 .figure {
   margin: 0;
 }
 
-.card {
+/* The docs' tabs, above the card: the AI tool to show. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.tab {
+  padding: 0.3rem 0.8rem;
   border: 1px solid var(--ottu-border);
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--ottu-bg-page);
+  color: var(--ottu-text-secondary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--ottu-text);
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--ottu-button);
+  background: var(--ottu-button);
+  color: var(--ottu-button-text);
+}
+
+.card {
+  --chat-bg: var(--ottu-bg-page);
+  --chat-text: var(--ottu-text);
+  --chat-muted: var(--ottu-text-secondary);
+  --chat-bubble: var(--ottu-bg-surface);
+  --chat-edge: var(--ottu-border);
+  --chat-font: var(--ifm-font-family-base);
+  --chat-answer-font: var(--chat-font);
+  border: 1px solid var(--chat-edge);
+  border-radius: 14px;
+  background: var(--chat-bg);
+  color: var(--chat-text);
+  font-family: var(--chat-font);
   overflow: hidden;
+}
+
+/* The page sets Poppins and charcoal on every `.markdown p`: text in the
+   card takes the tool's own font and colour instead. :where keeps this at two
+   classes, so the per-part rules below (.tool.tool, .you.you) still win. */
+.card.card :where(p, li, dt, dd) {
+  font-family: inherit;
+  color: inherit;
+}
+
+.claude {
+  --chat-bg: var(--client-claude-bg);
+  --chat-text: var(--client-claude-text);
+  --chat-muted: var(--client-claude-muted);
+  --chat-bubble: var(--client-claude-bubble);
+  --chat-edge: var(--client-claude-edge);
+  --chat-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Claude writes its answers in a serif. */
+  --chat-answer-font: "Tiempos Text", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+}
+
+.chatgpt {
+  --chat-bg: var(--client-chatgpt-bg);
+  --chat-text: var(--client-chatgpt-text);
+  --chat-muted: var(--client-chatgpt-muted);
+  --chat-bubble: var(--client-chatgpt-bubble);
+  --chat-edge: var(--client-chatgpt-edge);
+  --chat-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.terminal {
+  --chat-bg: var(--client-terminal-bg);
+  --chat-text: var(--client-terminal-text);
+  --chat-muted: var(--client-terminal-muted);
+  --chat-bubble: var(--client-terminal-prompt);
+  --chat-edge: var(--client-terminal-bg);
+  --chat-font: Menlo, "SF Mono", ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
 }
 
 .head {
@@ -18,21 +97,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--ottu-border);
-  font-size: 0.82rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--chat-edge);
+  font-size: 0.78rem;
+}
+
+.terminal .head {
+  border-bottom-color: var(--client-terminal-prompt);
 }
 
 .client {
   font-weight: 600;
-  color: var(--ottu-text);
 }
 
 .connected {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--ottu-text-secondary);
+  color: var(--chat-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -49,10 +131,15 @@
 .messages {
   list-style: none;
   margin: 0;
-  padding: 1.1rem 1rem 1.2rem;
+  padding: 1.1rem 1.1rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.9rem;
+}
+
+.terminal .messages {
+  gap: 0.35rem;
+  padding: 0.9rem 1rem 1.1rem;
 }
 
 /* The site gives every list item in a page a margin: the gap spaces these. */
@@ -80,89 +167,115 @@
   }
 }
 
+/* The question: a bubble on the right in Claude and ChatGPT, a prompt line
+   in a terminal. */
 .you.you {
   margin: 0 0 0 auto;
   max-width: 85%;
   width: fit-content;
-  padding: 0.6rem 0.85rem;
-  border-radius: 14px 14px 4px 14px;
-  background: var(--ottu-bg-surface);
-  color: var(--ottu-text);
+  padding: 0.6rem 0.95rem;
+  border-radius: 18px;
+  background: var(--chat-bubble);
+  color: var(--chat-text);
   line-height: 1.45;
 }
 
-.tool {
+.claude .you.you {
+  border-radius: 12px;
+}
+
+.terminal .you.you {
+  margin: 0;
+  max-width: none;
+  width: auto;
+  padding: 0.15rem 0.4rem;
+  border-radius: 2px;
+  line-height: 1.5;
+}
+
+.terminal .you::before {
+  content: "❯ ";
+  color: var(--chat-muted);
+}
+
+/* The tool call: one quiet line, as the tools show it folded. */
+.tool.tool {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.6rem;
-  border: 1px dashed var(--ottu-border);
-  border-radius: 10px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.35rem;
+  margin: 0;
   font-size: 0.85rem;
+  color: var(--chat-muted);
 }
 
-.mark {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 7px;
-  color: var(--ottu-brand);
-  background: var(--ottu-bg-surface);
+.terminal .tool.tool {
+  display: block;
+  padding-left: 1.2rem;
+  font-size: inherit;
 }
 
-.toolText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-  line-height: 1.3;
+.chevron {
+  font-size: 1.1em;
+  line-height: 1;
 }
 
-.toolTitle {
-  color: var(--ottu-text);
-  font-weight: 600;
+.allowed {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--chat-edge);
+  border-radius: 999px;
+  font-size: 0.75rem;
 }
 
-.toolName.toolName {
+.terminal .allowed {
+  margin: 0;
   padding: 0;
   border: 0;
-  box-shadow: none;
-  background: none;
-  font-size: 0.75rem;
-  color: var(--ottu-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: inherit;
 }
 
-.access {
-  flex: none;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid var(--ottu-border);
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ottu-text-secondary);
-}
-
-.change {
-  border-color: var(--ottu-warning);
-  /* Orange text is under AA at this size: the border carries the colour. */
-  color: var(--ottu-text);
-}
-
+/* The answer. */
 .ai {
-  color: var(--ottu-text);
-  line-height: 1.5;
+  font-family: var(--chat-answer-font);
+  line-height: 1.55;
 }
 
 .ai > p {
   margin: 0;
 }
 
+.claude .ai {
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.terminal .ai > p {
+  font-weight: 700;
+  padding-left: 1.2rem;
+  text-indent: -1.2rem;
+}
+
+.terminal .ai > p::before {
+  content: "● ";
+  display: inline-block;
+  width: 1.2rem;
+  text-indent: 0;
+}
+
+/* Claude: the facts as a short bulleted list, as it writes them. */
+.factList.factList {
+  margin: 0.55rem 0 0;
+  padding-left: 1.3rem;
+  list-style: disc;
+}
+
+.factList.factList > li {
+  margin: 0.15rem 0;
+  list-style: inherit;
+}
+
+/* ChatGPT: the facts as cards. */
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
@@ -171,24 +284,55 @@
 }
 
 .fact {
-  padding: 0.55rem 0.7rem;
-  border-radius: 10px;
-  background: var(--ottu-bg-surface);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--chat-edge);
+  border-radius: 12px;
 }
 
 .fact dt {
   font-size: 0.75rem;
   font-weight: 400;
-  /* Charcoal: the secondary grey on the surface grey is under AA at this size. */
-  color: var(--ottu-text);
+  color: var(--chat-text);
 }
 
 .fact dd {
   margin: 0.1rem 0 0;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--ottu-text);
+}
+
+/* A terminal: the facts as a boxed table. */
+.terminal .facts {
+  display: inline-grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  gap: 0;
+  margin: 0.5rem 0 0 1.2rem;
+  border: 1px solid var(--chat-muted);
+}
+
+.terminal .fact {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.terminal .fact + .fact {
+  border-left: 1px solid var(--chat-muted);
+}
+
+.terminal .fact dt,
+.terminal .fact dd {
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.terminal .fact dt {
+  border-bottom: 1px solid var(--chat-muted);
 }
 
 .caption {

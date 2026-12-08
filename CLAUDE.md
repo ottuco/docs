@@ -313,7 +313,7 @@ Every colour on the site is a job in **`src/css/colors.css`**: the Ottu brand pa
 - **Red** `#ED2833` for errors and DELETE; **deep pink** `#C2477F` (`--ottu-accent`) for Beta/New badges and PUT labels; **green** `#15803D` for success.
 - **Code:** the charcoal `#302F37` panel in both modes (`src/css/brand-code.css`, `--ottu-code-*`), orange keys, no green.
 - **A colour that is missing** comes from the website's palette (the list at the top of `colors.css`) and is added to `colors.css` as a new job with light and dark values, never written into a component.
-- **Exceptions:** Mermaid diagrams keep their own blue (rules below), third-party logos keep their colours, the Checkout SDK embed keeps its own theme (`src/utils/checkoutSdk.ts`), and neutral black shadows and image overlays may stay `rgba` black.
+- **Exceptions:** Mermaid diagrams keep their own blue (rules below), third-party logos keep their colours, `ChatExample`'s AI tool looks (Claude, ChatGPT, terminal) keep the tool's own colours as `--client-*` jobs in `colors.css`, the Checkout SDK embed keeps its own theme (`src/utils/checkoutSdk.ts`), and neutral black shadows and image overlays may stay `rgba` black.
 
 ## Diagrams
 

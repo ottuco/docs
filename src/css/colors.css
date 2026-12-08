@@ -55,6 +55,24 @@
   --ottu-panel-muted: #b3b3b3;
   --ottu-panel-edge: var(--ottu-border);
 
+  /* The AI tools' own looks, for ChatExample only: a sample chat looks like
+     the tool it happens in (Dacian, 8 Dec 2026). The one exception to the
+     brand palette besides logos; the terminal look is our own code panel. */
+  --client-claude-bg: #faf9f5;
+  --client-claude-text: #141413;
+  --client-claude-muted: #6b6a64;
+  --client-claude-bubble: #f0eee6;
+  --client-claude-edge: #e8e6dc;
+  --client-chatgpt-bg: #ffffff;
+  --client-chatgpt-text: #0d0d0d;
+  --client-chatgpt-muted: #5d5d5d;
+  --client-chatgpt-bubble: #f4f4f4;
+  --client-chatgpt-edge: #e5e5e5;
+  --client-terminal-bg: var(--ottu-panel);
+  --client-terminal-text: #e8e8ea;
+  --client-terminal-muted: #a9a8b1;
+  --client-terminal-prompt: #3e3d46;
+
   /* Infima, mapped to the jobs above. Its primary is the website's primary:
      blue. */
   --ifm-color-primary: var(--ottu-link);
@@ -117,6 +135,17 @@ html[data-theme="dark"] {
   --ottu-accent: #f093bc;
 
   --ifm-color-emphasis-500: #4a4f57;
+
+  --client-claude-bg: #262624;
+  --client-claude-text: #faf9f5;
+  --client-claude-muted: #a6a39a;
+  --client-claude-bubble: #141413;
+  --client-claude-edge: #3d3d3a;
+  --client-chatgpt-bg: #212121;
+  --client-chatgpt-text: #ececec;
+  --client-chatgpt-muted: #afafaf;
+  --client-chatgpt-bubble: #303030;
+  --client-chatgpt-edge: #3a3a3a;
 }
 
 /* Keyboard focus, everywhere. */
