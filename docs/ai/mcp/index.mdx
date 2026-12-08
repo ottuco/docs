@@ -12,6 +12,7 @@ import Comparison from "@site/src/components/Comparison";
 import FAQ, { FAQItem } from "@site/src/components/FAQ";
 import McpAddressesFlow from "@site/src/diagrams/flow/McpAddressesFlow";
 import { ValueInput, Value, ValueCode } from "@site/src/components/PageValue";
+import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
 
 # Ottu MCP
 
@@ -42,22 +43,56 @@ The same tools answer on two addresses. Use your merchant address if you work wi
 
 ### Your merchant address {#your-merchant-address}
 
-Your merchant ID is your Ottu domain: the address of your dashboard without `https://`, for example `sandbox.ottu.net`. Type it here and every address and command on this page uses it:
+<ReferenceAside>
+
+<ReferenceCard title="Your merchant address">
 
 <ValueInput
   name="merchant_id"
-  label="Your merchant ID"
+  label="Your dashboard address"
   example="sandbox.ottu.net"
-  hint="Kept in this browser only."
+  hint="Kept in this browser only. Every command on this page uses it."
 />
 
-Your address is <Value name="merchant_id" template="https://{merchant_id}/b/mcp/" />. It reaches that one merchant. You sign in on your merchant's own sign-in page, the same one as your dashboard. Some AI tools ask for an OAuth client ID: it is `connect-mcp`, and there is no client secret.
+<ValueCode language="text" title="Ottu MCP address" template="https://{merchant_id}/b/mcp/" />
+
+```text title="OAuth client ID, if your AI tool asks"
+connect-mcp
+```
+
+</ReferenceCard>
+
+Your merchant address is your dashboard's address with `/b/mcp/` at the end, for example `https://sandbox.ottu.net/b/mcp/`. It reaches that one merchant, and you sign in on your merchant's own sign-in page, the same one as your dashboard.
+
+Type your dashboard address in the card, without `https://`, and every address and command on this page fills in with it. Your dashboard address is also your merchant ID.
+
+Some AI tools ask for an OAuth client ID: it is `connect-mcp`, and there is no client secret.
+
+</ReferenceAside>
 
 ### Ottu's address {#ottus-address}
 
+<ReferenceAside>
+
+<ReferenceCard title="Ottu's address">
+
+```text
+https://mcp.ottu.com/mcp
+```
+
+| | |
+|---|---|
+| Works with | ChatGPT, Claude, Claude Code |
+| Reads | Yes |
+| Makes changes | Coming soon |
+
+</ReferenceCard>
+
 `https://mcp.ottu.com/mcp` is one address for every Ottu merchant. When you connect, you type the merchant ID you want, then sign in on that merchant's own sign-in page. One connection reaches one merchant: to reach another, add the address again under another name, such as "Ottu Kuwait" and "Ottu Saudi". Several merchants in one connection is coming soon.
 
-Through Ottu's address, connections read only for now, and it works with ChatGPT, Claude and Claude Code. To make changes, or to connect Codex CLI or Antigravity, use your merchant address.
+Through Ottu's address, connections read only for now, and it works with ChatGPT, Claude and Claude Code. To make changes, or to connect Codex or Antigravity, use your merchant address.
+
+</ReferenceAside>
 
 ## Connect your AI tool {#connect-your-ai-tool}
 
