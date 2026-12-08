@@ -1,4 +1,4 @@
-/* Three looks, one per AI tool: .claude, .chatgpt and .terminal set the
+/* Four looks, one per AI tool: .claude, .chatgpt, .antigravity and .terminal set the
    card's variables from the --client-* jobs in src/css/colors.css, so dark
    mode needs no rules here. The tabs above the card are the docs' own.
    Classes are doubled where the page's `.markdown p` / `.markdown ul` rules
@@ -36,6 +36,38 @@
   border-color: var(--ottu-button);
   background: var(--ottu-button);
   color: var(--ottu-button-text);
+}
+
+/* Every look sits in the same cell: the stack takes the tallest one's
+   height, so switching never moves the page below. Only the chosen look is
+   visible; the switch is a short cross-fade. */
+.stack {
+  display: grid;
+}
+
+.stack > .card {
+  grid-area: 1 / 1;
+}
+
+.behind {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 250ms ease,
+    visibility 0s linear 250ms;
+}
+
+.shown {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 250ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .behind,
+  .shown {
+    transition: none;
+  }
 }
 
 .card {
@@ -80,6 +112,17 @@
   --chat-bubble: var(--client-chatgpt-bubble);
   --chat-edge: var(--client-chatgpt-edge);
   --chat-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+/* Google Antigravity's agent panel: plain page, Google's sans, tool calls as
+   "tool· ottu" lines. */
+.antigravity {
+  --chat-bg: var(--client-antigravity-bg);
+  --chat-text: var(--client-antigravity-text);
+  --chat-muted: var(--client-antigravity-muted);
+  --chat-bubble: var(--client-antigravity-bubble);
+  --chat-edge: var(--client-antigravity-edge);
+  --chat-font: "Google Sans Text", "Google Sans", Roboto, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .terminal {
@@ -134,11 +177,13 @@
   padding: 1.1rem 1.1rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.75rem;
+  line-height: 1.5;
 }
 
 .terminal .messages {
-  gap: 0.35rem;
+  gap: 0.4rem;
+  line-height: 1.45;
   padding: 0.9rem 1rem 1.1rem;
 }
 
@@ -177,7 +222,7 @@
   border-radius: 18px;
   background: var(--chat-bubble);
   color: var(--chat-text);
-  line-height: 1.45;
+  line-height: inherit;
 }
 
 .claude .you.you {
@@ -190,7 +235,10 @@
   width: auto;
   padding: 0.15rem 0.4rem;
   border-radius: 2px;
-  line-height: 1.5;
+}
+
+.antigravity .you.you {
+  border-radius: 12px;
 }
 
 .terminal .you::before {
@@ -238,7 +286,6 @@
 /* The answer. */
 .ai {
   font-family: var(--chat-answer-font);
-  line-height: 1.55;
 }
 
 .ai > p {
@@ -247,7 +294,6 @@
 
 .claude .ai {
   font-size: 1.02rem;
-  line-height: 1.6;
 }
 
 .terminal .ai > p {
@@ -271,14 +317,14 @@
 }
 
 .factList.factList > li {
-  margin: 0.15rem 0;
+  margin: 0.1rem 0;
   list-style: inherit;
 }
 
 /* ChatGPT: the facts as cards. */
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
   gap: 0.5rem;
   margin: 0.75rem 0 0;
 }
@@ -296,8 +342,9 @@
 }
 
 .fact dd {
-  margin: 0.1rem 0 0;
-  font-size: 1.1rem;
+  margin: 0.15rem 0 0;
+  font-size: 1rem;
+  line-height: 1.25;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

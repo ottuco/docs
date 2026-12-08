@@ -15,9 +15,11 @@
 //   />
 //
 // Each AI tool has its own look (Dacian, 8 Dec 2026): Claude's warm page and
-// serif answers, ChatGPT's white page and answer cards, and a terminal for
-// Claude Code, Codex and Antigravity's CLI. With `clients`, a row of tabs
-// above the card switches the look of the same conversation.
+// serif answers, ChatGPT's white page and answer cards, Antigravity's agent
+// panel, and a terminal for Claude Code and Codex CLI. With `clients`, a row
+// of tabs above the card switches the look of the same conversation. Every
+// look stays in the page, stacked in one cell, so the card keeps the height of
+// the tallest and nothing below it moves when the reader switches.
 //
 // The messages appear one after another once, as the page loads. Nothing
 // moves with reduced motion, and without scripting (print) the conversation is
@@ -40,18 +42,20 @@ export type ChatMessage =
       access: "read" | "change";
     };
 
-type Look = "claude" | "chatgpt" | "terminal";
+type Look = "claude" | "chatgpt" | "antigravity" | "terminal";
 
-/** Which look an AI tool gets: Claude and ChatGPT their own, the rest a terminal. */
+/** Which look an AI tool gets: Claude, ChatGPT and Antigravity their own, the rest a terminal. */
 function lookOf(client: string): Look {
   if (client === "Claude") return "claude";
   if (client === "ChatGPT") return "chatgpt";
+  if (client === "Antigravity" || client === "Google Antigravity") return "antigravity";
   return "terminal";
 }
 
 const LOOK_CLASS: Record<Look, string> = {
   claude: styles.claude,
   chatgpt: styles.chatgpt,
+  antigravity: styles.antigravity,
   terminal: styles.terminal,
 };
 
@@ -63,6 +67,18 @@ function Tool({ message, look }: { message: Extract<ChatMessage, { from: "tool" 
         <span className={styles.speaker}>Tool call: </span>
         Called ottu{message.name ? ` (${message.name})` : ""}
         {allowed && <span className={styles.allowed}> · you allowed it</span>}
+      </p>
+    );
+  }
+  if (look === "antigravity") {
+    return (
+      <p className={styles.tool}>
+        <span className={styles.speaker}>Tool call: </span>
+        {message.name ?? message.title}· ottu
+        <span className={styles.chevron} aria-hidden="true">
+          ›
+        </span>
+        {allowed && <span className={styles.allowed}>You allowed it</span>}
       </p>
     );
   }
@@ -86,7 +102,7 @@ function Answer({ message, look, client }: { message: Extract<ChatMessage, { fro
         <span className={styles.speaker}>{client}: </span>
         {message.text}
       </p>
-      {facts.length > 0 && look === "claude" && (
+      {facts.length > 0 && (look === "claude" || look === "antigravity") && (
         <ul className={styles.factList}>
           {facts.map(([label, value]) => (
             <li key={label}>
@@ -95,7 +111,7 @@ function Answer({ message, look, client }: { message: Extract<ChatMessage, { fro
           ))}
         </ul>
       )}
-      {facts.length > 0 && look !== "claude" && (
+      {facts.length > 0 && (look === "chatgpt" || look === "terminal") && (
         <dl className={styles.facts}>
           {facts.map(([label, value]) => (
             <div key={label} className={styles.fact}>
@@ -143,8 +159,6 @@ export default function ChatExample({
   const [index, setIndex] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
-  const current = names[index] ?? names[0];
-  const look = lookOf(current);
 
   // Arrow keys move between the tabs, as the ARIA tabs pattern expects.
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -180,25 +194,34 @@ export default function ChatExample({
           ))}
         </div>
       )}
-      <div
-        className={`${styles.card} ${LOOK_CLASS[look]}`}
-        id={`${id}-panel`}
-        {...(names.length > 1 ? { role: "tabpanel", "aria-labelledby": `${id}-tab-${index}` } : {})}
-      >
-        <div className={styles.head}>
-          <span className={styles.client}>{current}</span>
-          <span className={styles.connected}>
-            <span className={styles.dot} aria-hidden="true" />
-            Connected to {merchant}
-          </span>
-        </div>
-        <ol className={styles.messages} aria-label={`Conversation in ${current}`}>
-          {messages.map((message, i) => (
-            <li key={i} className={styles.step} style={{ "--chat-step": i } as React.CSSProperties}>
-              <Message message={message} look={look} client={current} />
-            </li>
-          ))}
-        </ol>
+      <div className={styles.stack}>
+        {names.map((name, i) => {
+          const shown = i === index;
+          return (
+            <div
+              key={name}
+              className={`${styles.card} ${LOOK_CLASS[lookOf(name)]} ${shown ? styles.shown : styles.behind}`}
+              id={shown ? `${id}-panel` : undefined}
+              aria-hidden={shown ? undefined : true}
+              {...(shown && names.length > 1 ? { role: "tabpanel", "aria-labelledby": `${id}-tab-${index}` } : {})}
+            >
+              <div className={styles.head}>
+                <span className={styles.client}>{name}</span>
+                <span className={styles.connected}>
+                  <span className={styles.dot} aria-hidden="true" />
+                  Connected to {merchant}
+                </span>
+              </div>
+              <ol className={styles.messages} aria-label={`Conversation in ${name}`}>
+                {messages.map((message, m) => (
+                  <li key={m} className={styles.step} style={{ "--chat-step": m } as React.CSSProperties}>
+                    <Message message={message} look={lookOf(name)} client={name} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          );
+        })}
       </div>
       {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
     </figure>
