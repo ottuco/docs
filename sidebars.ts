@@ -1336,7 +1336,8 @@ const sidebars: SidebarsConfig = {
       collapsible: false,
       items: [
         // The setup tabs, one click from anywhere in the section (Dacian, 8 Dec 2026).
-        { type: "link", label: "Connect your AI tool", href: "/ai/mcp/#connect-your-ai-tool" },
+        // sidebar-connect: not highlighted as the current page on /ai/mcp/ (src/css/custom.css).
+        { type: "link", label: "Connect your AI tool", href: "/ai/mcp/#connect-your-ai-tool", className: "sidebar-connect" },
         {
           type: "category",
           label: "Ottu MCP",

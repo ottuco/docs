@@ -13,6 +13,7 @@ import FAQ, { FAQItem } from "@site/src/components/FAQ";
 import McpAddressesFlow from "@site/src/diagrams/flow/McpAddressesFlow";
 import { ValueInput, Value, ValueCode } from "@site/src/components/PageValue";
 import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
+import PromptList from "@site/src/components/PromptList";
 
 # Ottu MCP
 
@@ -397,13 +398,33 @@ Ottu connects only the AI tools above. To use another AI tool, or an agent of yo
 
 ## What to ask first {#what-to-ask}
 
-- "How much did we take today, by connector?"
-- "Find yesterday's failed payments over 100 KWD."
-- "Why are card payments failing this week?"
-- "What happened to order A-1001? Did our server get the webhook?"
-- "Compare this month with last month."
+<ReferenceAside>
+
+<ReferenceCard title="Point your AI tool at Ottu">
+
+| | |
+|---|---|
+| ChatGPT | Type **@Ottu**, then your question |
+| Claude | Switch Ottu on in the chat, or start with "Using Ottu:" |
+| Claude Code, Codex, Antigravity | Just ask |
+
+</ReferenceCard>
+
+Copy a question into your AI tool to try it. Each one uses only read tools, so nothing changes.
+
+<PromptList
+  items={[
+    "How much did we take today, by connector?",
+    "Find yesterday's failed payments over 100 KWD.",
+    "Why are card payments failing this week?",
+    "What happened to order A-1001? Did our server get the webhook?",
+    "Compare this month with last month.",
+  ]}
+/>
 
 Every tool and what it needs: [Tools](/ai/mcp/tools/).
+
+</ReferenceAside>
 
 ## FAQ {#faq}
 
