@@ -337,6 +337,23 @@ html {
   background: var(--ifm-menu-color-background-hover) !important;
 }
 
+/* AI pages: a tab's content fades in instead of swapping at once, so
+   switching between AI tools reads as one calm change (Dacian, 8 Dec 2026). */
+@media (prefers-reduced-motion: no-preference) {
+  html[class*="docs-doc-id-ai/"] .tabs-container [role="tabpanel"]:not([hidden]) {
+    animation: ai-tab-in 300ms ease-out both;
+  }
+}
+
+@keyframes ai-tab-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* ================================
    NAVBAR RESPONSIVE FIXES
    ================================ */
