@@ -364,10 +364,10 @@ html {
     flex: 0 1 auto;
   }
 
-  /* MCP button keeps its size.
+  /* Right-side items keep their size.
      !important is required: the search plugin loads its own CSS after custom.css
      and sets position:absolute on its CSS-module class (.navbarSearchContainer_*),
-     which would otherwise win the cascade and overlay the MCP button. */
+     which would otherwise win the cascade and overlay the items next to it. */
   .navbar__items--right > * {
     flex-shrink: 0;
     position: static !important;
@@ -378,7 +378,7 @@ html {
     display: none;
   }
 
-  /* Swap order: search first (left), MCP last (right) */
+  /* Search first (left) */
   .navbar__search {
     position: static !important;
     flex-shrink: 1;
@@ -387,12 +387,8 @@ html {
     order: -1;
   }
 
-  .mcp-install-dropdown {
-    order: 10;
-  }
-
   /* Override Infima's 9rem (144px) width — too wide for mobile.
-     Use a fluid width that leaves room for hamburger + logo + MCP. */
+     Use a fluid width that leaves room for hamburger + logo. */
   .navbar__search-input {
     width: 2rem; /* collapsed by default (matches search plugin) */
   }
@@ -416,36 +412,9 @@ html {
     align-items: center;
   }
 
-  /* Add breathing room between MCP button and adjacent links */
-  .mcp-install-dropdown {
-    margin-right: 0.25rem;
-  }
-
   /* Consistent left margin before search to separate it from theme toggle */
   .navbar__search {
     margin-left: 0.5rem;
-  }
-}
-
-/* ≥400px: MCP button shows icon + label */
-@media (min-width: 400px) {
-  .mcp-install-dropdown__button {
-    font-size: inherit;
-    padding: 6px 12px;
-    line-height: inherit;
-  }
-}
-
-/* <400px: MCP button shows icon only — hide label text, keep SVG */
-@media (max-width: 399px) {
-  .mcp-install-dropdown__button {
-    font-size: 0;
-    padding: 6px 8px;
-    line-height: 0;
-  }
-  .mcp-install-dropdown__button svg {
-    width: 18px;
-    height: 18px;
   }
 }
 
@@ -455,65 +424,6 @@ html {
   visibility: hidden;
   pointer-events: none;
 }
-
-/* ================================
-   MCP DROPDOWN RESPONSIVE FIXES
-   ================================ */
-
-/* The plugin injects width:520px as inline <style> — override it so the
-   dropdown never overflows the viewport on narrow screens.
-   With Infima's .dropdown--right, the menu's right edge aligns with the
-   button's right edge and extends leftward; capping the width keeps it
-   within the viewport. */
-.mcp-install-dropdown__menu {
-  width: min(520px, calc(100vw - 1rem)) !important;
-  max-width: calc(100vw - 1rem) !important;
-  box-sizing: border-box;
-}
-
-/* Inside the mobile sidebar: switch to static layout so the dropdown
-   flows inline within the sidebar panel instead of escaping it absolutely.
-   Replace Infima's visibility/opacity/transform toggle with a max-height
-   collapse so the button still controls open/closed state. */
-.navbar-sidebar .mcp-install-dropdown {
-  position: static;
-  display: block;
-  width: 100%;
-}
-
-/* Base (collapsed) — override Infima's visibility mechanism entirely */
-.navbar-sidebar .mcp-install-dropdown__menu {
-  position: static !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-shadow: none;
-  border-radius: var(--ifm-global-radius);
-  transform: none !important;
-  /* Force visible so Infima's hidden state doesn't fight us */
-  visibility: visible !important;
-  opacity: 1 !important;
-  /* Height-based collapse owns the show/hide instead */
-  max-height: 0;
-  overflow: hidden;
-  margin-top: 0;
-  pointer-events: none;
-  transition:
-    max-height 0.2s ease,
-    margin-top 0.15s ease;
-}
-
-/* Expanded — only when dropdown--show is present */
-.navbar-sidebar .dropdown--show .mcp-install-dropdown__menu {
-  max-height: 800px;
-  overflow-y: auto;
-  margin-top: 0.5rem;
-  pointer-events: all;
-  border: 1px solid var(--ifm-toc-border-color);
-}
-
-/* ================================
-   END MCP DROPDOWN RESPONSIVE FIXES
-   ================================ */
 
 /* ================================
    END NAVBAR RESPONSIVE FIXES
