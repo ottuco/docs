@@ -131,7 +131,6 @@ To activate these, uncomment the relevant sections in `custom.css`.
 | Component | Path | Purpose |
 |-----------|------|---------|
 | `HomepageFeatures` | `src/components/HomepageFeatures/index.tsx` | 3-column feature grid on homepage |
-| `McpButton` | `src/components/McpButton.tsx` | Ottu Docs MCP install menu (on `/ai/docs-for-ai/`) |
 | `ApiDocEmbed` | `src/components/ApiDocEmbed.tsx` | Embeds auto-generated API docs inline |
 | `Schema` | `src/theme/Schema/index.tsx` | OpenAPI schema renderer with deep linking |
 | `SchemaItem` | `src/theme/SchemaItem/index.tsx` | Leaf property renderer with anchors |

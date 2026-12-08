@@ -124,12 +124,14 @@ const config: Config = {
           label: "Business",
         },
         {
-          // The AI section (Ottu MCP, agents, docs for AI tools). It replaced the
-          // top-bar "MCP" button; the Ottu Docs MCP install menu is on /ai/docs-for-ai/.
+          // The AI section (Ottu MCP, agents, Ottu Docs MCP). It replaced the
+          // top-bar "MCP" button; the Ottu Docs MCP setup is on /ai/docs-mcp/.
+          // navbar-ai adds the sparkle icon (src/css/custom.css).
           type: "docSidebar",
           sidebarId: "aiSidebar",
           position: "left",
-          label: "AI",
+          label: "AI & Agents",
+          className: "navbar-ai",
         },
         {
           href: "https://github.com/ottuco",

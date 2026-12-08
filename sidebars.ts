@@ -1331,10 +1331,12 @@ const sidebars: SidebarsConfig = {
   aiSidebar: [
     {
       type: "category",
-      label: "AI",
+      label: "AI & Agents",
       link: { type: "doc", id: "ai/index" },
       collapsible: false,
       items: [
+        // The setup tabs, one click from anywhere in the section (Dacian, 8 Dec 2026).
+        { type: "link", label: "Connect your AI tool", href: "/ai/mcp/#connect-your-ai-tool" },
         {
           type: "category",
           label: "Ottu MCP",
@@ -1346,7 +1348,7 @@ const sidebars: SidebarsConfig = {
           ],
         },
         { type: "doc", id: "ai/agents", label: "Agents" },
-        { type: "doc", id: "ai/docs-for-ai", label: "Docs for AI tools" },
+        { type: "doc", id: "ai/docs-mcp", label: "Ottu Docs MCP" },
       ],
     },
   ],
