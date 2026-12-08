@@ -48,7 +48,7 @@ const lanes: StoryLane[] = [
     chip: "Ottu's part",
     chipOrder: 1,
     about: {
-      does: "Checks who is asking, applies that user's dashboard permissions, runs the tool on live data and answers.",
+      does: "Checks who is asking, applies that user's permissions, runs the tool on live data and answers.",
       relies: "Nothing from you beyond the sign-in: no code, no server.",
     },
   },
