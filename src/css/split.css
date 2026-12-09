@@ -10,8 +10,8 @@ html[class*="docs-doc-id-ai/"] {
 }
 
 /* Reading width: on these pages, prose outside a split takes the left column's
-   width on desktop; diagrams, tables, code and the API reference stay full
-   width. To use it on another page, add its doc id to the list. A page that
+   width on desktop; diagrams, tables, code, the API reference and a
+   `.doc-wide` list (<UseCases wide>) stay full width. To use it on another page, add its doc id to the list. A page that
    renders through the OpenAPI theme's ApiItem nests its content in
    .row > .col.markdown. */
 @media (min-width: 997px) {
@@ -29,7 +29,7 @@ html[class*="docs-doc-id-ai/"] {
       [class~="docs-doc-id-ai/docs-mcp"]
     )
     :is(.theme-doc-markdown, .theme-doc-markdown > .row > .col.markdown)
-    > :is(p, ul, ol, blockquote, .theme-admonition) {
+    > :is(p, ul:not(.doc-wide), ol, blockquote, .theme-admonition) {
     max-width: calc((100% - var(--doc-split-gap)) * 0.55);
   }
 }

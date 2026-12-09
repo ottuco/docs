@@ -29,6 +29,9 @@
 
   /* Blue: links, selected menu item, active tab, step numbers, buttons. */
   --ottu-link: #1983bc;
+  /* A link under the pointer: the link blue, lighter, with an underline, as
+     the old orange links did (Dacian, 9 Dec 2026, #161111 R29). */
+  --ottu-link-hover: color-mix(in srgb, var(--ottu-link) 70%, #ffffff);
   --ottu-selected: rgba(25, 131, 188, 0.1); /* selected menu item fill */
   --ottu-focus: var(--ottu-link);
 
@@ -98,7 +101,7 @@
   --ifm-heading-color: var(--ottu-text);
   --ifm-font-color-secondary: var(--ottu-text-secondary);
   --ifm-link-color: var(--ottu-link);
-  --ifm-link-hover-color: var(--ottu-link);
+  --ifm-link-hover-color: var(--ottu-link-hover);
   --ifm-global-border-color: var(--ottu-border);
   --ifm-code-background: var(--ottu-bg-surface);
   --ifm-code-color: var(--ottu-text);

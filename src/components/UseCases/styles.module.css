@@ -8,6 +8,31 @@
   list-style: none;
 }
 
+/* Wide: four to a row across the page, the last row centred. Flex, not
+   grid, so a short last row can sit in the middle. */
+.grid.wide {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.grid.wide > .item {
+  flex: 0 0 calc((100% - 3 * 12px) / 4);
+  min-width: 0;
+}
+
+@media (max-width: 996px) {
+  .grid.wide > .item {
+    flex-basis: calc((100% - 12px) / 2);
+  }
+}
+
+@media (max-width: 560px) {
+  .grid.wide > .item {
+    flex-basis: 100%;
+  }
+}
+
 /* Beats the docs' `.markdown li + li` spacing. */
 .grid > .item,
 .grid > .item + .item {

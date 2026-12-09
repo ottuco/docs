@@ -242,12 +242,25 @@
   color: var(--ottu-link);
 }
 
-/* Both tabs share one grid cell, so the box is as tall as the longer one and
-   never jumps when the reader switches; past the cap it scrolls inside
-   (#161111 R21). The cap fits seven endpoints. */
+/* Both tabs share one grid cell, so the box never jumps when the reader
+   switches. The endpoints always show in full, with no scroll, and set the
+   height; the events tab fills that height and scrolls inside it (Dacian's
+   final review, #161111 R28). A box with one tab caps it at 408px. */
 .shortcutsPanels {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.shortcutsList.shortcutsGrid {
+  max-height: none;
+  overflow: visible;
+}
+
+.shortcutsPanels > .shortcutsFollow {
+  position: absolute;
+  inset: 0;
+  max-height: none;
 }
 
 .shortcutsPanels > .shortcutsList {

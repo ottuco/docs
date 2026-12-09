@@ -68,21 +68,28 @@ html {
   color: var(--ifm-link-hover-color);
 }
 
-/* A link in running text looks like the website's: text colour with a blue
-   underline (new.ottu.com). Markdown links have no class; a component's own
-   links (rows, cards, buttons) keep their look. */
+/* A link in running text is blue, with no underline. On hover and keyboard
+   focus it turns a lighter blue and gets its underline, as the old orange
+   links did (Dacian's final AutoPay review, #161111 R29: underlines on every
+   link made the page "look like a Christmas tree"; on the whole platform).
+   The blue alone sets a link apart from the charcoal text. Markdown links
+   have no class; a component's own links (rows, cards, buttons) keep their
+   look. Notes (`.alert`) would underline theirs and colour them like their
+   text, so they get the same rule. */
 .markdown :is(p, li, td, th, dd, blockquote) > a:is(:not([class]), [class=""]),
 .markdown :is(p, li, td, th, dd, blockquote) > strong > a:is(:not([class]), [class=""]) {
-  color: var(--ottu-text);
-  text-decoration: underline;
-  text-decoration-color: var(--ottu-link);
+  --ifm-link-color: var(--ottu-link);
+  --ifm-link-hover-color: var(--ottu-link-hover);
+  color: var(--ottu-link);
+  text-decoration: none;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
-.markdown :is(p, li, td, th, dd, blockquote) > a:is(:not([class]), [class=""]):hover,
-.markdown :is(p, li, td, th, dd, blockquote) > strong > a:is(:not([class]), [class=""]):hover {
-  text-decoration-thickness: 2px;
+.markdown :is(p, li, td, th, dd, blockquote) > a:is(:not([class]), [class=""]):is(:hover, :focus-visible),
+.markdown :is(p, li, td, th, dd, blockquote) > strong > a:is(:not([class]), [class=""]):is(:hover, :focus-visible) {
+  color: var(--ottu-link-hover);
+  text-decoration: underline;
 }
 
 /* Buttons: every primary button is the website's blue (--ottu-button, src/css/colors.css). */

@@ -163,7 +163,7 @@ After the first payment, Ottu runs the subscription. Each topic below has the ru
       <ZoomImage src="/img/developers/autopay/first-charge-checkout.png" alt="Ottu's checkout page for the first AutoPay charge, with the card form and the amount due" />
     </TabItem>
     <TabItem value="your-page" label="Your own page">
-      <ZoomImage src="/img/developers/autopay/first-charge-sdk.png" alt="A merchant's subscribe page with the Checkout SDK embedded: the plan and amount, then the card form and the Pay button" />
+      <ZoomImage src="/img/developers/autopay/first-charge-sdk.png" alt="A coffee store's own subscribe page, labelled Your page, with the plan and the amount due on the left; on the right, at its real width, the embedded form labelled Ottu Checkout SDK: payment methods, card fields, summary and the Pay button" />
     </TabItem>
   </Tabs>
 }>
@@ -375,7 +375,7 @@ export const renewedEvent = {
   data: { subscription_id: "sub_1eQ", status: "active" },
 };
 
-<EventList example={<JsonCard title="subscription.renewed" json={renewedEvent} caption="Every subscription.* event has this envelope; only event and data.status change." />}>
+<EventList example={<JsonCard framed title="subscription.renewed" json={renewedEvent} caption="Every subscription.* event has this envelope; only event and data.status change." />}>
 
 Renewals do not call your `webhook_url`. Ottu sends the events below to your events endpoint. If you have no events endpoint, send one URL to Ottu support. Ottu sends every `subscription.*` event to that URL. The envelope, every key and the signature: [Subscription events](/developers/webhooks/reference#subscription-events).
 
@@ -1005,9 +1005,9 @@ Same key and body: the first response. Same key, other body: `409`.
 
 ## What's Next?
 
-{/* Full-width link cards, so the last section has no empty right half (#161111 R10). */}
+{/* Full-width link cards, four to a row, so the last section has no empty right half (#161111 R10, R35). */}
 
-<UseCases>
+<UseCases wide>
   <UseCase title="Webhook delivery and retries" href="/developers/webhooks/delivery-and-retries">What counts as a successful delivery, when Ottu retries, and how to drop duplicates.</UseCase>
   <UseCase title="Signature verification" href="/developers/webhooks/verify-signatures#which-signature">How to trust the first-payment webhook.</UseCase>
   <UseCase title="Sandbox test cards" href="/developers/payments/ottu-sandbox#test-cards">Cards for a successful first payment and for a declined renewal.</UseCase>
