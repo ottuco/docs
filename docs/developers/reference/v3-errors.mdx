@@ -72,7 +72,7 @@ Every error answer is one JSON object.
 - **`422 idempotency_key_reused`:** no. You changed the body under a used key. Use a new key for a new operation.
 - **`422 operation_declined`:** only as a new operation with a new key, once the cause is fixed.
 - **`429 throttled`:** yes, after the wait in `Retry-After`.
-- **`500`, `502`, `504`:** the result is unknown. Check the payment with the [PSQ](/developers/payments/psq) first (for a subscription cancel, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference)), and retry with a new key only when the operation did not happen. The same key may replay the stored error.
+- **`500`, `502`, `504`:** the result is unknown. Check the payment with the [PSQ](/developers/payments/psq) first (for a subscription cancel, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference); for a page-token regenerate, compare `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference)), and retry with a new key only when the operation did not happen. The same key may replay the stored error.
 
 <EventList example={<JsonCard title="409: another operation is running" json={{ type: "client_error", status: 409, request_id: "5c0e9a2f41d84b6e9f3a7c1d2b8e6f40", errors: [{ code: "operation_in_progress", detail: "An operation is already in progress for this payment.", attr: null, doc_url: "https://docs.ottu.com/errors#operation_in_progress" }] }} />}>
 
