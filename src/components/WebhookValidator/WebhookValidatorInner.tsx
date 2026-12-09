@@ -86,6 +86,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
   const [url, setUrl] = useState("");
   // The URL's problem shows once the reader leaves the field, not on every keystroke.
   const [urlTouched, setUrlTouched] = useState(false);
+  const [urlFocused, setUrlFocused] = useState(false);
   const urlProblemId = useId();
   // Lives only here, for the input. Cleared when a run ends.
   const [key, setKey] = useState("");
@@ -176,9 +177,11 @@ export default function WebhookValidatorInner(): React.JSX.Element {
   }
 
   const urlHint = url.trim() !== "" ? urlProblem(url) : null;
-  // Shown once the reader leaves the field or presses Enter, or once the key is in too:
-  // Run is then disabled because of the URL, and the reason must be visible.
-  const urlMessage = urlError ?? (urlTouched || key.trim() !== "" ? urlHint : null);
+  // Never while the reader is typing in the field. Out of it, shown once they left it or
+  // pressed Enter, or once the key is in too: Run is then disabled because of the URL,
+  // and the reason must be visible.
+  const urlMessage =
+    urlError ?? (!urlFocused && (urlTouched || key.trim() !== "") ? urlHint : null);
   const canRun = !running && url.trim() !== "" && urlHint === null && key.trim() !== "";
 
   return (
@@ -211,13 +214,23 @@ export default function WebhookValidatorInner(): React.JSX.Element {
             readOnly={running}
             aria-invalid={urlMessage !== null}
             aria-describedby={urlMessage !== null ? urlProblemId : undefined}
-            onBlur={() => setUrlTouched(true)}
+            onFocus={() => setUrlFocused(true)}
+            onBlur={() => {
+              setUrlFocused(false);
+              setUrlTouched(true);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") setUrlTouched(true);
+              // Enter asks for the verdict without leaving the field.
+              if (e.key === "Enter") {
+                setUrlTouched(true);
+                setUrlFocused(false);
+              }
             }}
             onChange={(e) => {
               setUrl(e.target.value);
               setUrlError(null);
+              // Typing again after Enter hides the verdict until the next one.
+              setUrlFocused(true);
             }}
           />
         </label>
