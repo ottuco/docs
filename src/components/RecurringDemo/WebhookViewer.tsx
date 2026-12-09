@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { getWebhookRelayUrl } from "@site/src/utils/sandbox";
 import styles from "./styles.module.css";
 
-interface WebhookEvent {
+export interface WebhookEvent {
   payload: any;
   receivedAt: string;
 }
@@ -15,9 +15,21 @@ interface WebhookViewerProps {
 
 const POLL_INTERVAL_MS = 1500;
 
-export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewerProps) {
+export type WebhookStatus = "connecting" | "connected" | "reconnecting" | "unreachable";
+
+/** Failed polls in a row (1.5 s apart) before the relay counts as unreachable. */
+const UNREACHABLE_AFTER = 8;
+
+/**
+ * The webhooks the relay received for `orderId`, polled every 1.5 s, and the
+ * relay's status. WebhookViewer shows them; a demo can render them itself.
+ */
+export function useWebhookEvents(
+  orderId: string,
+  onEvent?: (event: WebhookEvent) => void,
+): { events: WebhookEvent[]; status: WebhookStatus } {
   const [events, setEvents] = useState<WebhookEvent[]>([]);
-  const [status, setStatus] = useState<"connecting" | "connected" | "reconnecting">("connecting");
+  const [status, setStatus] = useState<WebhookStatus>("connecting");
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
 
@@ -29,6 +41,7 @@ export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewer
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cursor = -1;
     let hasSucceeded = false;
+    let failures = 0;
 
     const poll = async () => {
       try {
@@ -43,10 +56,14 @@ export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewer
           cursor = data.lastId;
         }
         hasSucceeded = true;
+        failures = 0;
         setStatus("connected");
       } catch {
+        // Not the relay (an HTML page answers too) or no answer: keep trying,
+        // but say so once it has failed for a while.
         if (cancelled) return;
-        setStatus(hasSucceeded ? "reconnecting" : "connecting");
+        failures += 1;
+        setStatus(failures >= UNREACHABLE_AFTER ? "unreachable" : hasSucceeded ? "reconnecting" : "connecting");
       } finally {
         if (!cancelled) timer = setTimeout(poll, POLL_INTERVAL_MS);
       }
@@ -58,6 +75,12 @@ export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewer
       if (timer) clearTimeout(timer);
     };
   }, [orderId]);
+
+  return { events, status };
+}
+
+export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewerProps) {
+  const { events, status } = useWebhookEvents(orderId, onEvent);
 
   return (
     <div className={styles.webhookViewer}>
@@ -75,7 +98,9 @@ export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewer
               : "Listening..."
             : status === "reconnecting"
               ? "Reconnecting..."
-              : "Connecting..."}
+              : status === "unreachable"
+                ? "Relay unreachable"
+                : "Connecting..."}
         </span>
       </div>
       <div className={styles.webhookBody}>

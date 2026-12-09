@@ -2,9 +2,10 @@
 // (https://docs.stripe.com/api/payment_intents): the page's opening text on
 // the left and, filling the right half, a box of shortcuts: every endpoint the
 // page shows (each links to its section) and the webhook events, one line each
-// (each links to its own entry, in groups). With both, they are two tabs of the
-// same height that scroll inside; with one, only that tab shows (#161111 R11,
-// R21). Below 1200px the box sits above the text.
+// (each links to its own entry, in groups). With both, they are two tabs: the
+// endpoints show in full and set the box's height, the events scroll inside it
+// (#161111 R11, R21, R28); with one, only that tab shows. Below 1200px the box
+// sits above the text.
 //
 // Usage in MDX, around the page's opening text, right under the title (any
 // <ReferenceCard> child goes under the box, in the right half):
@@ -127,7 +128,10 @@ export default function ApiShortcuts({
           </ul>
         )}
         {events.length > 0 && (
-          <div className={styles.shortcutsList} data-hidden={hidden("events")}>
+          <div
+            className={`${styles.shortcutsList} ${endpoints.length > 0 ? styles.shortcutsFollow : ""}`}
+            data-hidden={hidden("events")}
+          >
             {groupEvents(events).map(([group, list]) => (
               <section key={group ?? "events"} className={styles.eventGroup}>
                 {group && <h4 className={styles.eventGroupTitle}>{group}</h4>}

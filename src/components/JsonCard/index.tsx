@@ -14,6 +14,10 @@
 // With `full`, a collapsible row under the card opens the longer example in
 // a panel as wide as the card.
 //
+// With `framed`, the card is a reference card (grey frame, the title on top)
+// and the code sits inside it, inset 15px with 8px corners, like the other
+// cards beside it (#161111 R34).
+//
 // `keys` are dotted paths, as in <CasePicker>. Same panel and colours as the
 // event in the case picker; nothing here is specific to webhooks.
 import React from "react";
@@ -30,6 +34,7 @@ export default function JsonCard({
   full,
   fullTitle,
   fullSummary = "Show the full example",
+  framed = false,
 }: {
   title: string;
   /** Plain lines printed above the JSON, such as a request line and headers. */
@@ -43,7 +48,25 @@ export default function JsonCard({
   fullTitle?: string;
   /** The text of the collapsible row. */
   fullSummary?: string;
+  /** A grey reference card around the code, the title on top. */
+  framed?: boolean;
 }): React.JSX.Element {
+  if (framed) {
+    return (
+      <div className={styles.frame}>
+        <div className={styles.frameTitle}>{title}</div>
+        <div className={styles.frameBody}>
+          <EventPanel label="JSON" event={json} keys={keys} preamble={lines} shorten={full === undefined} />
+          {caption && <p className={styles.caption}>{caption}</p>}
+          {full !== undefined && (
+            <Collapsible summary={fullSummary}>
+              <EventPanel label="JSON" event={full} keys={keys} shorten={false} />
+            </Collapsible>
+          )}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={styles.card}>
       <EventPanel label={title} event={json} keys={keys} preamble={lines} shorten={full === undefined} />

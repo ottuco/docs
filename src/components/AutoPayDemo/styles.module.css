@@ -242,3 +242,29 @@ button.stepHead:hover {
   border-color: var(--ottu-button-hover);
   background: var(--ottu-button-hover);
 }
+
+/* The step's main action (Continue, Finish): full width under the step, so
+   the way on is the first thing the eye finds (Dacian's final review,
+   #161111 R32). A secondary button beside it keeps its own width. */
+.next {
+  flex: 1;
+  justify-content: center;
+  padding-block: 12px;
+  font-size: 15px;
+}
+
+/* Step 3 before the webhook arrives. */
+.listening {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px dashed var(--ottu-border);
+  border-radius: 8px;
+  color: var(--ottu-text-secondary);
+}
+
+.listening > span {
+  /* The spinner takes the text colour, not the button's. */
+  color: var(--ottu-link);
+}

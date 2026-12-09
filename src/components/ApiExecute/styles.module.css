@@ -12,33 +12,40 @@
   overflow: hidden;
 }
 
-/* The language tabs (Docusaurus <Tabs groupId="language">) inside a box. */
+/* The language tabs (Docusaurus <Tabs groupId="language">) inside a box:
+   the same space above and below the row, so the selected tab's ring never
+   touches the box's top edge (#161111 R34). */
 .langTabs :global(.tabs) {
-  padding: 0 10px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--ifm-color-emphasis-200);
 }
 
-.langTabs :global(.tabs__item) {
-  padding: 8px 10px;
+/* Beats the docs' list-item spacing, which put 16px under every tab. */
+.langTabs :global(.tabs) > :global(.tabs__item) {
+  margin: 0;
+  padding: 6px 10px;
   font-size: 12.5px;
 }
 
 /* Docusaurus wraps the tab panels in Infima's `.margin-top--md`, whose
    `!important` sits in a cascade layer and cannot be overridden from here.
-   Pull the code panel up by the same spacing so it meets the tab row. */
+   Pull the code panel up by the same spacing, less the 10px gap every box
+   keeps above its code. */
 .langTabs .boxPanel {
-  margin-top: calc(-1 * var(--ifm-spacing-vertical)) !important;
+  margin-top: calc(10px - var(--ifm-spacing-vertical)) !important;
 }
 
 .langTabs :global(.tabs-container) {
   margin-bottom: 0;
 }
 
-/* An ApiPanel inside a box: the box draws the border. */
+/* An ApiPanel inside a box: inset 15px with 8px corners, like the code in
+   every other card on the page (Dacian's final AutoPay review, #161111 R34);
+   the box draws the border. */
 .box .boxPanel {
-  margin: 0;
+  margin: 10px 15px;
   border: 0;
-  border-radius: 0;
+  border-radius: 8px;
 }
 
 .boxHead,

@@ -1,6 +1,6 @@
 import React, { useReducer, useCallback, useEffect, useMemo, useRef } from "react";
 import Icon from "@mdi/react";
-import { mdiCheck, mdiAlertCircleOutline, mdiChevronDown, mdiOpenInNew } from "@mdi/js";
+import { mdiArrowRight, mdiCheck, mdiAlertCircleOutline, mdiChevronDown, mdiOpenInNew } from "@mdi/js";
 import {
   ACTIVE_CONNECT,
   callPaymentMethods,
@@ -13,7 +13,7 @@ import ApiPanel from "@site/src/components/ApiPanel";
 import CheckoutSDKEmbed from "@site/src/components/CheckoutSDKEmbed";
 import { ZoomImage } from "@site/src/components/Lightbox";
 import TestCardCallout from "@site/src/components/TestCardCallout";
-import WebhookViewer from "@site/src/components/RecurringDemo/WebhookViewer";
+import { useWebhookEvents, type WebhookEvent } from "@site/src/components/RecurringDemo/WebhookViewer";
 import styles from "@site/src/components/RecurringDemo/styles.module.css";
 import own from "./styles.module.css";
 import {
@@ -123,6 +123,67 @@ function RequestFold({ body }: { body: unknown }) {
       <summary>Request body</summary>
       <ApiPanel label="JSON" data={body} maxHeight={CODE_HEIGHT} className={own.foldPanel} />
     </details>
+  );
+}
+
+/** A key to point at in a response: its name and the value it holds. */
+type Key = [name: string, value: unknown];
+
+/**
+ * A response with the lines that hold the step's keys highlighted, opened
+ * scrolled to the first one, so the reader lands on the value to keep
+ * (Dacian's final review, #161111 R30; the same highlight as the API
+ * Reference's "Set up prerequisites" dialog). A key with no value is skipped.
+ */
+function KeyedPanel({ label, data, keys }: { label: string; data: unknown; keys: Key[] }) {
+  const { text, marked } = useMemo(() => {
+    const printed = JSON.stringify(data, null, 2) ?? "";
+    const wanted = keys
+      .filter(([, value]) => value !== undefined && value !== null && value !== "")
+      .map(([name, value]) => `${JSON.stringify(name)}: ${JSON.stringify(value)}`);
+    const lines = printed.split("\n");
+    return {
+      text: printed,
+      marked: lines.map((line) => wanted.includes(line.trim().replace(/,$/, ""))),
+    };
+  }, [data, keys]);
+  return <ApiPanel label={label} data={text} marked={marked} scrollToMarked maxHeight={CODE_HEIGHT} />;
+}
+
+/**
+ * The payment webhook as it reaches the demo's relay, in the same panel as
+ * the responses (#161111 R31). Until it arrives, a line says the demo is
+ * listening.
+ */
+function LiveWebhook({
+  orderId,
+  keys,
+  onEvent,
+}: {
+  orderId: string;
+  keys: Key[];
+  onEvent: (event: WebhookEvent) => void;
+}) {
+  const { events, status } = useWebhookEvents(orderId, onEvent);
+  const latest = events[events.length - 1];
+  if (latest) return <KeyedPanel label="Payment webhook" data={latest.payload} keys={keys} />;
+  if (status === "unreachable") {
+    return (
+      <p className={own.listening} role="status">
+        The demo cannot reach its webhook relay, so it cannot show the webhook here. Ottu still sends it
+        to the <code>webhook_url</code>. You can continue: the next steps read the subscription directly.
+      </p>
+    );
+  }
+  return (
+    <p className={own.listening} role="status">
+      <span className={styles.spinner} />{" "}
+      {status === "connected"
+        ? "Waiting for the payment webhook..."
+        : status === "reconnecting"
+          ? "Reconnecting to the webhook relay..."
+          : "Connecting to the webhook relay..."}
+    </p>
   );
 }
 
@@ -296,7 +357,12 @@ export default function AutoPayDemoInner() {
     </p>
   ) : null;
 
-  const next = (step: number) => <button className={styles.primaryBtn} onClick={() => set({ step })}>Continue</button>;
+  // The step's main action: full width, so it reads as the way on (#161111 R32).
+  const next = (step: number) => (
+    <button className={`${styles.primaryBtn} ${own.next}`} onClick={() => set({ step })}>
+      Continue <Icon path={mdiArrowRight} size={0.7} />
+    </button>
+  );
 
   const renderBody = (num: number) => {
     switch (num) {
@@ -314,11 +380,15 @@ export default function AutoPayDemoInner() {
               <>
                 {sampleNote}
                 <RequestFold body={state.createReq} />
-                <ApiPanel label="Response 201" data={state.createRes} maxHeight={CODE_HEIGHT} />
                 <p className={styles.cardDescription}>
                   Store <code>extra.autopay.subscription_id</code>: it is your handle on the subscription.
                   The subscription starts in <code>pending_setup</code> until the customer pays.
                 </p>
+                <KeyedPanel
+                  label="Response 201"
+                  data={state.createRes}
+                  keys={[["subscription_id", state.subscriptionId]]}
+                />
                 {state.step === 1 && <div className={styles.actions}>{next(2)}</div>}
               </>
             )}
@@ -350,49 +420,48 @@ export default function AutoPayDemoInner() {
           <p className={styles.cardDescription}>The first charge was paid in the Checkout SDK.</p>
         );
 
-      case 3:
+      case 3: {
+        const webhookKeys: Key[] = [["subscription_id", state.subscriptionId]];
         return (
           <>
-            {state.sample ? (
-              <>
-                {sampleNote}
-                <ApiPanel label="Payment webhook" data={sampleWebhook} maxHeight={CODE_HEIGHT} />
-              </>
-            ) : (
-            <WebhookViewer
-              orderId={state.orderId}
-              label="Payment webhook"
-              onEvent={(event) => set({ webhook: event.payload })}
-            />
-            )}
-            <p className={styles.cardDescription} style={{ marginTop: 12 }}>
+            {state.sample && sampleNote}
+            <p className={styles.cardDescription}>
               This is "payment received", not "subscription active". Give access when{" "}
               <code>subscription.activated</code> arrives. The <code>autopay</code> block can be missing, so do
               not grant access from it. See{" "}
               <a href="#first-payment-and-activation">First payment and activation</a> for how to match this
               webhook to your subscription.
             </p>
+            {state.sample ? (
+              <KeyedPanel label="Payment webhook" data={sampleWebhook} keys={webhookKeys} />
+            ) : state.webhook ? (
+              // Reopened after the step: the webhook it received, no new listener.
+              <KeyedPanel label="Payment webhook" data={state.webhook} keys={webhookKeys} />
+            ) : (
+              <LiveWebhook
+                orderId={state.orderId}
+                keys={webhookKeys}
+                onEvent={(event) => set({ webhook: event.payload })}
+              />
+            )}
             {state.step === 3 && <div className={styles.actions}>{next(4)}</div>}
           </>
         );
+      }
 
       case 4: {
         const pending = !status || status === "pending_setup";
         return (
           <>
-            {state.sub && (
-              <>
-                {sampleNote}
-                <ApiPanel label="Response 200" data={state.sub} maxHeight={CODE_HEIGHT} />
-                {(state.sample ||
-                  (state.webhook?.extra?.autopay?.subscription_id &&
-                    state.webhook.extra.autopay.subscription_id === state.sub.subscription_id)) && (
-                  <p className={styles.cardDescription}>
-                    The webhook's <code>extra.autopay.subscription_id</code> equals this subscription's <code>subscription_id</code>.
-                  </p>
-                )}
-              </>
-            )}
+            {state.sub && sampleNote}
+            {state.sub &&
+              (state.sample ||
+                (state.webhook?.extra?.autopay?.subscription_id &&
+                  state.webhook.extra.autopay.subscription_id === state.sub.subscription_id)) && (
+                <p className={styles.cardDescription}>
+                  The webhook's <code>extra.autopay.subscription_id</code> equals this subscription's <code>subscription_id</code>.
+                </p>
+              )}
             <p className={styles.cardDescription}>
               {pending ? (
                 <>
@@ -407,13 +476,23 @@ export default function AutoPayDemoInner() {
                 </>
               )}
             </p>
+            {state.sub && (
+              <KeyedPanel
+                label="Response 200"
+                data={state.sub}
+                keys={[
+                  ["subscription_id", state.sub.subscription_id],
+                  ["status", state.sub.status],
+                ]}
+              />
+            )}
             {state.step === 4 && (
               <div className={styles.actions}>
                 {pending && state.polls >= MAX_POLLS && (
                   <button className={styles.secondaryBtn} onClick={() => set({ polls: 0 })}>Check again</button>
                 )}
-                <button className={styles.primaryBtn} onClick={getPageLink}>
-                  {pending ? "Continue without waiting" : "Continue"}
+                <button className={`${styles.primaryBtn} ${own.next}`} onClick={getPageLink}>
+                  {pending ? "Continue without waiting" : "Continue"} <Icon path={mdiArrowRight} size={0.7} />
                 </button>
               </div>
             )}
@@ -427,11 +506,11 @@ export default function AutoPayDemoInner() {
             {state.link && (
               <>
                 {sampleNote}
-                <ApiPanel label="Response 200" data={state.link} maxHeight={CODE_HEIGHT} />
                 <p className={styles.cardDescription}>
                   <code>page_url</code> is your customer's private self-service page. The link is the
                   credential, so you deliver it to your customer yourself. Ottu's emails also link to this page.
                 </p>
+                <KeyedPanel label="Response 200" data={state.link} keys={[["page_url", state.link.page_url]]} />
                 {/* Ottu's page refuses to be framed by another site
                     (frame-ancestors 'self'), so the demo shows what it looks
                     like and the button opens the real one (#161111 R13). */}
@@ -500,7 +579,31 @@ export default function AutoPayDemoInner() {
             {state.cancelReq && (
               <RequestFold body={state.cancelReq} />
             )}
-            {state.cancelRes && <ApiPanel label="Response 200" data={state.cancelRes} maxHeight={CODE_HEIGHT} />}
+            {state.cancelRes && (
+              <p className={styles.cardDescription}>
+                {state.cancelRes.cancellation?.at_period_end ? (
+                  <>
+                    The status stays <code>{state.cancelRes.status}</code> and{" "}
+                    <code>cancellation.at_period_end</code> is <code>true</code>: your customer keeps access until
+                    the period ends, then Ottu cancels and charges nothing more.
+                  </>
+                ) : (
+                  <>
+                    The status is <code>{state.cancelRes.status}</code>: billing stopped at once.
+                  </>
+                )}
+              </p>
+            )}
+            {state.cancelRes && (
+              <KeyedPanel
+                label="Response 200"
+                data={state.cancelRes}
+                keys={[
+                  ["status", state.cancelRes.status],
+                  ["at_period_end", state.cancelRes.cancellation?.at_period_end || undefined],
+                ]}
+              />
+            )}
             {state.step === 6 && (
               <div className={styles.actions}>
                 {!state.cancelRes && (
@@ -508,8 +611,12 @@ export default function AutoPayDemoInner() {
                     {state.busy ? "Cancelling..." : "See how cancellation works"}
                   </button>
                 )}
-                <button className={styles.primaryBtn} onClick={() => set({ step: COMPLETE })} disabled={state.busy}>
-                  {state.cancelRes ? "Finish" : "Finish here"}
+                <button
+                  className={`${styles.primaryBtn} ${own.next}`}
+                  onClick={() => set({ step: COMPLETE })}
+                  disabled={state.busy}
+                >
+                  {state.cancelRes ? "Finish" : "Finish here"} <Icon path={mdiArrowRight} size={0.7} />
                 </button>
               </div>
             )}
