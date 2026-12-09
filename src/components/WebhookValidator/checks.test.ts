@@ -278,7 +278,18 @@ describe("urlProblem", () => {
     ["ftp://shop.example.com/hook", URL_PROBLEMS.scheme],
     ["https://user:pass@shop.example.com/hook", URL_PROBLEMS.userinfo],
     ["https://shop.example.com:8080/hook", URL_PROBLEMS.port],
+    ["https://shop.example.com:443/hook", null],
+    ["HTTPS://SHOP.EXAMPLE.COM/hook", null],
+    ["https://shop.example.com:/hook", null],
   ];
+
+  it("leaves the address checks to the relay", () => {
+    // The relay refuses these after resolving them (not public); the panel lets Run
+    // try, because only the relay can resolve a host name.
+    for (const url of ["https://localhost/hook", "https://127.0.0.1/hook", "https://10.0.0.5/hook"]) {
+      assert.equal(urlProblem(url), null, url);
+    }
+  });
 
   for (const [url, expected] of cases) {
     it(`${JSON.stringify(url)} -> ${expected ?? "ok"}`, () => {

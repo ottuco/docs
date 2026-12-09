@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import Link from "@docusaurus/Link";
 import Icon from "@mdi/react";
 import { mdiAlertCircleOutline, mdiCheck, mdiLoading, mdiPlay } from "@mdi/js";
@@ -86,6 +86,7 @@ export default function WebhookValidatorInner(): React.JSX.Element {
   const [url, setUrl] = useState("");
   // The URL's problem shows once the reader leaves the field, not on every keystroke.
   const [urlTouched, setUrlTouched] = useState(false);
+  const urlProblemId = useId();
   // Lives only here, for the input. Cleared when a run ends.
   const [key, setKey] = useState("");
   const [running, setRunning] = useState(false);
@@ -175,6 +176,9 @@ export default function WebhookValidatorInner(): React.JSX.Element {
   }
 
   const urlHint = url.trim() !== "" ? urlProblem(url) : null;
+  // Shown once the reader leaves the field or presses Enter, or once the key is in too:
+  // Run is then disabled because of the URL, and the reason must be visible.
+  const urlMessage = urlError ?? (urlTouched || key.trim() !== "" ? urlHint : null);
   const canRun = !running && url.trim() !== "" && urlHint === null && key.trim() !== "";
 
   return (
@@ -205,16 +209,22 @@ export default function WebhookValidatorInner(): React.JSX.Element {
             spellCheck={false}
             value={url}
             readOnly={running}
-            aria-invalid={urlTouched && urlHint !== null}
+            aria-invalid={urlMessage !== null}
+            aria-describedby={urlMessage !== null ? urlProblemId : undefined}
             onBlur={() => setUrlTouched(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") setUrlTouched(true);
+            }}
             onChange={(e) => {
               setUrl(e.target.value);
               setUrlError(null);
             }}
           />
         </label>
-        {(urlError ?? (urlTouched ? urlHint : null)) && (
-          <p className={run.error}>{urlError ?? urlHint}</p>
+        {urlMessage !== null && (
+          <p id={urlProblemId} role="alert" className={run.error}>
+            {urlMessage}
+          </p>
         )}
         <label className={styles.label}>
           HMAC key
