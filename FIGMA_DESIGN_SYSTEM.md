@@ -308,7 +308,7 @@ ottu-docs/
 ├── sidebars.ts                  # Navigation structure
 ├── package.json
 ├── tsconfig.json
-├── AGENTS.md                    # Agent instructions (CLAUDE.md imports it)
+├── AGENTS.md                    # Agent instructions (Claude Code reads it natively)
 └── README.md
 ```
 

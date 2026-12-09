@@ -13,7 +13,7 @@ For every coding agent: Claude Code, Codex, Cursor, Antigravity, Copilot. Folder
 | `src/css/` | Colours |
 | `src/diagrams/` | Diagrams of every kind, Mermaid in pages included |
 
-**Instruction files.** Rules live in `AGENTS.md` files. Each one has a `CLAUDE.md` beside it that holds only `@AGENTS.md`, so Claude Code loads it in every version and setting; `npm test` checks the pairs. Never write rules into a `CLAUDE.md`. Keep these files lean prose plus pointers, without long code blocks.
+**Instruction files.** Rules live only in `AGENTS.md` files, which every agent reads; Claude Code (v2.1.277 or later) reads them natively: the root one at start, a folder's when it opens a file there. Never add a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` to the repo: any of them makes Claude Code skip every `AGENTS.md` (`npm test` checks). Keep these files lean prose plus pointers, without long code blocks.
 
 ## Project
 
