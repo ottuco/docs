@@ -12,6 +12,7 @@ import {
   newTestEventId,
   notRunReason,
   planRun,
+  urlProblem,
   verdict,
   type CheckId,
   type PlannedSend,
@@ -83,6 +84,8 @@ function StepIcon({ state }: { state: StepState }) {
 export default function WebhookValidatorInner(): React.JSX.Element {
   const [event, setEvent] = useState<TemplateKey>("payment.paid");
   const [url, setUrl] = useState("");
+  // The URL's problem shows once the reader leaves the field, not on every keystroke.
+  const [urlTouched, setUrlTouched] = useState(false);
   // Lives only here, for the input. Cleared when a run ends.
   const [key, setKey] = useState("");
   const [running, setRunning] = useState(false);
@@ -171,7 +174,8 @@ export default function WebhookValidatorInner(): React.JSX.Element {
     }
   }
 
-  const canRun = !running && url.trim() !== "" && key.trim() !== "";
+  const urlHint = url.trim() !== "" ? urlProblem(url) : null;
+  const canRun = !running && url.trim() !== "" && urlHint === null && key.trim() !== "";
 
   return (
     <div className={run.panel}>
@@ -201,13 +205,17 @@ export default function WebhookValidatorInner(): React.JSX.Element {
             spellCheck={false}
             value={url}
             readOnly={running}
+            aria-invalid={urlTouched && urlHint !== null}
+            onBlur={() => setUrlTouched(true)}
             onChange={(e) => {
               setUrl(e.target.value);
               setUrlError(null);
             }}
           />
         </label>
-        {urlError && <p className={run.error}>{urlError}</p>}
+        {(urlError ?? (urlTouched ? urlHint : null)) && (
+          <p className={run.error}>{urlError ?? urlHint}</p>
+        )}
         <label className={styles.label}>
           HMAC key
           <input

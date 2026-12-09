@@ -1,10 +1,21 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { signV2, planRun, verdict, notRunReason, newTestEventId, EVENT_OPTIONS, type CheckId } from "./checks";
+import {
+  signV2,
+  planRun,
+  verdict,
+  notRunReason,
+  newTestEventId,
+  EVENT_OPTIONS,
+  urlProblem,
+  URL_PROBLEMS,
+  type CheckId,
+} from "./checks";
 // @ts-ignore the server module is plain JS
 import { checkSend } from "../../../mcp-server/validator.mjs";
 import templates from "../../../mcp-server/validator-templates.json";
 import { SENDS_PER_RUN } from "../../../mcp-server/relay.mjs";
+import { ERRORS as RELAY_ERRORS, resolveTarget } from "../../../mcp-server/public-url.mjs";
 
 const NOW = 1792417440;
 const RUN_ID = "3f2b8c1e-5a4d-4e6f-8a1b-9c0d1e2f3a4b";
@@ -252,5 +263,42 @@ describe("planRun vs the relay's per-run cap", () => {
   it("sends no more requests per run than the relay allows", async () => {
     const plan = await planRun("k", 1_800_000_000, () => newTestEventId());
     assert.ok(plan.length <= SENDS_PER_RUN, `planRun sends ${plan.length}, the relay allows ${SENDS_PER_RUN} per run`);
+  });
+});
+
+describe("urlProblem", () => {
+  const cases: [string, string | null][] = [
+    ["https://shop.example.com/hooks/ottu", null],
+    ["https://shop.example.com:8443/hook", null],
+    ["  https://shop.example.com/hook  ", null],
+    ["asd", URL_PROBLEMS.scheme],
+    ["", URL_PROBLEMS.scheme],
+    ["shop.example.com/hook", URL_PROBLEMS.scheme],
+    ["http://shop.example.com/hook", URL_PROBLEMS.scheme],
+    ["ftp://shop.example.com/hook", URL_PROBLEMS.scheme],
+    ["https://user:pass@shop.example.com/hook", URL_PROBLEMS.userinfo],
+    ["https://shop.example.com:8080/hook", URL_PROBLEMS.port],
+  ];
+
+  for (const [url, expected] of cases) {
+    it(`${JSON.stringify(url)} -> ${expected ?? "ok"}`, () => {
+      assert.equal(urlProblem(url), expected);
+    });
+  }
+
+  it("uses the relay's own messages", () => {
+    assert.deepEqual(
+      { scheme: RELAY_ERRORS.scheme, port: RELAY_ERRORS.port, userinfo: RELAY_ERRORS.userinfo },
+      URL_PROBLEMS,
+    );
+  });
+
+  it("refuses exactly what the relay refuses on the URL text", async () => {
+    // A lookup that is never reached for a refused URL; a reached one answers a public address.
+    const lookup = async () => [{ address: "93.184.216.34", family: 4 }];
+    for (const [url] of cases) {
+      const relay = await resolveTarget(url.trim(), lookup);
+      assert.equal(urlProblem(url), relay.ok ? null : relay.error, url);
+    }
   });
 });
