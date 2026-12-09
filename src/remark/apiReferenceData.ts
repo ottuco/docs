@@ -180,7 +180,11 @@ export default function apiReferenceData({ apisDir }: { apisDir: string }) {
         source: name,
       });
     });
-    if (boxes.length > 0 && shortcuts.length === 0)
+    // A box with only its events tab (the Ottu MCP page's tools) needs no
+    // endpoints; one without events lists the page's references and must find some.
+    const eventsOnly = (box: (typeof boxes)[number]) =>
+      (box.attributes ?? []).some((attribute) => "name" in attribute && attribute.name === "events");
+    if (shortcuts.length === 0 && boxes.some((box) => !eventsOnly(box)))
       throw new Error(
         `${file.path}: <${SHORTCUTS}> lists the page's <${COMPONENT}>s, and it has none.`,
       );

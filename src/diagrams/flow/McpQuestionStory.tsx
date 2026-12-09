@@ -170,6 +170,7 @@ export default function McpQuestionStory(): React.JSX.Element {
       journeys={journeys}
       controls="side"
       textLeft
+      fillWidth
     />
   );
 }

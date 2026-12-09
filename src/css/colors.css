@@ -68,6 +68,12 @@
   --client-chatgpt-muted: #5d5d5d;
   --client-chatgpt-bubble: #f4f4f4;
   --client-chatgpt-edge: #e5e5e5;
+  /* Antigravity is an editor: its agent panel stays dark in both modes. */
+  --client-antigravity-bg: #0b0b0c;
+  --client-antigravity-text: #e8eaed;
+  --client-antigravity-muted: #9aa0a6;
+  --client-antigravity-bubble: #1e1f22;
+  --client-antigravity-edge: #2d2f31;
   --client-terminal-bg: var(--ottu-panel);
   --client-terminal-text: #e8e8ea;
   --client-terminal-muted: #a9a8b1;
