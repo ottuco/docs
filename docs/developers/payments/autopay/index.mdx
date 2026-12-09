@@ -26,6 +26,7 @@ import { ZoomImage } from "@site/src/components/Lightbox";
 import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
 import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
 import JsonCard from "@site/src/components/JsonCard";
+import AttributeList, { Attribute } from "@site/src/components/AttributeList";
 
 
 # AutoPay
@@ -226,24 +227,30 @@ Ottu charges a renewal from 00:00 UTC on its billing date. It retries a failed c
 
 <ReferenceAside>
 
-<ReferenceCard title="Messages to your customer">
-
-| Message | Can you switch it off? |
-|---|---|
-| Subscription created | No |
-| Setup completed | No |
-| Link replaced | No |
-| Upcoming charge | Yes |
-| Payment failed | Yes |
-| Final failure | Yes |
+<ReferenceCard title="Switch off an email">
 
 ```json
+"autopay": {
+  "notification_preferences": {
+    "pre_charge_enabled": false
+  }
+},
 "language": "ar"
 ```
 
+Added to your Create call: no reminder before each charge. The failure emails still go, and every message is in Arabic.
+
 </ReferenceCard>
 
-Ottu emails and texts your customer. Two fields control it: `notification_preferences` on the `autopay` block switches off the three billing emails (upcoming charge, payment failed, final failure), and the checkout `language` (default `en`) sets the language of every message and of the customer's page. What each message says and when it goes: [The emails and texts](/business/autopay/#the-emails).
+Ottu emails and texts your customer. Three messages are always sent: subscription created, setup completed and link replaced. The three billing emails are on by default. Switch any of them off with `autopay.notification_preferences` in the [Checkout API](/developers/payments/checkout-api/) call that creates the subscription:
+
+<AttributeList>
+<Attribute name="pre_charge_enabled" type="boolean" defaultValue="true">The reminder before each charge.</Attribute>
+<Attribute name="failure_enabled" type="boolean" defaultValue="true">The email after each failed attempt while retries remain.</Attribute>
+<Attribute name="final_failure_enabled" type="boolean" defaultValue="true">The email when the last retry fails.</Attribute>
+</AttributeList>
+
+A key you leave out keeps its email on, and so does a misspelled key: Ottu ignores keys it does not know. You cannot change these settings later: [cancel](/developers/payments/autopay/?autopay-api=cancel#api-reference) the subscription and create a new one. The checkout `language` (default `en`) sets the language of every message and of the customer's page. What each message says and when it goes: [The emails and texts](/business/autopay/#the-emails).
 
 </ReferenceAside>
 
