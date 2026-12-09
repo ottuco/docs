@@ -77,7 +77,7 @@ const AUTOPAY_SUBSCRIPTION_STEPS: PrereqStep[] = [
       currencies: ["KWD"],
       auto_debit: true,
       type: "sandbox",
-      tags: ["autopay-demo"],
+      tags: ["subscriptions"],
     }),
     outputs: { pg_codes: "payment_methods[].code" },
   },

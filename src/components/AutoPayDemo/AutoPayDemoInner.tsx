@@ -190,7 +190,7 @@ export default function AutoPayDemoInner() {
         currencies: ["KWD"],
         auto_debit: true,
         type: "sandbox",
-        tags: ["autopay-demo"],
+        tags: ["subscriptions"],
       });
       const pgCodes = extractPgCodes(methods);
       if (pgCodes.length === 0) {
