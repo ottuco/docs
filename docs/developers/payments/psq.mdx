@@ -135,20 +135,6 @@ export const listAnswer = { object: "list", data: [paymentObject], has_more: fal
 export const briefList = { object: "list", data: [briefPayment(paymentObject)], has_more: false };
 export const emptyList = { object: "list", data: [], has_more: false };
 
-export const stateGate = {
-  type: "validation_error",
-  status: 400,
-  request_id: "5ead9ef808e94a72a86f4fda805dbe24",
-  errors: [
-    {
-      code: "invalid",
-      detail: "Payment transaction with `session_id`=`9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4` does not exist or it has invalid state for `inquiry` operation.",
-      attr: null,
-      doc_url: "https://docs.ottu.com/errors#invalid",
-    },
-  ],
-};
-
 # Payment Status Query
 
 <HashAlias aliases={{ request: "endpoints", responses: "endpoints", "field-session_id": "endpoints", "field-order_no": "list", "field-notify_webhook_url": "sync-notify-webhook-url", "field-webhook_url": "sync-webhook-url", "object-identifiers": "payment-object", "object-as-created": "payment-object", "object-status": "payment-object", "object-status-changed-at": "payment-object", "object-totals": "payment-object", "object-shared": "payment-object", "object-dates": "payment-object" }} />
@@ -199,7 +185,7 @@ Looking for the old docs? [Click here](/developers/payments/psq/v2). Still on v2
 <AttributeList>
 <Attribute name="pending · attempted · failed · expired" id="open-states">Ottu asks the payment provider, records what it learns, then answers.</Attribute>
 <Attribute name="paid · authorized" id="settled-states">Answered from Ottu's records. The payment provider is not asked.</Attribute>
-<Attribute name="Any other, or no attempt yet" id="other-states">[`400 validation_error`](/errors#invalid) with `attr` `null`: there is nothing to ask. Read the stored payment with [Find a payment by order number](#find-by-order-number).</Attribute>
+<Attribute name="Any other, or no attempt yet" id="other-states">[`400 invalid`](/errors#invalid) with `attr` `null`: there is nothing to ask. Read the stored payment with [Find a payment by order number](#find-by-order-number).</Attribute>
 </AttributeList>
 
 </ReferenceCard>
@@ -367,7 +353,7 @@ A `GET` with your `order_no` as the query parameter answers a list that holds th
 - **Stored data only.** It never asks the payment provider; [sync](#step-by-step) the payment to refresh it.
 - **One or none.** An order number is unique, so `data` has one payment or is empty, and `has_more` is always `false`. There are no paging parameters.
 - **Only what you may see.** A payment of another unit, a deleted payment, or one whose plugin refuses your address is simply not listed.
-- **`order_no` is required:** missing, blank or over 128 characters answers [`400 validation_error`](/errors#summary) with `attr` `order_no`. `HEAD` answers like `GET`.
+- **`order_no` is required:** missing, blank or over 128 characters answers `400` with `attr` `order_no` and the code [`required`](/errors#required), [`blank`](/errors#blank) or [`max_length`](/errors#max_length). `HEAD` answers like `GET`.
 
 <Visual>
 
@@ -393,7 +379,7 @@ A `GET` with your `order_no` as the query parameter answers a list that holds th
 Two optional body fields on the sync make Ottu also send the payment's webhook notification, the one the payment's `webhook_url` normally receives, with the status the sync found:
 
 - `notify_webhook_url` set to `true` sends it to the payment's `webhook_url`.
-- `webhook_url` sends it to that address instead. A payment with no `webhook_url` of its own, and none given here, answers [`400 validation_error`](/errors#summary).
+- `webhook_url` sends it to that address instead. A payment with no `webhook_url` of its own, and none given here, answers [`400 invalid`](/errors#invalid) with `attr` `null`.
 
 Without them, a sync sends nothing to the payment's `webhook_url`; the event of a status it discovers still reaches your webhook endpoints.
 
@@ -446,7 +432,7 @@ Without them, a sync sends nothing to the payment's `webhook_url`; the event of 
 
 </StartHere>
 
-<Symptom id="state-400" title="400 validation_error with attr null">
+<Symptom id="state-400" title="400 invalid with attr null">
 <Check>
 
 The payment has no attempt yet, or is in a state the sync does not apply to: `created`, `canceled`, `invalidated`, `cod`, or already `voided`. There is nothing to ask the payment provider.
@@ -531,13 +517,13 @@ The body is optional:
 <Attribute name="webhook_url" type="string (URL)" defaultValue="the payment's webhook_url" id="sync-webhook-url">Send that notification to this address instead.</Attribute>
 </AttributeList>
 
-**Returns** [the Payment object](#payment-object). A payment in a state the sync does not apply to answers [`400 validation_error`](/errors#invalid) with `attr` `null`; a bad body field, the same code with `attr` naming the field. Also [`401`](/errors#not_authenticated), [`403`](/errors#permission_denied), [`404`](/errors#payment_not_found), [`405`](/errors#method_not_allowed) and [`500`](/errors#server_error), in the [error format](/errors#format).
+**Returns** [the Payment object](#payment-object). A payment in a state the sync does not apply to answers [`400 invalid`](/errors#invalid) with `attr` `null`; a bad body field, the same code with `attr` naming the field. Also [`401`](/errors#not_authenticated), [`403`](/errors#permission_denied), [`404`](/errors#payment_not_found), [`405`](/errors#method_not_allowed) and [`500`](/errors#server_error), in the [error format](/errors#format).
 
 </EventRow>
 <EventRow id="list" title="Find a payment by order number" name="GET /b/v3/payments/?order_no={order_no}" when="The stored payment with this order number, as a list. Never asks the payment provider." action="Stored data" example={<JsonCard title="The list object" json={briefList} keys={["object", "data.0.session_id", "has_more"]} full={listAnswer} fullTitle="The full list object" fullSummary="Show the full answer" />}>
 
 <AttributeList>
-<Attribute name="order_no" type="string" required id="list-order-no">The order number the payment was created with, at most 128 characters. Missing, blank or too long answers [`400 validation_error`](/errors#summary) with `attr` `order_no`.</Attribute>
+<Attribute name="order_no" type="string" required id="list-order-no">The order number the payment was created with, at most 128 characters. Missing, blank or too long answers `400` with `attr` `order_no` and the code [`required`](/errors#required), [`blank`](/errors#blank) or [`max_length`](/errors#max_length).</Attribute>
 </AttributeList>
 
 **Returns** [the list object](#list-object), with the payment in `data` or an empty `data`. `HEAD` answers like `GET`. Also [`401`](/errors#not_authenticated), [`403`](/errors#permission_denied), [`405`](/errors#method_not_allowed) and [`500`](/errors#server_error).
@@ -555,7 +541,7 @@ The answer is [the Payment object](/developers/payments/payment-object), documen
 
 #### `attempts` {#attempts}
 
-Every attempt made on the payment, oldest first: the customer's tries, failed ones included, and every capture, void and refund run later. Each entry has the attempt keys of the payment object: `operation` (`purchase` or `authorize` for a customer's try; `capture`, `refund` or `void` for an operation), `processed_at`, `result`, `message`, `channel`, `form_of_payment`, `card` and `connector`. The status name `invalided` of the old API is shown as `invalidated`.
+Every attempt made on the payment, oldest first: the customer's tries, failed ones included, and every capture, void and refund run later. Each entry has the attempt keys of the payment object: `operation` (`purchase` or `authorize` for a customer's try; `capture`, `refund` or `void` for an operation), `processed_at`, `result`, `message`, `channel`, `form_of_payment`, `card` and `connector`.
 
 <AttributeList>
 <Attribute name="No current attempt at the root" id="attempts-no-root">Read the payment's `status`, and walk `attempts` for the details.</Attribute>

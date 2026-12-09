@@ -38,7 +38,7 @@ Docs to open when in doubt:
 - Headers: Authorization: Api-Key {private_key} (Basic Authentication works too), Content-Type: application/json where there is a body, Idempotency-Key on capture, refund and void.
 - The payment is ONLY the session_id in the path (letters, digits, "-" and "_", at most 128 characters). Never put session_id or order_no in the body: it is ignored. With only an order number, first call GET {base_url}/b/v3/payments/?order_no={order_no} and read data[0].session_id (data is an empty list when no payment matches).
 - amount is a decimal string in the payment's currency, up to 3 decimal places, at least 0.001.
-- Permissions the private key needs: payment.capture, payment.refund, payment.void, payment.cancel, payment.expire, payment.delete (one per operation).
+- Permissions the private key needs: payment.capture, payment.refund, payment.void, payment.cancel, payment.do_expire, payment.delete (one per operation).
 
 ## 2. Idempotency-Key (capture, refund, void)
 - Generate a UUID per operation and store it with our own record (the refund row, the capture row) in the same transaction, BEFORE sending the request, so a retry after a crash sends the same key.

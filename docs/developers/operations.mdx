@@ -26,7 +26,6 @@ import CodeBlock from "@theme/CodeBlock";
 import capturedEvent from "@site/src/components/EventObject/examples/payment.paid.capture.json";
 import refundedEvent from "@site/src/components/EventObject/examples/payment.refunded.json";
 import refundPendingEvent from "@site/src/components/EventObject/examples/payment.refund_pending.json";
-import refundRejectedEvent from "@site/src/components/EventObject/examples/payment.refund_rejected.json";
 import voidedEvent from "@site/src/components/EventObject/examples/payment.voided.json";
 import canceledEvent from "@site/src/components/EventObject/examples/payment.canceled.json";
 import expiredEvent from "@site/src/components/EventObject/examples/payment.expired.json";
@@ -35,7 +34,6 @@ import deletedEvent from "@site/src/components/EventObject/examples/payment.dele
 export const captured = capturedEvent.data;
 export const refunded = refundedEvent.data;
 export const refundPending = refundPendingEvent.data;
-export const refundRejected = refundRejectedEvent.data;
 export const voided = voidedEvent.data;
 export const canceled = canceledEvent.data;
 export const expired = expiredEvent.data;
@@ -152,12 +150,12 @@ Looking for the old docs? [Click here](/developers/operations/v2). Still on v2? 
 <ReferenceCard title="Permission per operation">
 
 <AttributeList>
-<Attribute name="payment.capture" id="perm-capture">[Capture](#capture).</Attribute>
-<Attribute name="payment.refund" id="perm-refund">[Refund](#refund).</Attribute>
-<Attribute name="payment.void" id="perm-void">[Void](#void).</Attribute>
-<Attribute name="payment.cancel" id="perm-cancel">[Cancel](#cancel).</Attribute>
-<Attribute name="payment.expire" id="perm-expire">[Expire](#expire).</Attribute>
-<Attribute name="payment.delete" id="perm-delete">[Delete](#delete).</Attribute>
+<Attribute name="payment.capture" id="perm-capture">[Capture](#capture). In the dashboard: Can do capture.</Attribute>
+<Attribute name="payment.refund" id="perm-refund">[Refund](#refund). In the dashboard: Can do refund.</Attribute>
+<Attribute name="payment.void" id="perm-void">[Void](#void). In the dashboard: Can do void.</Attribute>
+<Attribute name="payment.cancel" id="perm-cancel">[Cancel](#cancel). In the dashboard: Can cancel transaction.</Attribute>
+<Attribute name="payment.do_expire" id="perm-expire">[Expire](#expire). In the dashboard: Can do expire.</Attribute>
+<Attribute name="payment.delete" id="perm-delete">[Delete](#delete). In the dashboard: Can delete transaction.</Attribute>
 </AttributeList>
 
 A missing one answers [`403 permission_denied`](/errors#permission_denied). How to grant them: [API Key Permissions](/developers/reference/api-key-permissions).
@@ -482,7 +480,7 @@ echo curl_getinfo($ch, CURLINFO_RESPONSE_CODE)
 <Attribute name="30 requests a minute per endpoint" id="rate-limit">Beyond that, [`429 throttled`](/errors#throttled) with a `Retry-After` header. Spread bulk refunds out, and never retry a `429` in a tight loop.</Attribute>
 <Attribute name="One method per path" id="methods">Capture, refund, void, cancel and expire are a `POST`; delete is a `DELETE`. Another method answers [`405 method_not_allowed`](/errors#method_not_allowed) before any permission check.</Attribute>
 <Attribute name="Your language" id="language">The `detail` text of an error follows your `Accept-Language` header, English or Arabic. Branch on `code`, never on `detail`.</Attribute>
-<Attribute name="Your connector" id="connector-support">Not every connector supports every operation: see [supported operations by connector](/developers/payments/payment-methods#activating-payment-gateway-codes).</Attribute>
+<Attribute name="Your connector" id="connector-support">Not every connector supports every operation: see [the operations each connector supports](/business/payments/gateways#gateway-catalog).</Attribute>
 </AttributeList>
 
 <Visual>
@@ -703,7 +701,7 @@ A `200` carries the `data` of the operation's payment event: [the Payment object
 - **Cancel and expire** describe the payment: `status` `canceled` or `expired`, with its own `operation` and `result`.
 - **Delete** describes the payment as it was: its last `status`, `result` `null`.
 
-Every other status carries one error in the [error format](/errors#format): `400` [`validation_error`](/errors#summary), `401` [`not_authenticated`](/errors#not_authenticated), `403` [`permission_denied`](/errors#permission_denied), `404` [`payment_not_found`](/errors#payment_not_found), `405` [`method_not_allowed`](/errors#method_not_allowed), `409` [`operation_not_allowed`](/errors#operation_not_allowed), [`payment_not_refundable`](/errors#payment_not_refundable), [`request_in_progress`](/errors#request_in_progress) and [`operation_in_progress`](/errors#operation_in_progress), `422` [`idempotency_key_reused`](/errors#idempotency_key_reused) and [`operation_declined`](/errors#operation_declined), `429` [`throttled`](/errors#throttled), `500` [`server_error`](/errors#server_error), `502` [`gateway_error`](/errors#gateway_error), `504` [`gateway_timeout`](/errors#gateway_timeout).
+Every other status carries one error in the [error format](/errors#format): `400` (`type` `validation_error`: a [request check](/errors#generic), or a code such as [`amount_exceeds_refundable`](/errors#amount_exceeds_refundable), [`amount_exceeds_capturable`](/errors#amount_exceeds_capturable), [`wallet_not_available`](/errors#wallet_not_available) or [`idempotency_key_required`](/errors#idempotency_key_required)), `401` [`not_authenticated`](/errors#not_authenticated), `403` [`permission_denied`](/errors#permission_denied), `404` [`payment_not_found`](/errors#payment_not_found), `405` [`method_not_allowed`](/errors#method_not_allowed), `409` [`operation_not_allowed`](/errors#operation_not_allowed), [`payment_not_refundable`](/errors#payment_not_refundable), [`request_in_progress`](/errors#request_in_progress) and [`operation_in_progress`](/errors#operation_in_progress), `422` [`idempotency_key_reused`](/errors#idempotency_key_reused) and [`operation_declined`](/errors#operation_declined), `429` [`throttled`](/errors#throttled), `500` [`server_error`](/errors#server_error), `502` [`gateway_error`](/errors#gateway_error), `504` [`gateway_timeout`](/errors#gateway_timeout).
 
 <Visual>
 

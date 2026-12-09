@@ -187,7 +187,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 <EventRow id="authentication_failed" name="authentication_failed" when={<><code>401</code> Reserved: Ottu answers <a href="#not_authenticated"><code>not_authenticated</code></a> today. Handle both the same way.</>} action="Fix request" />
 <EventRow id="permission_denied" name="permission_denied" when={<><code>403</code> Your user or key lacks the permission for the operation, or your IP address is not on the plugin's allowlist.</>} action="Fix request">
 
-**What to do:** ask an administrator for the permission (`payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.expire`, `payment.delete` or `payment.inquiry`), or, for Payment Request and E-commerce payments, call from an allowed IP address. See [API Key Permissions](/developers/reference/api-key-permissions).
+**What to do:** ask an administrator for the permission (`payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.do_expire`, `payment.delete` or `payment.inquiry`), or, for Payment Request and E-commerce payments, call from an allowed IP address. See [API Key Permissions](/developers/reference/api-key-permissions).
 
 </EventRow>
 <EventRow id="not_found" name="not_found" when={<><code>404</code> The URL does not exist. The paths are <code>/b/v3/payments/&#123;session_id&#125;/&#123;operation&#125;/</code>, <code>/b/v3/payments/&#123;session_id&#125;/</code> (delete), <code>/b/v3/payments/&#123;session_id&#125;/sync/</code> and <code>/b/v3/payments/?order_no=</code>.</>} action="Fix request" />
