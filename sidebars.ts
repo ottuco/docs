@@ -128,13 +128,54 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   type: "link",
+                  label: "Sync a payment",
+                  href: "/developers/payments/psq#step-by-step",
+                  className: "sidebar-sub-item",
+                },
+                {
+                  type: "link",
+                  label: "Find a payment by order number",
+                  href: "/developers/payments/psq#find-by-order-number",
+                  className: "sidebar-sub-item",
+                },
+                {
+                  type: "link",
+                  label: "Send the result to your webhook",
+                  href: "/developers/payments/psq#notify",
+                  className: "sidebar-sub-item",
+                },
+                {
+                  type: "link",
+                  label: "Testing",
+                  href: "/developers/payments/psq#testing",
+                },
+                {
+                  type: "link",
+                  label: "Troubleshooting",
+                  href: "/developers/payments/psq#troubleshooting",
+                },
+                {
+                  type: "link",
                   label: "API Reference",
                   href: "/developers/payments/psq#api-reference",
                 },
                 {
                   type: "link",
-                  label: "Best Practices",
-                  href: "/developers/payments/psq#best-practices",
+                  label: "Endpoints",
+                  href: "/developers/payments/psq#endpoints",
+                  className: "sidebar-sub-item",
+                },
+                {
+                  type: "link",
+                  label: "The payment object",
+                  href: "/developers/payments/psq#payment-object",
+                  className: "sidebar-sub-item",
+                },
+                {
+                  type: "link",
+                  label: "The list object",
+                  href: "/developers/payments/psq#list-object",
+                  className: "sidebar-sub-item",
                 },
                 {
                   type: "link",
@@ -558,13 +599,54 @@ const sidebars: SidebarsConfig = {
             },
             {
               type: "link",
+              label: "Refund a payment",
+              href: "/developers/operations#step-by-step",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Refund results",
+              href: "/developers/operations#refund-results",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Idempotency",
+              href: "/developers/operations#idempotency",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Cancel, expire and delete",
+              href: "/developers/operations#cancel-expire-delete",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "Testing",
+              href: "/developers/operations#testing",
+            },
+            {
+              type: "link",
+              label: "Troubleshooting",
+              href: "/developers/operations#troubleshooting",
+            },
+            {
+              type: "link",
               label: "API Reference",
               href: "/developers/operations#api-reference",
             },
             {
               type: "link",
-              label: "Best Practices",
-              href: "/developers/operations#best-practices",
+              label: "Endpoints",
+              href: "/developers/operations#endpoints",
+              className: "sidebar-sub-item",
+            },
+            {
+              type: "link",
+              label: "The answer",
+              href: "/developers/operations#the-answer",
+              className: "sidebar-sub-item",
             },
             {
               type: "link",
