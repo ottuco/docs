@@ -39,7 +39,7 @@ When unsure, ask: "will the reader click on it?" If not, use SVG.
 Read the page the diagram goes on. Pin down:
 
 - **The actors** (the lanes). Respect the payment roles in the repo
-  `CLAUDE.md`: the merchant calls APIs, the customer only touches the
+  `AGENTS.md`: the merchant calls APIs, the customer only touches the
   checkout UI, Ottu sits between merchant and gateway. **Never draw a
   microservice (AutoPay, Wallet, ...) as its own actor** — it's Ottu.
 - **The steps in time order**, each as "who does what" in 2–5 plain words

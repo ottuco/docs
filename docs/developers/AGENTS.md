@@ -1,6 +1,6 @@
 # Developer Documentation Instructions
 
-Context-specific guidance for the developer documentation section. Supplements the root `CLAUDE.md`.
+Context-specific guidance for the developer documentation section. Supplements the root `AGENTS.md`.
 
 ## Audience
 
@@ -198,7 +198,7 @@ Set by the AutoPay round 5 review (#161109 R22-R29, #161111 R20-R27) and the Web
 - **Generated files per endpoint**: `{slug}.api.mdx`, `{slug}.RequestSchema.json`, `{slug}.StatusCodes.json`, `{slug}.ParamsDetails.json`
 - **Regenerate**: `npx docusaurus gen-api-docs ottuApi`
 - **Never manually edit** files in `apis/` — they are overwritten on regeneration
-- **Deep-link to response fields**: use fragment ID pattern `#response-{path}-{to}-{field}` (see root CLAUDE.md for full schema permalink documentation). On a page that uses `<ApiReference>` the fields have their own anchors instead: `#{run}-api-{path|query|headers|body|response}-{field}-{child}` (`{api}` in place of `{run}` without Run), e.g. `#create-api-body-autopay-frequency`; a field inside a oneOf shape adds `--` and the shape's label (its schema title, or `option_N`), e.g. `#create-api-body-payment_instrument--ApplePayInstrument-payload` or, for a response that is one of several shapes, `#{run}-api-response--{shape}-{field}` (only where the reference shows the response's fields: with `returns`, it shows one line and has no response anchors). Characters other than letters, digits, `_` and `-` become `_`.
+- **Deep-link to response fields**: use fragment ID pattern `#response-{path}-{to}-{field}` (how the schema permalinks work: `src/theme/AGENTS.md`). On a page that uses `<ApiReference>` the fields have their own anchors instead: `#{run}-api-{path|query|headers|body|response}-{field}-{child}` (`{api}` in place of `{run}` without Run), e.g. `#create-api-body-autopay-frequency`; a field inside a oneOf shape adds `--` and the shape's label (its schema title, or `option_N`), e.g. `#create-api-body-payment_instrument--ApplePayInstrument-payload` or, for a response that is one of several shapes, `#{run}-api-response--{shape}-{field}` (only where the reference shows the response's fields: with `returns`, it shows one line and has no response anchors). Characters other than letters, digits, `_` and `-` become `_`.
 - Swizzled `Schema` and `SchemaItem` components in `src/theme/` provide deep-nested permalink support
 
 ## Sidebar Configuration
@@ -239,38 +239,13 @@ Key concepts that recur throughout developer docs:
 - **Webhooks**: Server-to-server notifications sent when payment or operation events occur. Must be verified with HMAC signatures.
 - **Tokenization**: Saving card details for future payments. PCI-compliant via the payment gateway. Enables recurring payments and auto-debit.
 
-## Files Needing Content
+## Local development and demos
 
-These files exist but are empty (0 bytes). Priority for content creation:
-
-| File | Purpose |
-|------|---------|
-| `index.md` | Developer hub landing page — overview of all developer resources |
-| `payments/index.md` | Payments section overview — what Ottu's payment capabilities are |
-| `reference/glossary.md` | Developer-focused payment glossary |
-| `cards-and-tokens/recurring-payments.mdx` | Auto-debit and recurring payment guide |
-
-## Local Development
-
-### Commands
-
-- `npm start` — Dev server with hot reload (port 3000)
-- `npm run build` — Production build
-- `npm run serve -- --port 8089` — Serve production build on custom port
-- `npm run webhook` — Webhook relay server on port 8090 (for interactive demos)
-
-### Webhook Testing (Payment Journey & Recurring Demo)
-
-The interactive demos need a local webhook relay to receive payment notifications.
-
-1. Run `npm run webhook` — starts the relay server on port 8090
-2. Ensure `ifr.ottu.me` tunnel is pointing to `localhost:8090`
-3. Run `npm start` — Docusaurus dev server on port 3000
-4. The demos will use `https://ifr.ottu.me/webhook/{orderId}` as the webhook URL, which tunnels to the local relay server
+`npm start` serves the site on :3000. The live demos (Payment Journey, Recurring, Wallet) need the docs backend and a webhook tunnel: see `mcp-server/AGENTS.md`.
 
 ## Testing & Sandbox
 
 - Sandbox environment details in `payments/sandbox.md`
 - Test cards documented per payment gateway (Ottu PG, KNET, Apple Pay, etc.)
 - All code examples should use sandbox base URL
-- Webhook testing locally: run `npm run webhook` (see Local Development above)
+- Webhook testing locally: `mcp-server/AGENTS.md`
