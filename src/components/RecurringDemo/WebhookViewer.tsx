@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { getWebhookRelayUrl } from "@site/src/utils/sandbox";
 import styles from "./styles.module.css";
 
-interface WebhookEvent {
+export interface WebhookEvent {
   payload: any;
   receivedAt: string;
 }
@@ -15,9 +15,18 @@ interface WebhookViewerProps {
 
 const POLL_INTERVAL_MS = 1500;
 
-export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewerProps) {
+export type WebhookStatus = "connecting" | "connected" | "reconnecting";
+
+/**
+ * The webhooks the relay received for `orderId`, polled every 1.5 s, and the
+ * relay's status. WebhookViewer shows them; a demo can render them itself.
+ */
+export function useWebhookEvents(
+  orderId: string,
+  onEvent?: (event: WebhookEvent) => void,
+): { events: WebhookEvent[]; status: WebhookStatus } {
   const [events, setEvents] = useState<WebhookEvent[]>([]);
-  const [status, setStatus] = useState<"connecting" | "connected" | "reconnecting">("connecting");
+  const [status, setStatus] = useState<WebhookStatus>("connecting");
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
 
@@ -58,6 +67,12 @@ export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewer
       if (timer) clearTimeout(timer);
     };
   }, [orderId]);
+
+  return { events, status };
+}
+
+export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewerProps) {
+  const { events, status } = useWebhookEvents(orderId, onEvent);
 
   return (
     <div className={styles.webhookViewer}>

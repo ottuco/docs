@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Highlight } from "prism-react-renderer";
 import { darkCodeTheme } from "@site/src/prism/brandThemes";
 import styles from "./styles.module.css";
@@ -12,6 +12,7 @@ export default function ApiPanel({
   maxHeight,
   className,
   marked,
+  scrollToMarked = false,
   language,
 }: {
   label: string;
@@ -25,14 +26,32 @@ export default function ApiPanel({
    * diff's added line (the Run dialog's extracted values).
    */
   marked?: boolean[];
+  /**
+   * Scroll the body to the first marked line when the data arrives, so the
+   * reader lands on the value to keep (the AutoPay Live Demo, #161111 R30).
+   */
+  scrollToMarked?: boolean;
   /** Prism language of the text, e.g. "bash". JSON is recognised on its own. */
   language?: string;
 }) {
   const text = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+  const body = useRef<HTMLDivElement>(null);
+  const firstMarked = marked?.indexOf(true) ?? -1;
+  useEffect(() => {
+    const box = body.current;
+    if (!scrollToMarked || !box || firstMarked < 0) return;
+    const line = box.querySelectorAll("pre > span")[firstMarked] as HTMLElement | undefined;
+    // Inside the box only: the page itself does not move. A line of context
+    // stays above the marked one.
+    if (!line) return;
+    const offset = line.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollTop = Math.max(0, box.scrollTop + offset - 24);
+  }, [scrollToMarked, firstMarked, text]);
   return (
     <div
+      // `api-panel`: a stable hook for a card that frames the panel (JsonCard).
       className={
-        className ? `${styles.apiPanel} ${className}` : styles.apiPanel
+        className ? `${styles.apiPanel} api-panel ${className}` : `${styles.apiPanel} api-panel`
       }
     >
       <div className={styles.apiPanelHeader}>
@@ -45,6 +64,7 @@ export default function ApiPanel({
         </button>
       </div>
       <div
+        ref={body}
         className={styles.apiPanelBody}
         style={maxHeight ? { maxHeight } : undefined}
       >

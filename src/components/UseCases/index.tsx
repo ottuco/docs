@@ -6,6 +6,8 @@
 //   <UseCases>
 //     <UseCase title="Get paid on time" href="#how-it-works">One line.</UseCase>
 //   </UseCases>
+//
+// `<UseCases wide>` takes the full page width (What's Next?).
 import React from "react";
 import Link from "@docusaurus/Link";
 import Icon from "@mdi/react";
@@ -48,9 +50,18 @@ export function UseCase({
 }
 
 export default function UseCases({
+  wide = false,
   children,
 }: {
+  /** The full page width, four cards to a row and a short last row centred
+   * (a page's What's Next?, Dacian's final AutoPay review, #161111 R35).
+   * Without it the cards keep the reading width. */
+  wide?: boolean;
   children: React.ReactNode;
 }): React.JSX.Element {
-  return <ul className={styles.grid}>{children}</ul>;
+  return (
+    <ul className={wide ? `${styles.grid} ${styles.wide} doc-wide` : styles.grid}>
+      {children}
+    </ul>
+  );
 }
