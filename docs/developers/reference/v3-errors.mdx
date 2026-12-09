@@ -2,7 +2,7 @@
 title: Error Reference
 sidebar_label: Error Reference
 slug: /errors
-description: The one error format of Operations and the Payment Status Query, which errors you can retry, and what to do about each code.
+description: The one error format of Operations, the Payment Status Query and the AutoPay subscription endpoints, which errors you can retry, and what to do about each code.
 hide_table_of_contents: true
 ---
 
@@ -15,7 +15,7 @@ import Anchor from "@site/src/components/Anchor";
 
 # Error Reference
 
-[Operations](/developers/operations) and the [Payment Status Query (PSQ)](/developers/payments/psq) answer every failure in one format. Branch your code on `errors[].code`, never on the `detail` text. Each error's `doc_url` opens its code on this page.
+[Operations](/developers/operations), the [Payment Status Query (PSQ)](/developers/payments/psq) and the [AutoPay](/developers/payments/autopay) subscription endpoints answer every failure in one format. Branch your code on `errors[].code`, never on the `detail` text. Each error's `doc_url` opens its code on this page.
 
 :::note
 Looking for the old docs? [Click here](/developers/reference/error-codes). They cover the APIs that are not on this format yet, such as the Checkout API.
@@ -64,13 +64,15 @@ Every error answer is one JSON object.
 
 ## Which errors can I retry? {#handling}
 
-- **`400`, `401`, `403`, `404`, `405`, `406`, `415`:** no. Fix the request first. Nothing was stored, so the corrected request can use the same `Idempotency-Key`.
+- **`400`, `401`, `403`, `404`, `405`, `406`, `415`:** no. Fix the request first. Nothing was stored, so the corrected request can use the same `Idempotency-Key`. The exception:
+  - **`400 merchant_id_required`, `404 merchant_not_found`:** no, and nothing in your request needs fixing. Contact [support](mailto:support@ottu.com) with the `request_id`.
 - **`409 operation_in_progress`, `409 request_in_progress`:** yes, the same request and key, after a short wait.
 - **`409 payment_not_refundable`, `409 operation_not_allowed`:** no. The payment's state does not allow it.
+- **`422 invalid_transition`:** not as the same request. The subscription's state does not allow it; see the code's entry for what to change.
 - **`422 idempotency_key_reused`:** no. You changed the body under a used key. Use a new key for a new operation.
 - **`422 operation_declined`:** only as a new operation with a new key, once the cause is fixed.
 - **`429 throttled`:** yes, after the wait in `Retry-After`.
-- **`500`, `502`, `504`:** the result is unknown. Check the payment with the [PSQ](/developers/payments/psq) first, and retry with a new key only when the operation did not happen. The same key may replay the stored error.
+- **`500`, `502`, `504`:** the result is unknown. Check the payment with the [PSQ](/developers/payments/psq) first (for a subscription cancel, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference); for a page-token regenerate, compare `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference)), and retry with a new key only when the operation did not happen. The same key may replay the stored error.
 
 <EventList example={<JsonCard title="409: another operation is running" json={{ type: "client_error", status: 409, request_id: "5c0e9a2f41d84b6e9f3a7c1d2b8e6f40", errors: [{ code: "operation_in_progress", detail: "An operation is already in progress for this payment.", attr: null, doc_url: "https://docs.ottu.com/errors#operation_in_progress" }] }} />}>
 
@@ -121,17 +123,17 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 **What to do:** `detail` gives the reason. Check the payment's `status` and the states each operation accepts on [Operations](/developers/operations).
 
 </EventRow>
-<EventRow id="idempotency_key_required" name="idempotency_key_required" when={<><code>400</code> A capture, refund or void was sent without the <code>Idempotency-Key</code> header.</>} action="Fix request">
+<EventRow id="idempotency_key_required" name="idempotency_key_required" when={<><code>400</code> A capture, refund or void, or a subscription cancel or page-token regenerate, was sent without the <code>Idempotency-Key</code> header.</>} action="Fix request">
 
-**What to do:** add the header with a unique value, such as a UUID. See [Idempotency](/developers/operations#idempotency).
-
-</EventRow>
-<EventRow id="idempotency_key_invalid" name="idempotency_key_invalid" when={<><code>400</code> The <code>Idempotency-Key</code> header is longer than 255 characters or contains a NUL character.</>} action="Fix request">
-
-**What to do:** use a shorter key, such as a UUID.
+**What to do:** add the header with a UUID v4, which every endpoint accepts. See [Idempotency](/developers/operations#idempotency) for operations, and the [AutoPay API reference](/developers/payments/autopay/?autopay-api=cancel#api-reference) for subscriptions.
 
 </EventRow>
-<EventRow id="idempotency_key_reused" name="idempotency_key_reused" when={<><code>422</code> The key was already used, within 24 hours, with a different request body on this endpoint.</>} action="New key">
+<EventRow id="idempotency_key_invalid" name="idempotency_key_invalid" when={<><code>400</code> The <code>Idempotency-Key</code> header is longer than 255 characters or contains a NUL character on an operation, or is not a UUID on a subscription cancel or page-token regenerate.</>} action="Fix request">
+
+**What to do:** use a UUID v4, which every endpoint accepts.
+
+</EventRow>
+<EventRow id="idempotency_key_reused" name="idempotency_key_reused" when={<><code>422</code> The key was already used with a different request body on this endpoint, for example a capture or a subscription cancel. On operations, a key is kept for 24 hours.</>} action="New key">
 
 **What to do:** use a new key for a new operation. Use the same key only to retry the same request, unchanged.
 
@@ -153,7 +155,32 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="server_error" name="server_error" when={<><code>500</code> Something went wrong on Ottu's side. Nothing internal is shown.</>} action="Check, then retry">
 
-**What to do:** a capture, refund or void may have been done: check the payment with the [PSQ](/developers/payments/psq) before you retry. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
+**What to do:** a capture, refund or void may have been done: check the payment with the [PSQ](/developers/payments/psq) before you retry. After a subscription cancel, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference) and read its `status` instead. After a page-token regenerate, call [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference) and compare `page_url` before you retry. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
+
+</EventRow>
+</EventGroup>
+
+<Anchor id="autopay-errors" />
+
+<EventGroup title="AutoPay subscription errors">
+<EventRow id="subscription_not_found" name="subscription_not_found" when={<><code>404</code> No subscription on your account matches the <code>subscription_id</code>.</>} action="Fix request">
+
+**What to do:** check the identifier against [List subscriptions](/developers/payments/autopay/?autopay-api=list#api-reference).
+
+</EventRow>
+<EventRow id="invalid_transition" name="invalid_transition" when={<><code>422</code> The subscription's status does not allow the action, for example cancelling a subscription that is already <code>canceled</code>.</>} action="Do not retry">
+
+**What to do:** the same request fails again. `detail` names the statuses that allow the action: check the subscription's `status` with [Retrieve a subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference). A cancel with `mode: "at_period_end"` before the first payment, on a `past_due` subscription or while a charge is being retried needs `mode: "immediate"` instead.
+
+</EventRow>
+<EventRow id="merchant_not_found" name="merchant_not_found" when={<><code>404</code> AutoPay is not enabled on your account, or it was switched off.</>} action="Do not retry">
+
+**What to do:** ask [support](mailto:support@ottu.com) to enable AutoPay, and quote `request_id`.
+
+</EventRow>
+<EventRow id="merchant_id_required" name="merchant_id_required" when={<><code>400</code> The subscription request arrived without the header that names your merchant account. Ottu adds that header itself, so nothing in your request causes it.</>} action="Do not retry">
+
+**What to do:** contact [support](mailto:support@ottu.com) and quote `request_id`.
 
 </EventRow>
 </EventGroup>
@@ -166,9 +193,10 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 <EventRow id="blank" name="blank" when={<><code>400</code> A text field was sent empty.</>} action="Fix request" />
 <EventRow id="invalid" name="invalid" when={<><code>400</code> A value has the wrong type or format, such as an <code>amount</code> that is not a number, or the request breaks a rule across fields (<code>attr</code> is then <code>null</code>), such as sending neither <code>session_id</code> nor <code>order_no</code>.</>} action="Fix request" />
 <EventRow id="invalid_choice" name="invalid_choice" when={<><code>400</code> The value is not one of the allowed choices, for example <code>destination</code> other than <code>pg</code> or <code>wallet</code>.</>} action="Fix request" />
+<EventRow id="min_length" name="min_length" when={<><code>400</code> A text value is too short.</>} action="Fix request" />
 <EventRow id="max_length" name="max_length" when={<><code>400</code> A text value is too long, for example a <code>session_id</code> over 128 characters.</>} action="Fix request" />
 <EventRow id="max_string_length" name="max_string_length" when={<><code>400</code> The <code>amount</code> text is far too long. Send a decimal string such as <code>"3.000"</code>.</>} action="Fix request" />
-<EventRow id="min_value" name="min_value" when={<><code>400</code> The <code>amount</code> is below <code>0.001</code>.</>} action="Fix request" />
+<EventRow id="min_value" name="min_value" when={<><code>400</code> A number is below its allowed minimum, for example an <code>amount</code> below <code>0.001</code>.</>} action="Fix request" />
 <EventRow id="max_value" name="max_value" when={<><code>400</code> A number is above its allowed maximum.</>} action="Fix request" />
 <EventRow id="max_digits" name="max_digits" when={<><code>400</code> The <code>amount</code> has more than 16 digits in total.</>} action="Fix request" />
 <EventRow id="max_decimal_places" name="max_decimal_places" when={<><code>400</code> The <code>amount</code> has more than 3 decimal places.</>} action="Fix request" />
@@ -213,7 +241,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
     Yes. A `400` can list one error per invalid field in `errors`. Handle every entry.
   </FAQItem>
   <FAQItem question="Do all Ottu APIs use this format?">
-    No. Operations and the PSQ do. The other APIs, such as the Checkout API, keep their own error bodies, described in the old docs.
+    No. Operations, the PSQ and the AutoPay subscription endpoints do. The other APIs keep their own error bodies, described in the [old docs](/developers/reference/error-codes). That includes creating a subscription, which runs through the Checkout API: its body nests AutoPay's field errors under `autopay`, for example `{"autopay": {"customer_email": ["This field is required."]}}`.
   </FAQItem>
 </FAQ>
 
@@ -221,4 +249,5 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 
 - [**Operations**](/developers/operations): refund, capture, void, cancel, expire and delete.
 - [**Payment Status Query**](/developers/payments/psq): check what happened after a `502` or `504`.
+- [**AutoPay**](/developers/payments/autopay): create, retrieve and cancel subscriptions.
 - [**Authentication**](/developers/getting-started/authentication): private keys and permissions.
