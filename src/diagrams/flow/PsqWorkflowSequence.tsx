@@ -1,4 +1,4 @@
-// Payment Status Query v3: what happens on one inquiry (the Workflow list of
+// Payment Status Query v3: what happens on one status query (the Workflow list of
 // docs/developers/payments/psq.mdx, and nothing more).
 // Usage in MDX:  import PsqWorkflowSequence from "@site/src/diagrams/flow/PsqWorkflowSequence";  <PsqWorkflowSequence />
 import React from "react";
@@ -17,7 +17,7 @@ const actors: SequenceActor[] = [
 ];
 
 const messages: SequenceMessage[] = [
-  [0, 1, "POST /b/pbl/v3/inquiry/ · session_id or order_no"],
+  [0, 1, "POST /b/v3/payments/{session_id}/sync/"],
   [1, 2, "Only if still open: status check"],
   [1, 0, "The payment object", "reply"],
 ];

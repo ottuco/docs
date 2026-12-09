@@ -17,8 +17,8 @@ import ApiReference from "@site/src/components/ApiReference";
 
 export const checkoutLines = ["POST /b/checkout/v1/pymt-txn/", "Authorization: Api-Key {private_key}", "Content-Type: application/json"];
 export const autoDebitLines = ["POST /b/pbl/v2/payment/auto-debit/", "Authorization: Api-Key {private_key}", "Content-Type: application/json"];
-export const refundLines = ["POST /b/pbl/v3/operation/refund/", "Authorization: Api-Key {private_key}", "Idempotency-Key: {idempotency_key}", "Content-Type: application/json"];
-export const captureLines = ["POST /b/pbl/v3/operation/capture/", "Authorization: Api-Key {private_key}", "Idempotency-Key: {idempotency_key}", "Content-Type: application/json"];
+export const refundLines = ["POST /b/v3/payments/{session_id}/refund/", "Authorization: Api-Key {private_key}", "Idempotency-Key: {idempotency_key}", "Content-Type: application/json"];
+export const captureLines = ["POST /b/v3/payments/{session_id}/capture/", "Authorization: Api-Key {private_key}", "Idempotency-Key: {idempotency_key}", "Content-Type: application/json"];
 
 export const pinnedFailed = {
   type: "e_commerce",
@@ -41,8 +41,8 @@ export const citSession = {
 };
 
 export const autoDebitRequest = { session_id: "{session_id}", token: "411111111111111" };
-export const declinedRefund = { session_id: "{session_id}", extra: { sandbox_result: "failed" } };
-export const declinedCapture = { session_id: "{session_id}", amount: "{amount}", extra: { sandbox_result: "failed" } };
+export const declinedRefund = { amount: "{amount}", extra: { sandbox_result: "failed" } };
+export const declinedCapture = { amount: "{amount}", extra: { sandbox_result: "failed" } };
 
 # Ottu Sandbox
 

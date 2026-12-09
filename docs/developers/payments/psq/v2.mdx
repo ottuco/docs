@@ -158,7 +158,7 @@ The [Payment Status Query v3](/developers/payments/psq) asks the same question w
 
 #### The endpoint {#migrate-endpoint}
 
-**v2:** `POST /b/pbl/v2/inquiry/`. **v3:** `POST /b/pbl/v3/inquiry/`.
+**v2:** `POST /b/pbl/v2/inquiry/` with `session_id` or `order_no` in the body. **v3:** `POST /b/v3/payments/{session_id}/sync/`; the payment is the `session_id` in the path, and a body never names it. With only an order number, [find the payment](/developers/payments/psq#find-by-order-number) with `GET /b/v3/payments/?order_no=` first.
 
 #### The answer lists every attempt {#migrate-answer}
 

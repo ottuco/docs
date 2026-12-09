@@ -99,7 +99,7 @@ For [post-payment operations](/developers/operations) (refund, capture, void, et
 | `payment.refund` | Refund |
 | `payment.void` | Void |
 | `payment.cancel` | Cancel |
-| `payment.expire` | Expire |
+| `payment.do_expire` | Expire |
 | `payment.delete` | Delete |
 | `payment.inquiry` | Payment Status Query (PSQ) |
 

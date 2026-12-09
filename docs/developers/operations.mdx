@@ -1,53 +1,182 @@
 ---
 title: Operations
 sidebar_label: Operations
-description: Capture, refund, void, cancel, expire and delete payments with the Operations API - one endpoint per operation, a required Idempotency-Key on money operations, the payment event as the answer, and one error format.
+description: Capture, refund, void, cancel, expire and delete a payment by its session_id - one endpoint per operation, an Idempotency-Key on the three that move money, and the payment event as the answer.
 hide_table_of_contents: true
+reading_time: true
+agent_prompt: operations
+business_guide: /business/operations/
+business_guide_label: "For merchants: Operations & Controls"
 ---
 
 import FAQ, { FAQItem } from "@site/src/components/FAQ";
 import Beside, { Visual } from "@site/src/components/Beside";
+import JsonCard from "@site/src/components/JsonCard";
+import { ReferenceCard } from "@site/src/components/ReferenceAside";
+import AttributeList, { Attribute } from "@site/src/components/AttributeList";
+import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
+import { SymptomList, Symptom, Check, Fix, StartHere } from "@site/src/components/SymptomRows";
+import HashAlias from "@site/src/components/HashAlias";
 import OperationsOutcomeStory, { OperationsOutcomeControls } from "@site/src/diagrams/flow/OperationsOutcomeStory";
 import OperationsIdempotencySequence from "@site/src/diagrams/flow/OperationsIdempotencySequence";
 import { OTTU_CONNECT_BASE_URL } from "@site/src/constants/api";
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import CodeBlock from "@theme/CodeBlock";
+import capturedEvent from "@site/src/components/EventObject/examples/payment.paid.capture.json";
+import refundedEvent from "@site/src/components/EventObject/examples/payment.refunded.json";
+import refundPendingEvent from "@site/src/components/EventObject/examples/payment.refund_pending.json";
+import voidedEvent from "@site/src/components/EventObject/examples/payment.voided.json";
+import canceledEvent from "@site/src/components/EventObject/examples/payment.canceled.json";
+import expiredEvent from "@site/src/components/EventObject/examples/payment.expired.json";
+import deletedEvent from "@site/src/components/EventObject/examples/payment.deleted.json";
+
+export const captured = capturedEvent.data;
+export const refunded = refundedEvent.data;
+export const refundPending = refundPendingEvent.data;
+export const voided = voidedEvent.data;
+export const canceled = canceledEvent.data;
+export const expired = expiredEvent.data;
+export const deleted = deletedEvent.data;
+
+export const brief = (d) => ({
+  session_id: d.session_id,
+  order_no: d.order_no,
+  amount: d.amount,
+  currency: d.currency,
+  status: d.status,
+  operation: d.operation,
+  result: d.result,
+  connector: { reference_number: d.connector.reference_number, amount: d.connector.amount },
+  totals: d.totals,
+});
+
+export const answerCard = (title, data, keys) => (
+  <JsonCard title={title} json={brief(data)} keys={keys} full={data} fullTitle={title + " · the full answer"} fullSummary="Show the full answer" />
+);
+
+export const declinedCapture = {
+  type: "client_error",
+  status: 422,
+  request_id: "7c1e9b2a4d6f48e0a3b5c7d9e1f2a4b6",
+  errors: [
+    {
+      code: "operation_declined",
+      detail: "Simulated decline",
+      attr: null,
+      doc_url: "https://docs.ottu.com/errors#operation_declined",
+    },
+  ],
+};
+
+export const notFound = {
+  type: "client_error",
+  status: 404,
+  request_id: "b7ad6b7169203331b7ad6b7169203331",
+  errors: [
+    {
+      code: "payment_not_found",
+      detail: "No payment matches the given identifier.",
+      attr: null,
+      doc_url: "https://docs.ottu.com/errors#payment_not_found",
+    },
+  ],
+};
 
 # Operations
 
-Operations act on a payment after it was created: [capture](#capture), [refund](#refund), [void](#void), [cancel](#cancel), [expire](#expire) and [delete](#delete). Each one has its own endpoint. The three that move money need an `Idempotency-Key`, so a retry can never act twice. A successful call answers with the [payment event](/developers/webhooks#envelope) of that operation, and a failed one with one [error format](/errors).
+<HashAlias aliases={{ request: "endpoints", responses: "the-answer", "error-format": "the-answer", "field-session_id": "endpoints", "field-order_no": "endpoints", "field-amount": "refund-amount", "field-extra": "refund-extra", "key-missing": "key-format" }} />
 
-Every call on this page targets <code>{OTTU_CONNECT_BASE_URL}</code>: swap in your own merchant domain when you integrate. Authentication is the same as for every Ottu API: see [Authentication](/developers/getting-started/authentication).
+<Beside>
+
+Operations act on a payment after it was created. Three steps:
+
+1. **Name the payment by its `session_id`**, the one the [Checkout API](/developers/payments/checkout-api) returned. Only an order number? [Find the payment](/developers/payments/psq#find-by-order-number) first.
+2. **Call the operation's endpoint:** [capture](#capture), [refund](#refund) or [void](#void) with an `Idempotency-Key`, so a retry can never act twice; [cancel](#cancel), [expire](#expire) or [delete](#delete) with no body.
+3. **Read `status` and `result`.** Every success answers with the payment event of the operation, the same object your [webhook](/developers/webhooks) receives.
 
 :::note
 Looking for the old docs? [Click here](/developers/operations/v2). Still on v2? [Migrate to v3](/developers/operations/v2#migrate-to-v3).
 :::
 
+<Visual>
+
+<JsonCard
+  title="What Ottu answers · a capture"
+  json={brief(captured)}
+  keys={["status", "operation", "result"]}
+  caption="The payment event's data. Capture, refund and void carry their own status and result; session_id stays the payment's."
+  full={captured}
+  fullTitle="payment.paid · the full answer"
+  fullSummary="Show the full answer"
+/>
+
+</Visual>
+
+</Beside>
+
+<Beside>
+
 ## When to Use
 
-- Refund a payment, in full or in part, from your own system.
-- Capture or void an [authorized](/glossary/#term-authorization) payment.
-- Cancel, expire or delete a payment that will not be paid.
-- Retry safely after a timeout: the same request with the same key never acts twice.
+- Refund a payment from your own system, in full or in part, and know at once whether the money went back.
+- Take or release the money of an [authorized](/glossary/#term-authorization) payment: [capture](#capture) it, or [void](#void) it before capture.
+- Close a payment that will not be paid: [cancel](#cancel) or [expire](#expire) it, or [delete](#delete) one you no longer need.
+- Retry after a timeout without fear: the same request with the same key never acts twice.
+
+<Visual>
+
+<JsonCard
+  title="Where each operation shows · totals"
+  json={captured.totals}
+  keys={["paid", "refunded", "refund_pending", "voided"]}
+  caption="A capture grows paid, a refund grows refunded (or refund_pending until the provider confirms), a void grows voided."
+/>
+
+</Visual>
+
+</Beside>
+
+<Beside>
 
 ## Setup
 
-- **A payment.** Its `session_id` (always present) or its `order_no`, from the [Checkout API](/developers/payments/checkout-api) or the dashboard.
-- **An API key or user allowed to run the operation.** The permissions are `payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.expire` and `payment.delete`. Ottu checks the one for the operation in the URL. See [Authentication](/developers/getting-started/authentication).
-- **A unique string per money operation**, such as a UUID, for the `Idempotency-Key` header.
+- **A payment's `session_id`.** It is in the Checkout API answer. With only an `order_no`, [find the payment](/developers/payments/psq#find-by-order-number) first: a body never names the payment.
+- **A [private key](/developers/getting-started/authentication#api-key-auth)**, or a user with [Basic Authentication](/developers/getting-started/authentication#basic-auth), allowed to run the operation. Each operation has its own permission (on the right).
+- **A new `Idempotency-Key` for every capture, refund and void**, such as a UUID. Store it with your own record before you send the call.
+
+<Visual>
+
+<ReferenceCard title="Permission per operation">
+
+<AttributeList>
+<Attribute name="payment.capture" id="perm-capture">[Capture](#capture). In the dashboard: Can do capture.</Attribute>
+<Attribute name="payment.refund" id="perm-refund">[Refund](#refund). In the dashboard: Can do refund.</Attribute>
+<Attribute name="payment.void" id="perm-void">[Void](#void). In the dashboard: Can do void.</Attribute>
+<Attribute name="payment.cancel" id="perm-cancel">[Cancel](#cancel). In the dashboard: Can cancel transaction.</Attribute>
+<Attribute name="payment.do_expire" id="perm-expire">[Expire](#expire). In the dashboard: Can do expire.</Attribute>
+<Attribute name="payment.delete" id="perm-delete">[Delete](#delete). In the dashboard: Can delete transaction.</Attribute>
+</AttributeList>
+
+A missing one answers [`403 permission_denied`](/errors#permission_denied). How to grant them: [API Key Permissions](/developers/reference/api-key-permissions).
+
+</ReferenceCard>
+
+</Visual>
+
+</Beside>
 
 ## Guide
 
-### Workflow {#workflow}
-
 <Beside wideVisual>
 
-1. **You call the operation's endpoint**, with the payment's `session_id` or `order_no` in the JSON body. The operation is the URL: there is no `operation` field.
-2. **Ottu runs it.** Capture, refund and void go to the payment provider. Cancel, expire and delete change the payment inside Ottu.
-3. **Ottu answers with the payment event** of the operation: read `status` and `result`.
-4. **The same event goes to your webhook**, so a refund that finishes later reaches you without asking. See [Webhooks](/developers/webhooks).
-5. **A `502` or `504` means "unknown".** Ask the [Payment Status Query](/developers/payments/psq) what happened before you try again with a new key.
+### Workflow {#workflow}
+
+1. **You call the operation's endpoint** with the payment's `session_id` in the path. The operation is the path: there is no `operation` field.
+2. **Ottu runs it.** Capture, refund and void go to the payment provider. Cancel, expire and delete change the payment inside Ottu and never call a provider.
+3. **Ottu answers with the payment event** of the operation. Read `status` and `result`, not only the HTTP status: a refund can answer `200` three ways, see [Refund results](#refund-results).
+4. **The same event reaches your webhook**, so a refund the provider confirms later arrives without asking: [`payment.refunded`](/developers/webhooks#payment-refunded).
+5. **A `502` or `504` means "unknown".** Ask the [Payment Status Query](/developers/payments/psq) what happened before you try again with a new key: [After a 502 or 504](#after-504).
 
 <OperationsOutcomeControls />
 
@@ -59,27 +188,28 @@ Looking for the old docs? [Click here](/developers/operations/v2). Still on v2? 
 
 </Beside>
 
-### Step-by-Step: refund a payment {#step-by-step}
-
 <Beside>
 
-1. **Create a key and store it** with your own refund record, before you send the call. A UUID is a good key.
-2. **Send the refund** with that key in the `Idempotency-Key` header. `amount` is in the payment's currency.
-3. **Read `status` in the answer**, not only the HTTP status: see [Refund results](#refund-results).
-4. **Not sure it worked?** If the connection dropped, send the **same request with the same key** again. Ottu never refunds twice.
+### Refund a payment {#step-by-step}
+
+1. **Create a key and store it** with your own refund record before you send the call. A UUID is a good key.
+2. **Send the refund** with the key in the `Idempotency-Key` header and the `amount` in the payment's currency.
+3. **Read `status` in the answer:** `refunded`, `refund_pending` or `refund_rejected`.
+4. **Not sure it worked?** Send the same request with the same key again. Ottu answers what it answered the first time and never refunds twice.
 
 <Visual>
 
 <Tabs groupId="language">
 <TabItem value="curl" label="cURL">
 
-<CodeBlock language="bash" title="Refund 3.000 of a payment">{`curl -X POST \\
-  "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/operation/refund/" \\
+<CodeBlock language="bash" title="Refund 3.000 of a payment">{`BASE_URL="${OTTU_CONNECT_BASE_URL}"
+
+curl -X POST \\
+  "$BASE_URL/b/v3/payments/{session_id}/refund/" \\
   -H "Authorization: Api-Key {your_api_key}" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: 6f1d2c3e-8a4b-4c1d-9e2f-0a1b2c3d4e5f" \\
+  -H "Idempotency-Key: {idempotency_key}" \\
   -d '{
-    "session_id": "4f6c1e0b9a2d",
     "amount": "3.000"
   }'`}</CodeBlock>
 
@@ -92,22 +222,19 @@ import requests
 
 BASE_URL = "${OTTU_CONNECT_BASE_URL}"
 API_KEY = "{your_api_key}"
+SESSION_ID = "{session_id}"
 
-# Create the key once per refund and store it with
-# your own refund record, so a retry after a crash
-# sends the same key.
+# One key per refund, stored with your own refund
+# record, so a retry after a crash sends the same key.
 idempotency_key = str(uuid.uuid4())
 
 response = requests.post(
-    BASE_URL + "/b/pbl/v3/operation/refund/",
+    f"{BASE_URL}/b/v3/payments/{SESSION_ID}/refund/",
     headers={
         "Authorization": "Api-Key " + API_KEY,
         "Idempotency-Key": idempotency_key,
     },
-    json={
-        "session_id": "4f6c1e0b9a2d",
-        "amount": "3.000"
-    },
+    json={"amount": "3.000"},
     timeout=60,
 )
 
@@ -115,16 +242,11 @@ if response.status_code == 200:
     payment = response.json()
     # refunded success
     print(payment["status"], payment["result"])
-    if response.headers.get(
-        "Idempotent-Replayed"
-    ) == "true":
-        print(
-            "This is the stored answer of an earlier call"
-        )
+    if response.headers.get("Idempotent-Replayed"):
+        print("the stored answer of an earlier call")
 else:
     error = response.json()["errors"][0]
-    print(response.status_code,
-          error["code"], error["detail"])`}</CodeBlock>
+    print(response.status_code, error["code"])`}</CodeBlock>
 
 </TabItem>
 <TabItem value="node" label="Node.js">
@@ -133,14 +255,14 @@ else:
 
 const BASE_URL = "${OTTU_CONNECT_BASE_URL}";
 const API_KEY = "{your_api_key}";
+const SESSION_ID = "{session_id}";
 
-// Create the key once per refund and store it with
-// your own refund record, so a retry after a crash
-// sends the same key.
+// One key per refund, stored with your own refund
+// record, so a retry after a crash sends the same key.
 const idempotencyKey = randomUUID();
 
 const response = await fetch(
-  BASE_URL + "/b/pbl/v3/operation/refund/",
+  \`\${BASE_URL}/b/v3/payments/\${SESSION_ID}/refund/\`,
   {
     method: "POST",
     headers: {
@@ -148,10 +270,7 @@ const response = await fetch(
       "Content-Type": "application/json",
       "Idempotency-Key": idempotencyKey,
     },
-    body: JSON.stringify({
-      session_id: "4f6c1e0b9a2d",
-      amount: "3.000"
-    }),
+    body: JSON.stringify({ amount: "3.000" }),
   }
 );
 
@@ -159,15 +278,11 @@ const body = await response.json();
 if (response.ok) {
   // refunded success
   console.log(body.status, body.result);
-  if (response.headers.get("Idempotent-Replayed")
-      === "true") {
-    console.log(
-      "This is the stored answer of an earlier call"
-    );
+  if (response.headers.get("Idempotent-Replayed")) {
+    console.log("the stored answer of an earlier call");
   }
 } else {
-  const { code, detail } = body.errors[0];
-  console.log(response.status, code, detail);
+  console.log(response.status, body.errors[0].code);
 }`}</CodeBlock>
 
 </TabItem>
@@ -176,15 +291,15 @@ if (response.ok) {
 <CodeBlock language="php" title="Refund 3.000 of a payment">{`<?php
 $baseUrl = "${OTTU_CONNECT_BASE_URL}";
 $apiKey = "{your_api_key}";
+$sessionId = "{session_id}";
 
-// Create the key once per refund and store it with
-// your own refund record, so a retry after a crash
-// sends the same key.
+// One key per refund, stored with your own refund
+// record, so a retry after a crash sends the same key.
 $idempotencyKey = bin2hex(random_bytes(16));
 
 $replayed = false;
 $ch = curl_init(
-    $baseUrl . "/b/pbl/v3/operation/refund/"
+    "$baseUrl/b/v3/payments/$sessionId/refund/"
 );
 curl_setopt_array($ch, [
     CURLOPT_POST => true,
@@ -195,14 +310,11 @@ curl_setopt_array($ch, [
         "Idempotency-Key: " . $idempotencyKey,
     ],
     CURLOPT_POSTFIELDS => json_encode([
-        "session_id" => "4f6c1e0b9a2d",
-        "amount" => "3.000"
+        "amount" => "3.000",
     ]),
     CURLOPT_HEADERFUNCTION =>
         function ($ch, $line) use (&$replayed) {
-            if (stripos(
-                $line, "Idempotent-Replayed: true"
-            ) === 0) {
+            if (stripos($line, "Idempotent-Replayed:") === 0) {
                 $replayed = true;
             }
             return strlen($line);
@@ -215,13 +327,10 @@ if ($status === 200) {
     // refunded success
     echo $body["status"] . " " . $body["result"];
     if ($replayed) {
-        echo PHP_EOL
-            . "This is the stored answer of an earlier call";
+        echo PHP_EOL . "the stored answer of an earlier call";
     }
 } else {
-    echo $status
-        . " " . $body["errors"][0]["code"]
-        . " " . $body["errors"][0]["detail"];
+    echo $status . " " . $body["errors"][0]["code"];
 }`}</CodeBlock>
 
 </TabItem>
@@ -231,146 +340,85 @@ if ($status === 200) {
 
 </Beside>
 
-### Refund results {#refund-results}
-
 <Beside>
 
-The answer is the payment event of the refund. The money moved by this call is in `connector.amount`, and the payment's running totals are in `totals`. The example is shortened: a real answer carries every key of the [event's `data`](/developers/payments/payment-object).
+### Refund results {#refund-results}
 
-A refund answers `200` in three different ways. Always check `status`.
+A refund answers `200` in three ways. The money this call moved is in `connector.amount`; the payment's running totals are in `totals`.
 
-#### Refunded {#refund-refunded}
+<AttributeList>
+<Attribute name="refunded" type="result: success" id="refund-refunded">The money went back. `totals.refunded` grew by `connector.amount`.</Attribute>
+<Attribute name="refund_pending" type="result: pending" id="refund-pending">The payment provider accepted the refund and confirms it later. Do not book it yet: [`payment.refunded`](/developers/webhooks#payment-refunded) or [`payment.refund_rejected`](/developers/webhooks/reference#payment-refund-rejected) follows on your webhook. The amount waits in `totals.refund_pending`.</Attribute>
+<Attribute name="refund_rejected" type="result: failed" id="refund-rejected">The payment provider declined the refund. Still a `200`, not an error: `totals.refunded` did not change, and you can refund again.</Attribute>
+</AttributeList>
 
-`status` `refunded`, `result` `success`. The money went back.
-
-#### Pending {#refund-pending}
-
-`status` `refund_pending`, `result` `pending`. The payment provider accepted the refund and confirms it later. Do not book it yet: the event [`payment.refunded`](/developers/webhooks#payment-refunded) or [`payment.refund_rejected`](/developers/webhooks/reference#payment-refund-rejected) follows on your webhook.
-
-#### Rejected {#refund-rejected}
-
-`status` `refund_rejected`, `result` `failed`. The payment provider declined the refund. This is still a `200`, not an error: `totals.refunded` does not change, and you can refund again. A declined **capture or void** is different: it answers [`422 operation_declined`](/errors#operation_declined).
+A declined capture or void is different: it answers [`422 operation_declined`](/errors#operation_declined) with the provider's message in `detail`, and nothing was recorded.
 
 <Visual>
 
-```json title="200 OK (shortened)"
-{
-  "session_id": "4f6c1e0b9a2d",
-  "order_no": "INV-1042",
-  "amount": "10.000",
-  "currency": "KWD",
-  "status": "refunded",
-  "operation": "refund",
-  "processed_at": "2026-11-04T15:00:01Z",
-  "result": "success",
-  "message": "Refund successful",
-  "connector": {
-    "code": "kpay-live",
-    "reference_number": "Q2LM8A",
-    "currency": "KWD",
-    "amount": "3.000",
-    "fee": "0.000",
-    "total": "3.000"
-  },
-  "totals": {
-    "paid": "10.000",
-    "settled": "10.000",
-    "refunded": "3.000",
-    "refund_pending": "0.000",
-    "voided": "0.000",
-    "remaining": "0.000"
-  }
-}
-```
+{answerCard("payment.refund_pending", refundPending, ["status", "result", "connector.amount", "totals.refund_pending"])}
 
 </Visual>
 
 </Beside>
 
+<Beside>
+
 ### Idempotency {#idempotency}
 
-Capture, refund and void require the `Idempotency-Key` header. Ottu stores the answer under your key, so repeating the call returns that answer instead of acting again. That is what makes a retry safe after a timeout or a dropped connection.
+Capture, refund and void require the `Idempotency-Key` header. Ottu stores the answer under your key, so repeating the call returns that answer instead of acting again.
 
-- **The key is any string you choose**, at most 255 characters, without a NUL character.
-- **Ottu remembers a key for 24 hours** after its first use.
-- **A key belongs to your account and to the endpoint.** The same string on `refund` and on `void` is two unrelated keys.
-- **Use a new key for every new operation**, and the same key only to retry the same request.
+<AttributeList>
+<Attribute name="Any string up to 255 characters" id="key-format">A UUID is a good key. No header answers [`400 idempotency_key_required`](/errors#idempotency_key_required); a longer key, or one with a NUL character, [`400 idempotency_key_invalid`](/errors#idempotency_key_invalid).</Attribute>
+<Attribute name="Remembered for 24 hours" id="key-lifetime">From its first use. After that, the same string starts a new operation.</Attribute>
+<Attribute name="Bound to one endpoint, one payment and one body" id="key-scope">The same string on `refund` and on `void` is two unrelated keys. Bodies are compared as JSON: another key order or spacing is still the same body.</Attribute>
+<Attribute name="The same key, the same request" id="replay">Ottu answers the stored status and body with the header `Idempotent-Replayed: true`, and does not call the payment provider. The header is never on a first answer.</Attribute>
+<Attribute name="The same key, another body or another payment" id="key-reused">[`422 idempotency_key_reused`](/errors#idempotency_key_reused). Use a new key for a new operation; change nothing when you retry.</Attribute>
+<Attribute name="The same key while the first call is running" id="key-in-progress">[`409 request_in_progress`](/errors#request_in_progress). Wait a moment and send the same request again.</Attribute>
+<Attribute name="Another operation running on the payment" id="one-at-a-time">Capture, refund and void on one payment never run together, whatever their keys. The second answers [`409 operation_in_progress`](/errors#operation_in_progress); nothing is stored for it, so send the same request again once the first has finished.</Attribute>
+<Attribute name="Which answers are stored" id="what-is-stored">Every `200`, `refund_pending` and `refund_rejected` included, `422 operation_declined`, and `500`, `502` and `504`, because the provider may have been reached. A `400`, `401`, `403`, `404` or `409` is not stored: it changed nothing, so fix the request and send it again with the same key.</Attribute>
+</AttributeList>
+
+Cancel, expire and delete ignore the header.
+
+<Visual>
 
 <OperationsIdempotencySequence />
 
-#### The same key, the same body {#replay}
+</Visual>
 
-Ottu answers the **exact stored status and body**, with the header `Idempotent-Replayed: true`, and does not call the payment provider. The header appears only on a replay, never on the first answer. Bodies are compared as JSON, so another key order or spacing is still the same body. A replay does not look at the payment again: it answers what the first call answered.
-
-#### The same key, another body {#key-reused}
-
-[`422 idempotency_key_reused`](/errors#idempotency_key_reused). You changed the request, for example the `amount`, under a used key.
-
-#### The same key while the first call is running {#key-in-progress}
-
-[`409 request_in_progress`](/errors#request_in_progress). Wait a moment and send the same request again.
-
-#### No key, or a bad key {#key-missing}
-
-A missing header answers [`400 idempotency_key_required`](/errors#idempotency_key_required). A key longer than 255 characters, or with a NUL character, answers [`400 idempotency_key_invalid`](/errors#idempotency_key_invalid).
-
-#### Which answers are stored {#what-is-stored}
-
-- **Stored:** every `200`, including `refund_pending` and `refund_rejected`; `422 operation_declined`; and `500`, `502` and `504`, because the payment provider may have been reached.
-- **Not stored:** `400`, `401`, `403`, `404 payment_not_found`, `409 payment_not_refundable`, `409 operation_not_allowed` and `409 operation_in_progress`.
-
-An answer that is not stored changed nothing: fix the request and send it again with the same key.
-
-#### After a `502` or `504` {#after-504}
-
-:::warning Check the payment before you retry with a new key
-`504 gateway_timeout` and `502 gateway_error` mean the payment provider may or may not have done the operation. The answer is stored, so the same key replays it. Do not simply send a new key. First ask the [Payment Status Query](/developers/payments/psq) what happened: for a refund, look for it in `attempts` and in `totals.refunded`. Retry with a **new** key only when the operation did not happen.
-:::
-
-#### A key that keeps answering `409` {#stuck-key}
-
-If Ottu itself fails while the call to the payment provider is running, the key can stay marked as running and answer [`409 request_in_progress`](/errors#request_in_progress) until it expires, 24 hours after its first use. Do not wait for that. Check the payment with the Payment Status Query v3 and, when the operation did not happen, retry with a new key.
-
-#### One operation at a time {#one-at-a-time}
-
-Capture, refund and void on the same payment never run together, whatever their keys are. While one is running, another answers [`409 operation_in_progress`](/errors#operation_in_progress). Nothing is stored for it, so send the same request with the same key again once the first has finished.
-
-### Cancel, expire and delete {#cancel-expire-delete}
+</Beside>
 
 <Beside>
 
-These three change the payment inside Ottu and never call a payment provider.
+### Cancel, expire and delete {#cancel-expire-delete}
 
-- **No `Idempotency-Key`.** The header is ignored.
-- **A repeat is refused.** A payment that has already moved answers [`409 operation_not_allowed`](/errors#operation_not_allowed).
-- **No connector keys.** In the answer, `card` and `connector` are present with every value `null`.
+These three change the payment inside Ottu and never call a payment provider, so they take no body and no key. A repeat is refused: a payment that has already moved answers [`409 operation_not_allowed`](/errors#operation_not_allowed). In the answer, `card` and `connector` are present with every value `null`.
 
-Which payments each one accepts: [cancel](#cancel), [expire](#expire), [delete](#delete).
+Which payments each one accepts, and what a delete keeps: [cancel](#cancel), [expire](#expire), [delete](#delete).
 
 <Visual>
 
 <Tabs groupId="language">
 <TabItem value="curl" label="cURL">
 
-<CodeBlock language="bash" title="Cancel an unpaid payment">{`curl -X POST \\
-  "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/operation/cancel/" \\
-  -H "Authorization: Api-Key {your_api_key}" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "order_no": "INV-1042"
-  }'`}</CodeBlock>
+<CodeBlock language="bash" title="Cancel an unpaid payment">{`BASE_URL="${OTTU_CONNECT_BASE_URL}"
+
+curl -X POST \\
+  "$BASE_URL/b/v3/payments/{session_id}/cancel/" \\
+  -H "Authorization: Api-Key {your_api_key}"`}</CodeBlock>
 
 </TabItem>
 <TabItem value="python" label="Python">
 
 <CodeBlock language="python" title="Cancel an unpaid payment">{`import requests
 
+BASE_URL = "${OTTU_CONNECT_BASE_URL}"
+SESSION_ID = "{session_id}"
+
 response = requests.post(
-    "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/operation/cancel/",
-    headers={
-        "Authorization": "Api-Key {your_api_key}"
-    },
-    json={"order_no": "INV-1042"},
+    f"{BASE_URL}/b/v3/payments/{SESSION_ID}/cancel/",
+    headers={"Authorization": "Api-Key {your_api_key}"},
     timeout=30,
 )
 # 200 canceled
@@ -379,15 +427,14 @@ print(response.status_code, response.json()["status"])`}</CodeBlock>
 </TabItem>
 <TabItem value="node" label="Node.js">
 
-<CodeBlock language="javascript" title="Cancel an unpaid payment">{`const response = await fetch(
-  "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/operation/cancel/",
+<CodeBlock language="javascript" title="Cancel an unpaid payment">{`const BASE_URL = "${OTTU_CONNECT_BASE_URL}";
+const SESSION_ID = "{session_id}";
+
+const response = await fetch(
+  \`\${BASE_URL}/b/v3/payments/\${SESSION_ID}/cancel/\`,
   {
     method: "POST",
-    headers: {
-      Authorization: "Api-Key {your_api_key}",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ order_no: "INV-1042" }),
+    headers: { Authorization: "Api-Key {your_api_key}" },
   }
 );
 const body = await response.json();
@@ -398,19 +445,18 @@ console.log(response.status, body.status);`}</CodeBlock>
 <TabItem value="php" label="PHP">
 
 <CodeBlock language="php" title="Cancel an unpaid payment">{`<?php
+$baseUrl = "${OTTU_CONNECT_BASE_URL}";
+$sessionId = "{session_id}";
+
 $ch = curl_init(
-    "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/operation/cancel/"
+    "$baseUrl/b/v3/payments/$sessionId/cancel/"
 );
 curl_setopt_array($ch, [
     CURLOPT_POST => true,
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HTTPHEADER => [
         "Authorization: Api-Key {your_api_key}",
-        "Content-Type: application/json",
     ],
-    CURLOPT_POSTFIELDS => json_encode([
-        "order_no" => "INV-1042"
-    ]),
 ]);
 $body = json_decode(curl_exec($ch), true);
 // 200 canceled
@@ -424,191 +470,279 @@ echo curl_getinfo($ch, CURLINFO_RESPONSE_CODE)
 
 </Beside>
 
-### Rules every call follows {#rules-every-call-follows}
-
-- **Unit-restricted users.** If your API user is limited to certain units, a payment of another unit answers exactly like a payment that does not exist: [`404 payment_not_found`](/errors#payment_not_found). Users and API keys without unit restrictions see every payment.
-- **IP allowlist.** For payments created by the Payment Request or E-commerce plugins, a call from an address that plugin does not allow answers [`403 permission_denied`](/errors#permission_denied). Other payments are not restricted.
-- **Rate limit.** Each endpoint allows **30 requests per minute** by default. Beyond that you get [`429 throttled`](/errors#throttled) with a `Retry-After` header. Spread bulk refunds out, and never retry a `429` in a tight loop.
-- **Language.** The `detail` text of an error follows your `Accept-Language` header, English or Arabic. Branch on `code`, never on `detail`.
-- **Connector support.** Not every connector supports every operation: see [supported operations by connector](/developers/payments/payment-methods#activating-payment-gateway-codes).
-
-## API Reference
-
-All six endpoints are a `POST` with a JSON body, under `/b/pbl/v3/operation/`. The trailing slash is optional.
-
-### Capture {#capture}
-
-`POST /b/pbl/v3/operation/capture/`
-
-Takes the money of an `authorized` payment, in full or in part. A capture cannot exceed what is still capturable.
-
-**Calls the payment provider:** yes. **`Idempotency-Key`:** required. **Body:** `session_id` or `order_no`, and `amount`.
-
-**Returns** the payment event [`payment.paid`](/developers/webhooks#payment-paid): `status` `paid`, `operation` `capture`, `result` `success`.
-
-### Refund {#refund}
-
-`POST /b/pbl/v3/operation/refund/`
-
-Returns money to the customer, in full or in part, for a `paid` or captured payment. An authorized payment must be captured first. A refund cannot exceed what is still refundable.
-
-**Calls the payment provider:** yes. **`Idempotency-Key`:** required. **Body:** `session_id` or `order_no`, `amount`, and optionally `destination`.
-
-**Returns** one of three payment events, all with `operation` `refund`: see [Refund results](#refund-results).
-
-### Void {#void}
-
-`POST /b/pbl/v3/operation/void/`
-
-Releases an `authorized` payment before it is captured. The customer is not charged. A void always covers the full amount.
-
-**Calls the payment provider:** yes. **`Idempotency-Key`:** required. **Body:** `session_id` or `order_no`.
-
-**Returns** the payment event [`payment.voided`](/developers/webhooks/reference#payment-voided): `status` `voided`, `operation` `void`, `result` `success`.
-
-### Cancel {#cancel}
-
-`POST /b/pbl/v3/operation/cancel/`
-
-Stops a payment that has not completed: one in `created`, `pending`, `cod` or `attempted`.
-
-**Calls the payment provider:** no. **`Idempotency-Key`:** not used. **Body:** `session_id` or `order_no`.
-
-**Returns** the payment event [`payment.canceled`](/developers/webhooks/reference#payment-canceled): `status` `canceled`, with the payment's own `operation` and `result`.
-
-### Expire {#expire}
-
-`POST /b/pbl/v3/operation/expire/`
-
-Closes an unpaid payment for good: one in `created`, `pending` or `attempted`. An expired payment cannot be resumed.
-
-**Calls the payment provider:** no. **`Idempotency-Key`:** not used. **Body:** `session_id` or `order_no`.
-
-**Returns** the payment event [`payment.expired`](/developers/webhooks#payment-expired): `status` `expired`, with the payment's own `operation` and `result`.
-
-### Delete {#delete}
-
-`POST /b/pbl/v3/operation/delete/`
-
-Removes a payment you no longer need. A `paid`, `authorized` or `cod` payment is removed from reports and can be restored from Deleted Transactions. Any other payment is removed for good.
-
-**Calls the payment provider:** no. **`Idempotency-Key`:** not used. **Body:** `session_id` or `order_no`.
-
-**Returns** the payment event [`payment.deleted`](/developers/webhooks/reference#payment-deleted): `status` is the status the payment had, with the payment's own `operation`, and `result` `null`.
-
-### Request fields {#request}
-
-Headers: `Authorization` ([Authentication](/developers/getting-started/authentication)), `Content-Type: application/json`, and `Idempotency-Key` on capture, refund and void.
-
-#### `session_id` {#field-session_id}
-
-String, at most 128 characters. The payment. Send `session_id` or `order_no`; `session_id` is preferred.
-
-#### `order_no` {#field-order_no}
-
-String, at most 128 characters. The payment, when you have no `session_id`.
-
-#### `amount` {#field-amount}
-
-Decimal string, up to 3 decimal places, at least `0.001`, in the payment's currency. **Required** on capture and refund. Optional on void, where it is not read. Not used on cancel, expire and delete.
-
-#### `destination` {#field-destination}
-
-`pg` or `wallet`. Refund only, optional. `pg`, the default, refunds through the payment provider. `wallet` credits the customer's [wallet](/developers/payments/wallet/) instead.
-
-#### `extra` {#field-extra}
-
-Object, optional, on capture, refund and void. Connector-specific parameters.
-
-### Answers {#responses}
-
-`200` carries the payment event of the operation. Every other status carries an error in the [error format](#error-format). What each code means, and what to do, is in the [error reference](/errors):
-
-- **`400`** [`amount_exceeds_refundable`](/errors#amount_exceeds_refundable), [`amount_exceeds_capturable`](/errors#amount_exceeds_capturable), [`wallet_not_available`](/errors#wallet_not_available), [`idempotency_key_required`](/errors#idempotency_key_required), [`idempotency_key_invalid`](/errors#idempotency_key_invalid).
-- **`401`** [`not_authenticated`](/errors#not_authenticated). **`403`** [`permission_denied`](/errors#permission_denied).
-- **`404`** [`payment_not_found`](/errors#payment_not_found).
-- **`409`** [`payment_not_refundable`](/errors#payment_not_refundable), [`operation_not_allowed`](/errors#operation_not_allowed), [`request_in_progress`](/errors#request_in_progress), [`operation_in_progress`](/errors#operation_in_progress).
-- **`422`** [`idempotency_key_reused`](/errors#idempotency_key_reused), and [`operation_declined`](/errors#operation_declined).
-- **`429`** [`throttled`](/errors#throttled).
-- **`500`** [`server_error`](/errors#server_error). **`502`** [`gateway_error`](/errors#gateway_error). **`504`** [`gateway_timeout`](/errors#gateway_timeout).
-
-### Error format {#error-format}
-
 <Beside>
 
-Every error has the same shape. Branch on `errors[].code`.
+### Rules every call follows {#rules-every-call-follows}
 
-- `type` is the category, and `status` repeats the HTTP status.
-- `request_id` identifies the request. Quote it when you contact [support](mailto:support@ottu.com).
-- `errors[].attr` is the request field the error is about, or `null`.
-- `errors[].doc_url` links to the code's entry in the error reference. It always points at the production docs (docs.ottu.com), whatever environment answered, so use it as given.
-
-Each key in full: [The error format](/errors#format).
+<AttributeList>
+<Attribute name="Your units" id="units">A key or user limited to certain units sees only their payments. A payment of another unit answers exactly like one that does not exist: [`404 payment_not_found`](/errors#payment_not_found).</Attribute>
+<Attribute name="The plugin's IP allowlist" id="ip-allowlist">Payments created by the Payment Request or E-commerce plugin take calls only from the addresses that plugin allows; another address answers [`403 permission_denied`](/errors#permission_denied). Other payments are not restricted.</Attribute>
+<Attribute name="30 requests a minute per endpoint" id="rate-limit">Beyond that, [`429 throttled`](/errors#throttled) with a `Retry-After` header. Spread bulk refunds out, and never retry a `429` in a tight loop.</Attribute>
+<Attribute name="One method per path" id="methods">Capture, refund, void, cancel and expire are a `POST`; delete is a `DELETE`. Another method answers [`405 method_not_allowed`](/errors#method_not_allowed) before any permission check.</Attribute>
+<Attribute name="Your language" id="language">The `detail` text of an error follows your `Accept-Language` header, English or Arabic. Branch on `code`, never on `detail`.</Attribute>
+<Attribute name="Your connector" id="connector-support">Not every connector supports every operation: see [the operations each connector supports](/business/payments/gateways#gateway-catalog).</Attribute>
+</AttributeList>
 
 <Visual>
 
-```json title="400: refund above the refundable amount"
-{
-  "type": "validation_error",
-  "status": 400,
-  "request_id": "b7ad6b7169203331b7ad6b7169203331",
-  "errors": [
-    {
-      "code": "amount_exceeds_refundable",
-      "detail": "Refund 150.000 exceeds the refundable 100.000 KWD.",
-      "attr": "amount",
-      "doc_url": "https://docs.ottu.com/errors#amount_exceeds_refundable"
-    }
-  ]
-}
-```
+<JsonCard
+  title="404 payment_not_found"
+  json={notFound}
+  keys={["errors.0.code"]}
+  caption="The same answer for an unknown session_id and for a payment of a unit your key may not use."
+/>
 
 </Visual>
 
 </Beside>
 
-## Best Practices
+<Beside>
 
-- **Store the key with your refund record** before you send the call, so a crash and restart retries with the same key.
-- **Never reuse a key for another request**, and never change the body when you retry.
-- **Treat `502` and `504` as "unknown"**, not as "failed": check the [Payment Status Query](/developers/payments/psq) first.
-- **Check `status`, not only the HTTP status.** A `200` can be `refund_pending` or `refund_rejected`.
-- **Let the [webhook](/developers/webhooks) tell you** when a pending refund finishes.
-- **Branch on `errors[].code`**, never on `detail`.
+## Testing {#testing}
 
-## FAQ
+- **On the [Ottu Sandbox](/developers/payments/ottu-sandbox):** pay a session created on your Sandbox `pg_code` with the test card `411111111111111`, then capture, refund or void it. Every operation succeeds by default.
+- **Force an outcome** with [`extra.sandbox_result`](/developers/payments/ottu-sandbox#the-extra-object) in the operation's body: `failed` declines it, and `timeout` answers `504` so you can rehearse the check-then-retry path.
+- **Replay it:** send the same request with the same key again and read `Idempotent-Replayed: true`. The Sandbox is not called again.
+
+<Visual>
+
+<JsonCard
+  title="A refund the Sandbox declines"
+  json={{ amount: "3.000", extra: { sandbox_result: "failed" } }}
+  keys={["extra.sandbox_result"]}
+  caption="Answers 200 with status refund_rejected. On a capture or a void, 422 operation_declined."
+/>
+
+</Visual>
+
+</Beside>
+
+<SymptomList>
+
+## Troubleshooting {#troubleshooting}
+
+<StartHere title="Start here, in order">
+
+1. **The `session_id` is in the path.** Nothing in a body names the payment.
+2. **Capture, refund and void carry an `Idempotency-Key`**, new for every operation: [Idempotency](#idempotency).
+3. **On a `200`, read `status` and `result`.** A refund can be `refund_pending` or `refund_rejected`: [Refund results](#refund-results).
+4. **On a `502` or `504`, check before you retry:** [below](#after-504).
+5. **Branch on `errors[].code`**, never on `detail`: [Error Reference](/errors).
+
+</StartHere>
+
+<Symptom id="after-504" title="The answer was 502 or 504, or the connection dropped">
+<Check>
+
+The outcome is unknown: the payment provider may or may not have done the operation. Repeating with the same key only replays the stored answer, so ask the [Payment Status Query](/developers/payments/psq) instead: for a refund, look for an entry with `operation` `refund` in `attempts` and compare `totals.refunded`; for a capture, `totals.paid`; for a void, `totals.voided`. Behind Ottu's edge network a `5xx` body can be replaced by plain text such as `error code: 504`: rely on the status code, not the body.
+
+</Check>
+<Fix>
+
+<AttributeList>
+<Attribute name="It happened" id="after-504-done">Store the attempt's `connector.reference_number` and move on. Do not send it again.</Attribute>
+<Attribute name="It did not happen" id="after-504-retry">Send it again with a **new** key. The old key keeps replaying the `5xx`.</Attribute>
+<Attribute name="No answer at all" id="after-504-dropped">The connection dropped before Ottu answered: send the same request with the same key. A replay is harmless, and a first run is what you wanted.</Attribute>
+</AttributeList>
+
+</Fix>
+</Symptom>
+
+<Symptom id="stuck-key" title="409 request_in_progress does not go away">
+<Check>
+
+Another call with the same key is still running, or Ottu failed while the call to the payment provider was in progress and the key stayed marked as running. It frees itself 24 hours after its first use.
+
+</Check>
+<Fix>
+
+Wait a moment and send the same request again. If it keeps answering `409`, check the payment as [above](#after-504) and, when the operation did not happen, retry with a new key. Do not wait for the key to expire.
+
+</Fix>
+</Symptom>
+
+<Symptom id="operation-in-progress" title="409 operation_in_progress">
+<Check>
+
+Another capture, refund or void is running on the same payment, under any key. Nothing was stored for yours.
+
+</Check>
+<Fix>
+
+Send the same request with the same key once the other has finished. Run the operations of one payment one after another, not in parallel.
+
+</Fix>
+</Symptom>
+
+<Symptom id="declined" title="422 operation_declined">
+<Check>
+
+The payment provider refused a capture or a void, or the wallet refused a refund to the wallet. Its own message is in `detail`, and nothing was recorded on the payment. A declined card refund is not this error: it answers `200` with `status` `refund_rejected`.
+
+</Check>
+<Fix>
+
+Fix the cause the message names, then send a new request with a new key. The old key replays the `422`.
+
+</Fix>
+</Symptom>
+
+<Symptom id="reused-key" title="422 idempotency_key_reused">
+<Check>
+
+The key was used in the last 24 hours with another body, or on another payment. Ottu refuses rather than guess which request you meant.
+
+</Check>
+<Fix>
+
+A new operation gets a new key. A retry sends the same path and the same body, byte for byte apart from key order and spacing.
+
+</Fix>
+</Symptom>
+
+<Symptom id="not-found" title="404 for a payment I can see in the dashboard">
+<Check>
+
+Three causes: the path carries an `order_no` instead of the `session_id`; the payment belongs to a unit your key may not use ([Your units](#units)); or the payment was deleted.
+
+</Check>
+<Fix>
+
+[Find the payment by order number](/developers/payments/psq#find-by-order-number) to get its `session_id`, or use a key allowed that unit. A deleted payment is only in Deleted Transactions in the dashboard.
+
+</Fix>
+</Symptom>
+
+<Symptom id="forbidden" title="403 permission_denied although the key has the permission">
+<Check>
+
+The payment was created by the Payment Request or E-commerce plugin, and your server's address is not on that plugin's IP allowlist: [The plugin's IP allowlist](#ip-allowlist).
+
+</Check>
+<Fix>
+
+Call from an allowed address, or have an administrator add yours to the plugin's allowlist. The permission itself is right.
+
+</Fix>
+</Symptom>
+
+</SymptomList>
+
+## API Reference {#api-reference}
+
+<EventList example={answerCard("payment.paid", captured, ["status", "operation", "result"])}>
+
+### Endpoints {#endpoints}
+
+Six endpoints under `/b/v3/payments/{session_id}/` on <code>{OTTU_CONNECT_BASE_URL}</code>; swap in your own merchant domain when you integrate. The trailing slash is optional. The payment is the `session_id` in the path (letters, digits, `-` and `_`, at most 128 characters); an `order_no` or `session_id` in a body is ignored. Headers: `Authorization` with your [private key](/developers/getting-started/authentication#api-key-auth) or Basic Authentication, `Content-Type: application/json` where there is a body, and `Idempotency-Key` on capture, refund and void. Every success answers `200` with [the answer](#the-answer) below; a row opens to its fields and shows its answer on the right.
+
+<EventGroup title="Capture, refund and void · Idempotency-Key required">
+<EventRow id="capture" title="Capture a payment" name="POST /b/v3/payments/{session_id}/capture/" when="Takes the money of an authorized payment, in full or in part." action="Calls the provider" example={answerCard("payment.paid", captured, ["status", "operation", "result", "connector.amount", "totals.paid"])}>
+
+<AttributeList>
+<Attribute name="amount" type="decimal string" required id="capture-amount">In the payment's currency, up to 3 decimal places, at least `0.001`, at most what is still capturable ([`amount_exceeds_capturable`](/errors#amount_exceeds_capturable)).</Attribute>
+<Attribute name="extra" type="object" id="capture-extra">Connector-specific parameters. Optional.</Attribute>
+</AttributeList>
+
+**Returns** the payment event [`payment.paid`](/developers/webhooks#payment-paid): `status` `paid`, `operation` `capture`, `result` `success`. A payment that is not `authorized` answers [`409 operation_not_allowed`](/errors#operation_not_allowed).
+
+</EventRow>
+<EventRow id="refund" title="Refund a payment" name="POST /b/v3/payments/{session_id}/refund/" when="Returns money to the customer, in full or in part, from a paid or captured payment." action="Calls the provider" example={answerCard("payment.refunded", refunded, ["status", "operation", "result", "connector.amount", "totals.refunded"])}>
+
+<AttributeList>
+<Attribute name="amount" type="decimal string" required id="refund-amount">In the payment's currency, up to 3 decimal places, at least `0.001`, at most what is still refundable ([`amount_exceeds_refundable`](/errors#amount_exceeds_refundable)).</Attribute>
+<Attribute name="destination" type="pg · wallet" defaultValue="pg" id="field-destination">`pg` refunds through the payment provider. `wallet` credits the customer's [wallet](/developers/payments/wallet/) instead; a payment it cannot serve answers [`wallet_not_available`](/errors#wallet_not_available).</Attribute>
+<Attribute name="extra" type="object" id="refund-extra">Connector-specific parameters. Optional.</Attribute>
+</AttributeList>
+
+**Returns** one of three payment events, all with `operation` `refund`: [Refund results](#refund-results). An authorized payment must be captured first; a payment that cannot be refunded answers [`409 payment_not_refundable`](/errors#payment_not_refundable).
+
+</EventRow>
+<EventRow id="void" title="Void a payment" name="POST /b/v3/payments/{session_id}/void/" when="Releases an authorized payment before capture. The customer is not charged." action="Calls the provider" example={answerCard("payment.voided", voided, ["status", "operation", "result", "totals.voided"])}>
+
+<AttributeList>
+<Attribute name="extra" type="object" id="void-extra">Connector-specific parameters. Optional. A void always covers the full amount, so there is no `amount`; one that is sent is not read.</Attribute>
+</AttributeList>
+
+**Returns** the payment event [`payment.voided`](/developers/webhooks/reference#payment-voided): `status` `voided`, `operation` `void`, `result` `success`.
+
+</EventRow>
+</EventGroup>
+
+<EventGroup title="Cancel, expire and delete · no body, no key">
+<EventRow id="cancel" title="Cancel a payment" name="POST /b/v3/payments/{session_id}/cancel/" when="Stops a payment that has not completed: created, pending, cod or attempted." action="Inside Ottu" example={answerCard("payment.canceled", canceled, ["status", "operation", "result"])}>
+
+**Returns** the payment event [`payment.canceled`](/developers/webhooks/reference#payment-canceled): `status` `canceled`, with the payment's own `operation` and `result`.
+
+</EventRow>
+<EventRow id="expire" title="Expire a payment" name="POST /b/v3/payments/{session_id}/expire/" when="Closes an unpaid payment for good: created, pending or attempted. It cannot be resumed." action="Inside Ottu" example={answerCard("payment.expired", expired, ["status", "operation", "result"])}>
+
+**Returns** the payment event [`payment.expired`](/developers/webhooks#payment-expired): `status` `expired`, with the payment's own `operation` and `result`.
+
+</EventRow>
+<EventRow id="delete" title="Delete a payment" name="DELETE /b/v3/payments/{session_id}/" when="Removes a payment you no longer need. Paid, authorized and cod payments are archived; the rest are removed for good." action="Inside Ottu" example={answerCard("payment.deleted", deleted, ["status", "operation", "result"])}>
+
+An archived payment leaves your reports and can be restored from Deleted Transactions in the dashboard. A removed one answers `404` from then on.
+
+**Returns** the payment event [`payment.deleted`](/developers/webhooks/reference#payment-deleted): `status` is the status the payment had, with the payment's own `operation`, and `result` `null`.
+
+</EventRow>
+</EventGroup>
+
+</EventList>
+
+<Beside>
+
+### The answer {#the-answer}
+
+A `200` carries the `data` of the operation's payment event: [the Payment object](/developers/payments/payment-object), the same keys your [webhook](/developers/webhooks#envelope) delivers. Every key is always present; what is empty is `null`, `{}` or `[]`.
+
+- **Capture, refund and void** describe the operation: `status`, `result`, `message` and `connector` are the operation's own, `connector.amount` is the money it moved, and `session_id` and `order_no` stay the payment's. The payment's own status is unchanged; `totals` shows the money that moved. More in [Capture, refund and void events](/developers/webhooks/reference#child-events).
+- **Cancel and expire** describe the payment: `status` `canceled` or `expired`, with its own `operation` and `result`.
+- **Delete** describes the payment as it was: its last `status`, `result` `null`.
+
+Every other status carries one error in the [error format](/errors#format): `400` (`type` `validation_error`: a [request check](/errors#generic), or a code such as [`amount_exceeds_refundable`](/errors#amount_exceeds_refundable), [`amount_exceeds_capturable`](/errors#amount_exceeds_capturable), [`wallet_not_available`](/errors#wallet_not_available) or [`idempotency_key_required`](/errors#idempotency_key_required)), `401` [`not_authenticated`](/errors#not_authenticated), `403` [`permission_denied`](/errors#permission_denied), `404` [`payment_not_found`](/errors#payment_not_found), `405` [`method_not_allowed`](/errors#method_not_allowed), `409` [`operation_not_allowed`](/errors#operation_not_allowed), [`payment_not_refundable`](/errors#payment_not_refundable), [`request_in_progress`](/errors#request_in_progress) and [`operation_in_progress`](/errors#operation_in_progress), `422` [`idempotency_key_reused`](/errors#idempotency_key_reused) and [`operation_declined`](/errors#operation_declined), `429` [`throttled`](/errors#throttled), `500` [`server_error`](/errors#server_error), `502` [`gateway_error`](/errors#gateway_error), `504` [`gateway_timeout`](/errors#gateway_timeout).
+
+<Visual>
+
+<JsonCard
+  title="422 operation_declined"
+  json={declinedCapture}
+  keys={["errors.0.code", "errors.0.detail"]}
+  caption="The provider's own message in detail. Nothing was recorded: fix the cause, then a new request with a new key."
+/>
+
+</Visual>
+
+</Beside>
+
+## FAQ {#faq}
 
 <FAQ>
+  <FAQItem question="I only have the order number. How do I run an operation?">
+    [Find the payment by order number](/developers/payments/psq#find-by-order-number): the answer's `data[0].session_id` goes in the path. A body never names the payment.
+  </FAQItem>
   <FAQItem question="Do I need an Idempotency-Key for cancel, expire and delete?">
     No. They never call a payment provider, so the header is ignored. Only [capture, refund and void](#idempotency) require it.
   </FAQItem>
   <FAQItem question="How do I know an answer was a replay?">
-    The answer has the header `Idempotent-Replayed: true`. It is present only on a stored replay, never on the first answer.
+    It carries the header `Idempotent-Replayed: true`. A first answer never has it.
   </FAQItem>
   <FAQItem question="Can I reuse an Idempotency-Key after 24 hours?">
     Yes. Ottu forgets a key 24 hours after its first use, so the same string starts a new operation. A fresh UUID is still the better choice.
-  </FAQItem>
-  <FAQItem question="Why do I get 409 request_in_progress, and how long does it last?">
-    Another call with the same key is still running, or Ottu failed while the call to the payment provider was in progress. Wait a moment and send the same request again. If it keeps answering `409`, see [A key that keeps answering 409](#stuck-key).
-  </FAQItem>
-  <FAQItem question="Why do I get 409 operation_in_progress?">
-    Another capture, refund or void is running on the same payment, under any key. Nothing was stored for your key: send the same request again once the other has finished.
-  </FAQItem>
-  <FAQItem question="Why does a payment I can see in the dashboard answer 404?">
-    Your API user is limited to certain units, and the payment belongs to another one. See [Rules every call follows](#rules-every-call-follows).
   </FAQItem>
   <FAQItem question="What is the difference between a declined refund and a declined capture?">
     A declined refund answers `200` with `status` `refund_rejected`. A declined capture or void answers `422 operation_declined`, and so does a refund to the wallet that the wallet declines.
   </FAQItem>
   <FAQItem question="Does the amount of a void matter?">
-    No. A void always covers the full amount. `amount` is optional on a void and is not read.
+    No. A void always covers the full amount, so the body has no `amount`; one that is sent is not read.
   </FAQItem>
 </FAQ>
 
 ## What's Next?
 
-- [**Payment Status Query**](/developers/payments/psq): the payment and every attempt, to check what happened after a `504`.
-- [**Error reference**](/errors): every error code, what it means and what to do.
-- [**Webhooks**](/developers/webhooks): the same payment events, sent to your server.
-- [**Reconciliation**](/developers/webhooks#refund): match each refund and capture to your records.
+- [**Payment Status Query**](/developers/payments/psq): the payment and every attempt, to check what happened after a `502` or `504`, and to find a payment by order number.
+- [**The Payment Object**](/developers/payments/payment-object): every key of the answer.
+- [**Webhooks**](/developers/webhooks#match-a-payment-or-refund): the same events on your server, and which keys to match for refunds and captures.
+- [**Error Reference**](/errors): every code, what it means and what to do.
 - [**Boost your integration**](/developers/getting-started/#boost-your-integration): the SDKs and tools that speed it up.

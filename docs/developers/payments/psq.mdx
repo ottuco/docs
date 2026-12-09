@@ -1,86 +1,272 @@
 ---
 title: Payment Status Query
 sidebar_label: Payment Status Query
-description: Ask Ottu for a payment and every attempt made on it - the payment object with its status, its totals and its attempts, oldest first.
+description: Ask Ottu for a payment as it is now - the payment object with its status, its totals and every attempt, oldest first - and find a payment by its order number.
 hide_table_of_contents: true
+reading_time: true
+agent_prompt: psq
+business_guide: /business/payment-management/
+business_guide_label: "For merchants: Payment Management"
 ---
 
 import FAQ, { FAQItem } from "@site/src/components/FAQ";
 import Beside, { Visual } from "@site/src/components/Beside";
+import JsonCard from "@site/src/components/JsonCard";
+import { ReferenceCard } from "@site/src/components/ReferenceAside";
+import AttributeList, { Attribute } from "@site/src/components/AttributeList";
+import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
+import { SymptomList, Symptom, Check, Fix, StartHere } from "@site/src/components/SymptomRows";
+import HashAlias from "@site/src/components/HashAlias";
+import PsqWorkflowSequence from "@site/src/diagrams/flow/PsqWorkflowSequence";
 import { OTTU_CONNECT_BASE_URL } from "@site/src/constants/api";
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import CodeBlock from "@theme/CodeBlock";
-import PsqWorkflowSequence from "@site/src/diagrams/flow/PsqWorkflowSequence";
+
+export const noCard = {
+  number: null,
+  brand: null,
+  scheme: null,
+  bin: null,
+  expiry_month: null,
+  expiry_year: null,
+  name_on_card: null,
+  token: null,
+  cvv_required: null,
+  is_preferred: null,
+  agreements: [],
+};
+
+export const connector = (reference_number, amount, step, at) => ({
+  code: "{pg_code}",
+  identifier: "{pg_code}",
+  processor: "mpgs",
+  reference_number,
+  currency: "KWD",
+  amount,
+  exchange_rate: "1",
+  fee: "0.000",
+  total: amount,
+  params: {},
+  responses: [{ step, at, body: { result: step === "refund" ? "SUCCESS" : "CAPTURED" } }],
+});
+
+export const paymentObject = {
+  session_id: "9f2c4e7a1b8d43c6a5e0f7b2d1c9e8a4",
+  order_no: "INV-10234",
+  payment_type: "one_off",
+  language: "en",
+  amount: "100.000",
+  currency: "KWD",
+  status: "paid",
+  status_changed_at: "2026-10-22T10:00:00Z",
+  totals: { paid: "100.000", settled: "100.000", refunded: "30.000", refund_pending: "0.000", voided: "0.000", remaining: "0.000" },
+  customer: { id: "C-58210", email: "customer@example.com", first_name: "John", last_name: "Doe", phone: null, phone_2: null, birthdate: null },
+  billing_address: { line1: null, line2: null, city: null, state: null, country: null, postal_code: null },
+  shipping_address: { first_name: null, last_name: null, email: null, phone: null, line1: null, line2: null, city: null, state: null, country: null, postal_code: null },
+  agreement: {
+    id: null,
+    type: null,
+    frequency: null,
+    amount_variability: null,
+    cycle_interval_days: null,
+    total_cycles: null,
+    start_date: null,
+    expiry_date: null,
+    max_amount_per_cycle: null,
+    seller: { name: null, short_name: null, category_code: null },
+  },
+  wallets: [],
+  extra: {},
+  created_by: { kind: "api_key", id: null, first_name: null, last_name: null, email: null },
+  created_at: "2026-10-22T09:58:00Z",
+  updated_at: "2026-10-22T10:30:00Z",
+  attempts: [
+    {
+      operation: "purchase",
+      processed_at: "2026-10-22T09:59:30Z",
+      result: "failed",
+      message: "Declined by issuer",
+      channel: "hosted",
+      form_of_payment: "redirect",
+      card: noCard,
+      connector: { ...connector("PG-20261022-0000", "100.000", "pay", "2026-10-22T09:59:30Z"), responses: [{ step: "pay", at: "2026-10-22T09:59:30Z", body: { result: "DECLINED" } }] },
+    },
+    {
+      operation: "purchase",
+      processed_at: "2026-10-22T10:00:00Z",
+      result: "success",
+      message: "Payment successful",
+      channel: "hosted",
+      form_of_payment: "redirect",
+      card: noCard,
+      connector: connector("PG-20261022-0001", "100.000", "pay", "2026-10-22T10:00:00Z"),
+    },
+    {
+      operation: "refund",
+      processed_at: "2026-10-22T10:30:00Z",
+      result: "success",
+      message: "Refund successful",
+      channel: null,
+      form_of_payment: null,
+      card: noCard,
+      connector: connector("PG-20261022-0002", "30.000", "refund", "2026-10-22T10:30:00Z"),
+    },
+  ],
+};
+
+export const briefPayment = (p) => ({
+  session_id: p.session_id,
+  order_no: p.order_no,
+  amount: p.amount,
+  currency: p.currency,
+  status: p.status,
+  status_changed_at: p.status_changed_at,
+  totals: p.totals,
+  attempts: p.attempts.map((a) => ({
+    operation: a.operation,
+    processed_at: a.processed_at,
+    result: a.result,
+    connector: { reference_number: a.connector.reference_number, amount: a.connector.amount },
+  })),
+});
+
+export const listAnswer = { object: "list", data: [paymentObject], has_more: false };
+export const briefList = { object: "list", data: [briefPayment(paymentObject)], has_more: false };
+export const emptyList = { object: "list", data: [], has_more: false };
 
 # Payment Status Query
 
-The Payment Status Query (PSQ) answers one question: **what is the state of this payment, and what happened on every try?** You send a `session_id` or an `order_no`, and Ottu answers with the **payment object**: the payment's own `status`, its money `totals`, and **every attempt** made on it, oldest first, refunds and captures included.
+<HashAlias aliases={{ request: "endpoints", responses: "endpoints", "field-session_id": "endpoints", "field-order_no": "list", "field-notify_webhook_url": "sync-notify-webhook-url", "field-webhook_url": "sync-webhook-url", "object-identifiers": "payment-object", "object-as-created": "payment-object", "object-status": "payment-object", "object-status-changed-at": "payment-object", "object-totals": "payment-object", "object-shared": "payment-object", "object-dates": "payment-object" }} />
 
-Your [webhook](/developers/webhooks) tells you when something happens. Use the status query when a webhook is missing, when you reconcile, and after a [`502` or `504` from Operations v3](/developers/operations#after-504).
+<Beside>
 
-Every call on this page targets <code>{OTTU_CONNECT_BASE_URL}</code>: swap in your own merchant domain when you integrate. Authentication is the same as for every Ottu API: see [Authentication](/developers/getting-started/authentication).
+The Payment Status Query (PSQ) answers one question: what is the state of this payment now, and what happened on every try? Three steps:
+
+1. **Have the payment's `session_id`**, the one the [Checkout API](/developers/payments/checkout-api) returned. Only an order number? [Find the payment](#find-by-order-number) first.
+2. **Sync it.** A payment that is still open (`pending`, `attempted`, `failed` or `expired`) is checked with the payment provider first; a `paid` or `authorized` one is answered from Ottu's records.
+3. **Read `status`, `totals` and `attempts`**, oldest first. The answer is [the Payment object](/developers/payments/payment-object).
+
+Your [webhook](/developers/webhooks) tells you when something happens. Ask the PSQ when a webhook is missing, when you reconcile, and after a [`502` or `504` from Operations](/developers/operations#after-504).
 
 :::note
 Looking for the old docs? [Click here](/developers/payments/psq/v2). Still on v2? [Migrate to v3](/developers/payments/psq/v2#migrate-to-v3).
 :::
 
-## When to Use
+<Visual>
 
-- A webhook did not arrive, and you need the payment's current state.
-- An operation answered `504 gateway_timeout` or `502 gateway_error`, and you must know whether it happened before you retry with a new key.
-- You reconcile your records with Ottu: `totals` and `attempts` rebuild the whole history of a payment. See [Reconciliation](/developers/webhooks#never-received).
+<JsonCard
+  title="What Ottu answers · a payment, declined once, paid, then refunded"
+  json={briefPayment(paymentObject)}
+  keys={["status", "totals.refunded", "attempts"]}
+  caption="The payment object: its own status, its totals, and every attempt oldest first, the refund included."
+  full={paymentObject}
+  fullTitle="The full payment object"
+  fullSummary="Show the full answer"
+/>
 
-## Setup
+</Visual>
 
-- **A payment.** Its `session_id` (always present) or its `order_no`, from the [Checkout API](/developers/payments/checkout-api) or the dashboard.
-- **An API key or user with the `payment.inquiry` permission.** See [Authentication](/developers/getting-started/authentication).
-
-## Guide
-
-### Workflow {#workflow}
-
-1. **You send `session_id` or `order_no`.** The identifier of a refund or a capture also works: Ottu answers with the payment it belongs to.
-2. **Ottu checks with the payment provider when the payment is still open.** For a payment that is `pending`, `attempted`, `failed` or `expired`, Ottu first asks the connectors that support a status check. For `paid` and `authorized`, it answers straight away.
-3. **Ottu answers with the payment object.**
-
-<PsqWorkflowSequence />
-
-### Step-by-Step {#step-by-step}
+</Beside>
 
 <Beside>
 
-1. **Send the payment's identifier.** `session_id` is preferred. Use `order_no` when you do not have it.
-2. **Read `status`.** It is the payment's own [state](/developers/reference/payment-states).
-3. **Read `totals`.** `paid` minus `refunded` and `voided` is what you kept. `refund_pending` is money still on its way back.
-4. **Walk `attempts`** when you need the details: every try and every operation, oldest first.
+## When to Use
 
-The answer is [the payment object](#payment-object).
+- A webhook did not arrive, and you need the payment's state now.
+- An operation answered `502` or `504`: find out whether it happened before you retry with a new key.
+- You reconcile your records with Ottu: `totals` and `attempts` rebuild the whole history of a payment.
+- You have an order number and need the `session_id` for a [sync](#step-by-step) or an [operation](/developers/operations).
+
+<Visual>
+
+<ReferenceCard title="What a sync does, by status">
+
+<AttributeList>
+<Attribute name="pending · attempted · failed · expired" id="open-states">Ottu asks the payment provider, records what it learns, then answers.</Attribute>
+<Attribute name="paid · authorized" id="settled-states">Answered from Ottu's records. The payment provider is not asked.</Attribute>
+<Attribute name="Any other, or no attempt yet" id="other-states">[`400 invalid`](/errors#invalid) with `attr` `null`: there is nothing to ask. Read the stored payment with [Find a payment by order number](#find-by-order-number).</Attribute>
+</AttributeList>
+
+</ReferenceCard>
+
+</Visual>
+
+</Beside>
+
+<Beside>
+
+## Setup
+
+- **A payment's `session_id`.** It is in the Checkout API answer. With only an `order_no`, [find the payment](#find-by-order-number) first: a body never names the payment.
+- **A [private key](/developers/getting-started/authentication#api-key-auth)**, or a user with [Basic Authentication](/developers/getting-started/authentication#basic-auth), with the permission on the right.
+
+<Visual>
+
+<ReferenceCard title="Who may ask">
+
+<AttributeList>
+<Attribute name="payment.inquiry" id="permission">The permission for both calls. Without it, [`403 permission_denied`](/errors#permission_denied). How to grant it: [API Key Permissions](/developers/reference/api-key-permissions).</Attribute>
+<Attribute name="Your units" id="units">A key or user limited to certain units sees only their payments. Another unit's payment is a [`404`](/errors#payment_not_found) on a sync and absent from the list, exactly like one that does not exist.</Attribute>
+<Attribute name="The plugin's IP allowlist" id="ip-allowlist">Payments created by the Payment Request or E-commerce plugin take calls only from the addresses that plugin allows. Another address gets a `403` on a sync, and the payment is left out of the list. Other payments are not restricted.</Attribute>
+</AttributeList>
+
+</ReferenceCard>
+
+</Visual>
+
+</Beside>
+
+## Guide
+
+<Beside>
+
+### Workflow {#workflow}
+
+1. **You send the sync** with the payment's `session_id` in the path. Nothing in the body names the payment.
+2. **Ottu checks the status.** For an open payment it asks the payment provider, on the connectors that support a status check. A status it discovers is recorded, and its event (for example [`payment.paid`](/developers/webhooks#payment-paid)) goes to your webhook endpoints as it always does.
+3. **Ottu answers the payment object:** `status`, `totals`, and every attempt oldest first.
+4. **The payment's own `webhook_url` is not called by a sync**, unless you ask for it: [Send the result to your webhook](#notify).
+
+<Visual>
+
+<PsqWorkflowSequence />
+
+</Visual>
+
+</Beside>
+
+<Beside>
+
+### Sync a payment {#step-by-step}
+
+1. **Send the sync** with the `session_id` in the path and no body.
+2. **Read `status`.** It is the payment's own [state](/developers/reference/payment-states).
+3. **Read `totals`.** `paid` minus `refunded` and `voided` is what you kept; `refund_pending` is money still on its way back.
+4. **Walk `attempts`** when you need the details: every try and every operation, oldest first.
 
 <Visual>
 
 <Tabs groupId="language">
 <TabItem value="curl" label="cURL">
 
-<CodeBlock language="bash" title="Ask for a payment">{`curl -X POST \\
-  "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/inquiry/" \\
-  -H "Authorization: Api-Key {your_api_key}" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "session_id": "4f6c1e0b9a2d"
-  }'`}</CodeBlock>
+<CodeBlock language="bash" title="Sync a payment">{`BASE_URL="${OTTU_CONNECT_BASE_URL}"
+
+curl -X POST \\
+  "$BASE_URL/b/v3/payments/{session_id}/sync/" \\
+  -H "Authorization: Api-Key {your_api_key}"`}</CodeBlock>
 
 </TabItem>
 <TabItem value="python" label="Python">
 
-<CodeBlock language="python" title="Ask for a payment">{`import requests
+<CodeBlock language="python" title="Sync a payment">{`import requests
+
+BASE_URL = "${OTTU_CONNECT_BASE_URL}"
+SESSION_ID = "{session_id}"
 
 response = requests.post(
-    "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/inquiry/",
-    headers={
-        "Authorization": "Api-Key {your_api_key}"
-    },
-    json={"session_id": "4f6c1e0b9a2d"},
+    f"{BASE_URL}/b/v3/payments/{SESSION_ID}/sync/",
+    headers={"Authorization": "Api-Key {your_api_key}"},
     timeout=60,
 )
 body = response.json()
@@ -91,23 +277,19 @@ if response.status_code == 200:
         print(attempt["operation"], attempt["result"],
               attempt["connector"]["amount"])
 else:
-    print(response.status_code,
-          body["errors"][0]["code"])`}</CodeBlock>
+    print(response.status_code, body["errors"][0]["code"])`}</CodeBlock>
 
 </TabItem>
 <TabItem value="node" label="Node.js">
 
-<CodeBlock language="javascript" title="Ask for a payment">{`const response = await fetch(
-  "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/inquiry/",
+<CodeBlock language="javascript" title="Sync a payment">{`const BASE_URL = "${OTTU_CONNECT_BASE_URL}";
+const SESSION_ID = "{session_id}";
+
+const response = await fetch(
+  \`\${BASE_URL}/b/v3/payments/\${SESSION_ID}/sync/\`,
   {
     method: "POST",
-    headers: {
-      Authorization: "Api-Key {your_api_key}",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      session_id: "4f6c1e0b9a2d"
-    }),
+    headers: { Authorization: "Api-Key {your_api_key}" },
   }
 );
 const body = await response.json();
@@ -125,20 +307,19 @@ if (response.ok) {
 </TabItem>
 <TabItem value="php" label="PHP">
 
-<CodeBlock language="php" title="Ask for a payment">{`<?php
+<CodeBlock language="php" title="Sync a payment">{`<?php
+$baseUrl = "${OTTU_CONNECT_BASE_URL}";
+$sessionId = "{session_id}";
+
 $ch = curl_init(
-    "${OTTU_CONNECT_BASE_URL}/b/pbl/v3/inquiry/"
+    "$baseUrl/b/v3/payments/$sessionId/sync/"
 );
 curl_setopt_array($ch, [
     CURLOPT_POST => true,
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HTTPHEADER => [
         "Authorization: Api-Key {your_api_key}",
-        "Content-Type: application/json",
     ],
-    CURLOPT_POSTFIELDS => json_encode([
-        "session_id" => "4f6c1e0b9a2d"
-    ]),
 ]);
 $body = json_decode(curl_exec($ch), true);
 $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
@@ -163,211 +344,272 @@ if ($status === 200) {
 
 </Beside>
 
-### Send the result to your webhook {#notify}
-
-Two optional fields make Ottu send the result to a webhook as well:
-
-- `notify_webhook_url`: `true` sends it to the payment's webhook URL.
-- `webhook_url`: sends that webhook to this address instead.
-
-## API Reference
-
-`POST /b/pbl/v3/inquiry/` with a JSON body. The trailing slash is optional.
-
-**Returns** [the payment object](#payment-object).
-
-### Request fields {#request}
-
-#### `session_id` {#field-session_id}
-
-String, at most 128 characters. The payment. Send `session_id` or `order_no`.
-
-#### `order_no` {#field-order_no}
-
-String, at most 128 characters. The payment, when you have no `session_id`.
-
-#### `notify_webhook_url` {#field-notify_webhook_url}
-
-Boolean, `false` by default. Also send the result to the payment's webhook URL.
-
-#### `webhook_url` {#field-webhook_url}
-
-URL. Send that webhook here instead.
-
-### The payment object {#payment-object}
-
 <Beside>
 
-The payment itself, with the same keys as the [`data` of a payment event](/developers/payments/payment-object). One thing differs: the keys of a single attempt (`operation`, `processed_at`, `result`, `message`, `channel`, `form_of_payment`, `card`, `connector`) are not at the root. A payment can have many attempts, so they are in `attempts`.
+### Find a payment by order number {#find-by-order-number}
 
-Every key is always present. An empty value is `null`, an empty list is `[]`, and an empty object keeps its keys with `null` values.
+A `GET` with your `order_no` as the query parameter answers a list that holds the stored payment, or nothing. Use it to get the `session_id` when you only have the order number, then sync the payment or run an [operation](/developers/operations) on it.
 
-#### `session_id`, `order_no` {#object-identifiers}
-
-Your identifiers for the payment.
-
-#### `payment_type`, `language`, `amount`, `currency` {#object-as-created}
-
-The payment as it was created.
-
-#### `status` {#object-status}
-
-The payment's own [state](/developers/reference/payment-states).
-
-#### `status_changed_at` {#object-status-changed-at}
-
-When the payment reached that status, or `null`.
-
-#### `totals` {#object-totals}
-
-`paid`, `settled`, `refunded`, `refund_pending`, `voided` and `remaining`, in the payment's currency.
-
-#### `customer`, `billing_address`, `shipping_address`, `agreement`, `wallets`, `extra`, `created_by` {#object-shared}
-
-The same as in a [payment event](/developers/payments/payment-object).
-
-#### `created_at`, `updated_at` {#object-dates}
-
-ISO 8601, UTC.
-
-The example is a payment that was declined once, paid, then refunded twice. It is shortened: a real answer carries every key listed here.
+- **Stored data only.** It never asks the payment provider; [sync](#step-by-step) the payment to refresh it.
+- **One or none.** An order number is unique, so `data` has one payment or is empty, and `has_more` is always `false`. There are no paging parameters.
+- **Only what you may see.** A payment of another unit, a deleted payment, or one whose plugin refuses your address is simply not listed.
+- **`order_no` is required:** missing, blank or over 128 characters answers `400` with `attr` `order_no` and the code [`required`](/errors#required), [`blank`](/errors#blank) or [`max_length`](/errors#max_length). `HEAD` answers like `GET`.
 
 <Visual>
 
-```json title="The payment object (shortened)"
-{
-  "session_id": "4f6c1e0b9a2d",
-  "order_no": "INV-1042",
-  "amount": "10.000",
-  "currency": "KWD",
-  "status": "paid",
-  "status_changed_at": "2026-11-04T10:12:40Z",
-  "totals": {
-    "paid": "10.000",
-    "settled": "10.000",
-    "refunded": "6.000",
-    "refund_pending": "0.000",
-    "voided": "0.000",
-    "remaining": "0.000"
-  },
-  "attempts": [
-    {
-      "operation": "purchase",
-      "processed_at": "2026-11-04T10:11:40Z",
-      "result": "failed",
-      "message": "Declined by issuer",
-      "channel": "hosted",
-      "form_of_payment": "redirect",
-      "connector": {
-        "code": "kpay-live",
-        "reference_number": "7HD2KQ",
-        "currency": "KWD",
-        "amount": "10.000"
-      }
-    },
-    {
-      "operation": "purchase",
-      "processed_at": "2026-11-04T10:12:40Z",
-      "result": "success",
-      "message": "Payment successful",
-      "channel": "web_sdk",
-      "form_of_payment": "card",
-      "connector": {
-        "code": "ottu-pg-live",
-        "reference_number": "8KQ2M7",
-        "currency": "KWD",
-        "amount": "10.000"
-      }
-    },
-    {
-      "operation": "refund",
-      "processed_at": "2026-11-04T15:00:01Z",
-      "result": "success",
-      "message": "Refund successful",
-      "connector": {
-        "code": "ottu-pg-live",
-        "reference_number": "Q2LM8A",
-        "currency": "KWD",
-        "amount": "3.000"
-      }
-    },
-    {
-      "operation": "refund",
-      "processed_at": "2026-11-05T08:00:02Z",
-      "result": "success",
-      "message": "Refund successful",
-      "connector": {
-        "code": "ottu-pg-live",
-        "reference_number": "R7TQ1X",
-        "currency": "KWD",
-        "amount": "3.000"
-      }
-    }
-  ]
-}
-```
+<JsonCard
+  title="Find a payment by order number"
+  lines={["GET /b/v3/payments/?order_no=INV-10234", "Authorization: Api-Key {your_api_key}"]}
+  json={briefList}
+  keys={["data.0.session_id", "has_more"]}
+  caption="data[0].session_id is what the sync and every operation take in the path."
+  full={listAnswer}
+  fullTitle="The full list object"
+  fullSummary="Show the full answer"
+/>
 
 </Visual>
 
 </Beside>
 
+<Beside>
+
+### Send the result to your webhook {#notify}
+
+Two optional body fields on the sync make Ottu also send the payment's webhook notification, the one the payment's `webhook_url` normally receives, with the status the sync found:
+
+- `notify_webhook_url` set to `true` sends it to the payment's `webhook_url`.
+- `webhook_url` sends it to that address instead. A payment with no `webhook_url` of its own, and none given here, answers [`400 invalid`](/errors#invalid) with `attr` `null`.
+
+Without them, a sync sends nothing to the payment's `webhook_url`; the event of a status it discovers still reaches your webhook endpoints.
+
+<Visual>
+
+<JsonCard
+  title="Also notify a webhook"
+  json={{ notify_webhook_url: true, webhook_url: "https://example.com/webhooks/ottu" }}
+  keys={["notify_webhook_url", "webhook_url"]}
+  caption="Leave webhook_url out to use the payment's own."
+/>
+
+</Visual>
+
+</Beside>
+
+<Beside>
+
+## Testing {#testing}
+
+- **On the [Ottu Sandbox](/developers/payments/ottu-sandbox):** pay a session created on your Sandbox `pg_code` with the test card `411111111111111`, then sync it: `status` is `paid` with one attempt.
+- **An open payment the provider resolves:** create a session with `extra.sandbox_inquiry_result` set to `failed`, open its pay page and leave it. The payment is `pending`; the sync asks the Sandbox and answers `failed`.
+- **After an operation:** [refund](/developers/operations#step-by-step) part of a paid payment, then sync it. The refund is the last entry in `attempts`, and `totals.refunded` grew by its amount.
+
+<Visual>
+
+<JsonCard
+  title="A session whose status check fails"
+  lines={["POST /b/checkout/v1/pymt-txn/", "Authorization: Api-Key {your_api_key}"]}
+  json={{ type: "e_commerce", pg_codes: ["{sandbox_pg_code}"], amount: "{amount}", currency_code: "{currency_code}", extra: { sandbox_inquiry_result: "failed" } }}
+  keys={["extra.sandbox_inquiry_result"]}
+  caption="Whatever the customer did on the pay page, the sync records failed."
+/>
+
+</Visual>
+
+</Beside>
+
+<SymptomList>
+
+## Troubleshooting {#troubleshooting}
+
+<StartHere title="Start here, in order">
+
+1. **The `session_id` is in the path.** Nothing in a body names the payment.
+2. **The key has `payment.inquiry`**, and may use the payment's unit: [Who may ask](#permission).
+3. **The payment is open, paid or authorized.** Any other state answers `400`: [by status](#open-states).
+4. **Read `status`, then `totals`, then `attempts`** oldest first. There is no result at the root.
+5. **Webhooks first.** A sync is for catching up, never for waiting.
+
+</StartHere>
+
+<Symptom id="state-400" title="400 invalid with attr null">
+<Check>
+
+The payment has no attempt yet, or is in a state the sync does not apply to: `created`, `canceled`, `invalidated`, `cod`, or already `voided`. There is nothing to ask the payment provider.
+
+</Check>
+<Fix>
+
+Read the stored payment with [Find a payment by order number](#find-by-order-number). Its changes still reach you through your [webhook](/developers/webhooks).
+
+</Fix>
+</Symptom>
+
+<Symptom id="not-found" title="404 payment_not_found">
+<Check>
+
+Three causes: the path carries an `order_no` instead of the `session_id`; the payment was deleted; or it belongs to a unit your key may not use ([Your units](#units)). The `session_id` of a refund or a capture is fine: it answers the payment it belongs to.
+
+</Check>
+<Fix>
+
+[Find the payment by order number](#find-by-order-number) to get its `session_id`, or use a key allowed that unit. A deleted payment is only in Deleted Transactions in the dashboard.
+
+</Fix>
+</Symptom>
+
+<Symptom id="forbidden" title="403 permission_denied">
+<Check>
+
+The key lacks `payment.inquiry`, or the payment was created by the Payment Request or E-commerce plugin and your server's address is not on that plugin's allowlist: [Who may ask](#permission).
+
+</Check>
+<Fix>
+
+Have an administrator grant the permission, or call from an allowed address.
+
+</Fix>
+</Symptom>
+
+<Symptom id="empty-list" title="The list is empty, but the payment exists">
+<Check>
+
+The lookup never answers `404` for a payment: another unit, a deleted payment and an address the plugin refuses all answer an empty `data`. The `order_no` must match exactly; spaces around it are trimmed.
+
+</Check>
+<Fix>
+
+Check the order number in the dashboard, then the unit and the allowlist with [Who may ask](#permission). The lookup reads stored data: a payment created a moment ago is there at once.
+
+</Fix>
+</Symptom>
+
+<Symptom id="status-unchanged" title="The sync did not change the status">
+<Check>
+
+A `paid` or `authorized` payment is answered from Ottu's records. An open payment is asked only on connectors that support a status check, and the provider may still report it as open. A refund, capture or void never changes the payment's own `status`: look at `totals` and `attempts`.
+
+</Check>
+<Fix>
+
+Let the [webhook](/developers/webhooks) tell you when the status changes, and sync again only when you have a reason: a missed event, a reconciliation run, or a `502` or `504`.
+
+</Fix>
+</Symptom>
+
+</SymptomList>
+
+## API Reference {#api-reference}
+
+<EventList example={<JsonCard title="The payment object" json={briefPayment(paymentObject)} keys={["status", "totals", "attempts"]} full={paymentObject} fullTitle="The full payment object" fullSummary="Show the full answer" />}>
+
+### Endpoints {#endpoints}
+
+Two calls on <code>{OTTU_CONNECT_BASE_URL}</code>; swap in your own merchant domain when you integrate. The trailing slash is optional. The sync names the payment by the `session_id` in the path (letters, digits, `-` and `_`, at most 128 characters), and an `order_no` or `session_id` in its body is ignored. Headers: `Authorization` with your [private key](/developers/getting-started/authentication#api-key-auth) or Basic Authentication, and `Content-Type: application/json` when the sync has a body. A row opens to its fields and shows its answer on the right.
+
+<EventGroup title="Payment Status Query">
+<EventRow id="sync" title="Sync a payment" name="POST /b/v3/payments/{session_id}/sync/" when="Checks an open payment with the payment provider and answers the payment as it is now." action="Asks the provider" example={<JsonCard title="The payment object" json={briefPayment(paymentObject)} keys={["status", "totals", "attempts"]} full={paymentObject} fullTitle="The full payment object" fullSummary="Show the full answer" />}>
+
+The body is optional:
+
+<AttributeList>
+<Attribute name="notify_webhook_url" type="boolean" defaultValue="false" id="sync-notify-webhook-url">Also send the payment's webhook notification: [Send the result to your webhook](#notify).</Attribute>
+<Attribute name="webhook_url" type="string (URL)" defaultValue="the payment's webhook_url" id="sync-webhook-url">Send that notification to this address instead.</Attribute>
+</AttributeList>
+
+**Returns** [the Payment object](#payment-object). A payment in a state the sync does not apply to answers [`400 invalid`](/errors#invalid) with `attr` `null`; a bad body field, the same code with `attr` naming the field. Also [`401`](/errors#not_authenticated), [`403`](/errors#permission_denied), [`404`](/errors#payment_not_found), [`405`](/errors#method_not_allowed) and [`500`](/errors#server_error), in the [error format](/errors#format).
+
+</EventRow>
+<EventRow id="list" title="Find a payment by order number" name="GET /b/v3/payments/?order_no={order_no}" when="The stored payment with this order number, as a list. Never asks the payment provider." action="Stored data" example={<JsonCard title="The list object" json={briefList} keys={["object", "data.0.session_id", "has_more"]} full={listAnswer} fullTitle="The full list object" fullSummary="Show the full answer" />}>
+
+<AttributeList>
+<Attribute name="order_no" type="string" required id="list-order-no">The order number the payment was created with, at most 128 characters. Missing, blank or too long answers `400` with `attr` `order_no` and the code [`required`](/errors#required), [`blank`](/errors#blank) or [`max_length`](/errors#max_length).</Attribute>
+</AttributeList>
+
+**Returns** [the list object](#list-object), with the payment in `data` or an empty `data`. `HEAD` answers like `GET`. Also [`401`](/errors#not_authenticated), [`403`](/errors#permission_denied), [`405`](/errors#method_not_allowed) and [`500`](/errors#server_error).
+
+</EventRow>
+</EventGroup>
+
+</EventList>
+
+<Beside>
+
+### The payment object {#payment-object}
+
+The answer is [the Payment object](/developers/payments/payment-object), documented once in Payments, with one addition: a payment can have many attempts, so the attempt keys are not at the root. They are in `attempts`.
+
 #### `attempts` {#attempts}
 
-Every attempt made on the payment, **oldest first**: the customer's tries, failed ones included, and the captures, voids and refunds run later. Each attempt has:
+Every attempt made on the payment, oldest first: the customer's tries, failed ones included, and every capture, void and refund run later. Each entry has the attempt keys of the payment object: `operation` (`purchase` or `authorize` for a customer's try; `capture`, `refund` or `void` for an operation), `processed_at`, `result`, `message`, `channel`, `form_of_payment`, `card` and `connector`.
 
-- `operation`: `purchase` or `authorize` for a customer's try; `capture`, `refund` or `void` for an operation.
-- `processed_at`: when the attempt reached its result.
-- `result`: `pending`, `success`, `failed`, `canceled`, `error` or `cod`.
-- `message`: the result text.
-- `channel`, `form_of_payment`: how the customer paid. `null` on operations.
-- `card`: the card used.
-- `connector`: the connector's details: `code`, `identifier`, `processor`, `reference_number`, `currency`, `amount`, `exchange_rate`, `fee`, `total`, [`params`](/developers/webhooks/pg-params) and `responses`.
+<AttributeList>
+<Attribute name="No current attempt at the root" id="attempts-no-root">Read the payment's `status`, and walk `attempts` for the details.</Attribute>
+<Attribute name="A pending refund" id="attempts-pending-refund">An attempt with `operation` `refund` and `result` `pending`, counted in `totals.refund_pending`. If the payment provider rejects it, the same attempt becomes `result` `failed` and leaves the totals.</Attribute>
+<Attribute name="Not listed" id="attempts-not-listed">Attempts Ottu records for its own bookkeeping where no payment provider ran, such as a cash on delivery acknowledgement, and the wallet part of a split payment, which is in `wallets`.</Attribute>
+<Attribute name="A removed connector" id="attempts-removed-connector">An attempt whose connector was later removed is still listed, with an empty `connector`.</Attribute>
+</AttributeList>
 
-What to know about the list:
+<Visual>
 
-- **A pending refund** is an attempt with `operation` `refund` and `result` `pending`, and it counts in `totals.refund_pending`. If the payment provider rejects it, the same attempt becomes `result` `failed` and leaves the totals.
-- **Not listed:** attempts Ottu records for its own bookkeeping where no payment provider ran, such as a cash on delivery acknowledgement.
-- **Not listed:** the wallet part of a split payment. It is in `wallets`.
-- **A removed connector:** an attempt whose connector was later removed is still listed, with an empty `connector`.
+<JsonCard
+  title="attempts · a declined try, the payment, a refund"
+  json={paymentObject.attempts.map((a) => ({ operation: a.operation, processed_at: a.processed_at, result: a.result, message: a.message, connector: { reference_number: a.connector.reference_number, amount: a.connector.amount } }))}
+  keys={["0.result", "1.result", "2.operation"]}
+  caption="Oldest first. Match a refund to your record by connector.reference_number."
+/>
 
-### Answers {#responses}
+</Visual>
 
-`200` carries the payment object. Every other status carries an error in the [error format](/errors#format):
+</Beside>
 
-- **`400`** No identifier, an invalid field, a payment in a state the status query does not apply to (for example `canceled`), or a payment with no attempts yet, unless it has expired (an expired payment with no attempts answers `200` with `status` `expired` and an empty `attempts` list). These errors have `attr` `null`.
-- **`401`** [`not_authenticated`](/errors#not_authenticated).
-- **`403`** [`permission_denied`](/errors#permission_denied): the `payment.inquiry` permission is missing, or the [IP allowlist](/developers/operations#rules-every-call-follows) refused the call.
-- **`404`** [`payment_not_found`](/errors#payment_not_found): an unknown identifier, or a payment of another unit when your API user is limited to units.
-- **`500`** [`server_error`](/errors#server_error).
+<Beside>
 
-## Best Practices
+### The list object {#list-object}
 
-- **Let webhooks tell you.** Ask the status query when a webhook is missing, or after a `502` or `504`.
-- **Reconcile on `totals`.** `paid` minus `refunded` and `voided` is what you kept.
-- **Match refunds on `connector.reference_number`**, the id Ottu sent to the payment provider. It is the line in the payment provider's settlement report.
-- **Ignore unknown keys, and unknown `operation` and `result` values.** New ones can be added.
+<AttributeList>
+<Attribute name="object" type="string" id="list-object-object">Always `list`.</Attribute>
+<Attribute name="data" type="array of Payment objects" id="list-object-data">The payment with that order number, or empty.</Attribute>
+<Attribute name="has_more" type="boolean" id="list-object-has-more">Always `false`: an order number names at most one payment.</Attribute>
+</AttributeList>
 
-## FAQ
+<Visual>
+
+<JsonCard
+  title="No payment to show"
+  json={emptyList}
+  keys={["data"]}
+  caption="An unknown order number, another unit, a deleted payment and a refused address all answer this."
+/>
+
+</Visual>
+
+</Beside>
+
+## FAQ {#faq}
 
 <FAQ>
   <FAQItem question="How do I find out if my refund happened after a 504?">
-    Ask for the payment and look for an entry in `attempts` with `operation` `refund`, then check `totals.refunded` and `totals.refund_pending`. If the refund is there, do not send it again. If it is not, retry with a **new** `Idempotency-Key`. See [After a 502 or 504](/developers/operations#after-504).
+    Sync the payment and look for an entry in `attempts` with `operation` `refund`, then check `totals.refunded` and `totals.refund_pending`. If the refund is there, do not send it again. If it is not, retry with a **new** `Idempotency-Key`: [After a 502 or 504](/developers/operations#after-504).
   </FAQItem>
-  <FAQItem question="Why is there no result at the root of the answer?">
-    A payment can have many attempts, so there is no single current one. Read the payment's `status`, and walk `attempts` for the details.
+  <FAQItem question="Can I sync a payment by its order number?">
+    No. The sync takes the `session_id` in the path. [Find the payment by order number](#find-by-order-number) first, and take `data[0].session_id` from the answer.
   </FAQItem>
   <FAQItem question="Is the answer the same as a webhook event?">
-    The payment keys are the same. An event describes one moment, with one attempt's keys beside the payment's. This answer describes the whole payment and lists every attempt.
+    The payment keys are the same. An event describes one moment, with one attempt's keys beside the payment's. The sync describes the whole payment and lists every attempt.
   </FAQItem>
-  <FAQItem question="Does it ask the payment provider?">
-    Yes, for a payment that is `pending`, `attempted`, `failed` or `expired`, on the connectors that support a status check. A `paid` or `authorized` payment is answered straight away.
+  <FAQItem question="Does the sync ask the payment provider every time?">
+    Only for a payment that is `pending`, `attempted`, `failed` or `expired`, on the connectors that support a status check. A `paid` or `authorized` payment is answered from Ottu's records. The lookup by order number never asks.
+  </FAQItem>
+  <FAQItem question="Does a sync send a webhook?">
+    A status it discovers is recorded and its event goes to your webhook endpoints as usual. The payment's own `webhook_url` is called only when you ask with `notify_webhook_url`: [Send the result to your webhook](#notify).
   </FAQItem>
 </FAQ>
 
 ## What's Next?
 
-- [**Operations**](/developers/operations): refund, capture, void, cancel, expire and delete.
-- [**Reconciliation**](/developers/webhooks#confirm-a-payment): which fields to match for payments, refunds and settlements.
-- [**Error reference**](/errors): every error code and what to do.
+- [**Operations**](/developers/operations): refund, capture, void, cancel, expire and delete, answered with the same object.
+- [**The Payment Object**](/developers/payments/payment-object): every key of the answer.
+- [**Webhooks**](/developers/webhooks#confirm-a-payment): the four checks before you fulfil, and which keys to match for refunds.
+- [**Error Reference**](/errors): every code and what to do.
 - [**Payment states**](/developers/reference/payment-states): what each `status` means.
-- [**Boost your integration**](/developers/getting-started/#boost-your-integration): the SDKs and tools that speed it up.

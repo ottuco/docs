@@ -148,7 +148,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 **What to do:** send the same request with the same key once the other operation has finished.
 
 </EventRow>
-<EventRow id="payment_not_found" name="payment_not_found" when={<><code>404</code> No payment matches the <code>session_id</code> or <code>order_no</code>.</>} action="Fix request">
+<EventRow id="payment_not_found" name="payment_not_found" when={<><code>404</code> No payment matches the <code>session_id</code> in the path, or it was deleted.</>} action="Fix request">
 
 **What to do:** check the identifier. A payment of a unit your user may not use answers the same way, so if the payment exists, check in the Ottu dashboard that your user or private key is allowed that unit.
 
@@ -191,7 +191,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 <EventRow id="required" name="required" when={<><code>400</code> A required field is missing, for example <code>amount</code> on a capture.</>} action="Fix request" />
 <EventRow id="null" name="null" when={<><code>400</code> A field that cannot be <code>null</code> was sent as <code>null</code>.</>} action="Fix request" />
 <EventRow id="blank" name="blank" when={<><code>400</code> A text field was sent empty.</>} action="Fix request" />
-<EventRow id="invalid" name="invalid" when={<><code>400</code> A value has the wrong type or format, such as an <code>amount</code> that is not a number, or the request breaks a rule across fields (<code>attr</code> is then <code>null</code>), such as sending neither <code>session_id</code> nor <code>order_no</code>.</>} action="Fix request" />
+<EventRow id="invalid" name="invalid" when={<><code>400</code> A value has the wrong type or format, such as an <code>amount</code> that is not a number, or the request breaks a rule across fields (<code>attr</code> is then <code>null</code>), such as a status query on a payment in a state it does not apply to, or a body that is not a JSON object.</>} action="Fix request" />
 <EventRow id="invalid_choice" name="invalid_choice" when={<><code>400</code> The value is not one of the allowed choices, for example <code>destination</code> other than <code>pg</code> or <code>wallet</code>.</>} action="Fix request" />
 <EventRow id="min_length" name="min_length" when={<><code>400</code> A text value is too short.</>} action="Fix request" />
 <EventRow id="max_length" name="max_length" when={<><code>400</code> A text value is too long, for example a <code>session_id</code> over 128 characters.</>} action="Fix request" />
@@ -215,11 +215,11 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 <EventRow id="authentication_failed" name="authentication_failed" when={<><code>401</code> Reserved: Ottu answers <a href="#not_authenticated"><code>not_authenticated</code></a> today. Handle both the same way.</>} action="Fix request" />
 <EventRow id="permission_denied" name="permission_denied" when={<><code>403</code> Your user or key lacks the permission for the operation, or your IP address is not on the plugin's allowlist.</>} action="Fix request">
 
-**What to do:** ask an administrator for the permission (`payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.expire`, `payment.delete` or `payment.inquiry`), or, for Payment Request and E-commerce payments, call from an allowed IP address. See [API Key Permissions](/developers/reference/api-key-permissions).
+**What to do:** ask an administrator for the permission (`payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.do_expire`, `payment.delete` or `payment.inquiry`), or, for Payment Request and E-commerce payments, call from an allowed IP address. See [API Key Permissions](/developers/reference/api-key-permissions).
 
 </EventRow>
-<EventRow id="not_found" name="not_found" when={<><code>404</code> The URL does not exist. The paths are <code>/b/pbl/v3/operation/&#123;operation&#125;/</code> and <code>/b/pbl/v3/inquiry/</code>.</>} action="Fix request" />
-<EventRow id="method_not_allowed" name="method_not_allowed" when={<><code>405</code> The endpoint only accepts <code>POST</code>.</>} action="Fix request" />
+<EventRow id="not_found" name="not_found" when={<><code>404</code> The URL does not exist. The paths are <code>/b/v3/payments/&#123;session_id&#125;/&#123;operation&#125;/</code>, <code>/b/v3/payments/&#123;session_id&#125;/</code> (delete), <code>/b/v3/payments/&#123;session_id&#125;/sync/</code> and <code>/b/v3/payments/?order_no=</code>.</>} action="Fix request" />
+<EventRow id="method_not_allowed" name="method_not_allowed" when={<><code>405</code> The path does not take this method: capture, refund, void, cancel, expire and the sync are a <code>POST</code>, delete is a <code>DELETE</code>, and the lookup by order number a <code>GET</code>. Answered before any permission check.</>} action="Fix request" />
 <EventRow id="not_acceptable" name="not_acceptable" when={<><code>406</code> The <code>Accept</code> header asks for a format other than JSON.</>} action="Fix request" />
 <EventRow id="unsupported_media_type" name="unsupported_media_type" when={<><code>415</code> The <code>Content-Type</code> is not <code>application/json</code>.</>} action="Fix request" />
 <EventRow id="throttled" name="throttled" when={<><code>429</code> Too many requests: each endpoint allows 30 per minute by default.</>} action="Retry later">
