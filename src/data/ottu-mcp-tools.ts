@@ -19,6 +19,8 @@ const tools: [string, string, string, string][] = [
   [READ, "get_connector_capabilities", "List connectors by country", "list-connectors-by-country"],
   [READ, "get_connector_config_options", "List connector setup fields", "list-connector-setup-fields"],
   [READ, "check_payment_permissions", "Check access to payments", "check-access-to-payments"],
+  [READ, "get_message_providers", "List message providers", "list-message-providers"],
+  [READ, "get_server_health_status", "Check server health", "check-server-health"],
   [READ, "get_server_instructions", "Show how to use these tools", "show-how-to-use-these-tools"],
   [CHANGE, "create_payment_link", "Create a payment link", "create-a-payment-link"],
   [CHANGE, "payment_status_query", "Check a payment with its connector", "payment-status-query"],

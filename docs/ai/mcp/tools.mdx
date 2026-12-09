@@ -196,6 +196,35 @@ These are the tools your AI tool can call once it is connected to the Ottu MCP. 
 </EventRow>
 </EventGroup>
 
+<EventGroup title="Your account">
+<EventRow
+  id="list-message-providers"
+  title="List message providers"
+  name="get_message_providers"
+  when="The SMS and WhatsApp providers set up on your account, and which SMS provider is in use."
+  action="Read"
+>
+
+**Try asking:** "Which SMS provider sends our payment links?"
+
+**Needs:** a superuser, or a user with staff status, in your dashboard. See [Users and access](/business/users-and-access/).
+
+</EventRow>
+<EventRow
+  id="check-server-health"
+  title="Check server health"
+  name="get_server_health_status"
+  when="Whether your Ottu account's server is healthy (its database, cache and job queue) and the Ottu version it runs."
+  action="Read"
+>
+
+**Try asking:** "Is Ottu working normally right now?"
+
+**Needs:** a superuser, or a user with staff status, in your dashboard. See [Users and access](/business/users-and-access/).
+
+</EventRow>
+</EventGroup>
+
 <EventGroup title="Changes">
 <EventRow
   id="create-a-payment-link"

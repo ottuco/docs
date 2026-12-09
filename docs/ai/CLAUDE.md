@@ -12,7 +12,7 @@ Supplements the root `CLAUDE.md`. The section documents the Ottu MCP (the Connec
 
 ## Where the facts come from
 
-Tools, titles and Read/Change: Connect `contrib/mcp/annotations.py` and `contrib/mcp/toolsets/`. Sign-in, scopes and consent wording: Connect `contrib/mcp/auth/` and `contrib/keycloak/realm_template/template.py`. Ottu's address: Echo `app/central_mcp/`. Ottu's own agents: Echo `agentic/agent_factory.py` and `agentic/capabilities.py`; the own-key setting: Echo `app/domains/merchant/models.py`. Re-check them before changing a page: the Tools page lists 12 read and 5 change tools and leaves out three reads that are no use to a merchant and the two staff-only tools.
+Tools, titles and Read/Change: Connect `contrib/mcp/annotations.py` and `contrib/mcp/toolsets/`. Sign-in, scopes and consent wording: Connect `contrib/mcp/auth/` and `contrib/keycloak/realm_template/template.py`. Ottu's address: Echo `app/central_mcp/`. Ottu's own agents: Echo `agentic/agent_factory.py` and `agentic/capabilities.py`; the own-key setting: Echo `app/domains/merchant/models.py`. Re-check them before changing a page: the Tools page lists 14 read and 5 change tools (health and message providers added on Dacian's word, 2026-12-09). It leaves out `get_my_access` (empty for a merchant user), the old `pg` names and the staff-only connector setup tools. "Staff only" in the health and message-provider descriptions means the merchant's own superusers and staff-status users (`services/access.require_staff`), not Ottu staff.
 
 ## Layout
 
