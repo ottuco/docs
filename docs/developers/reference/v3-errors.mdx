@@ -155,7 +155,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="server_error" name="server_error" when={<><code>500</code> Something went wrong on Ottu's side. Nothing internal is shown.</>} action="Check, then retry">
 
-**What to do:** a capture, refund or void may have been done: check the payment with the [PSQ](/developers/payments/psq) before you retry. After a subscription cancel, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference) and read its `status` instead. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
+**What to do:** a capture, refund or void may have been done: check the payment with the [PSQ](/developers/payments/psq) before you retry. After a subscription cancel, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference) and read its `status` instead. After a page-token regenerate, call [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference) and compare `page_url` before you retry. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
 
 </EventRow>
 </EventGroup>
