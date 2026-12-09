@@ -86,7 +86,7 @@ const config: Config = {
             readingTime,
           ],
           showLastUpdateTime: true,
-          exclude: ["superpowers/**", "**/CLAUDE.md"],
+          exclude: ["superpowers/**", "**/CLAUDE.md", "**/AGENTS.md"],
         },
         blog: false,
         theme: {

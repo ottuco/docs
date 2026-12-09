@@ -77,7 +77,7 @@ function walk(dir: string, found: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, found);
-    else if (/\.(md|mdx)$/.test(entry.name) && !entry.name.startsWith("_") && entry.name !== "CLAUDE.md") found.push(full);
+    else if (/\.(md|mdx)$/.test(entry.name) && !entry.name.startsWith("_") && !["CLAUDE.md", "AGENTS.md"].includes(entry.name)) found.push(full);
   }
   return found;
 }

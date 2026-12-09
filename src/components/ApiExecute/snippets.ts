@@ -1,6 +1,6 @@
 // The request as copy-paste code, in the languages the docs use everywhere:
-// cURL, Python, Node.js, PHP (root CLAUDE.md, "Multi-language code tabs").
-// The host readers copy, as in every code sample (root CLAUDE.md).
+// cURL, Python, Node.js, PHP (root AGENTS.md, "Code tabs").
+// The host readers copy, as in every code sample (root AGENTS.md).
 import { OTTU_CONNECT_BASE_URL } from "@site/src/constants/api";
 
 export type Language = "curl" | "python" | "node" | "php";
