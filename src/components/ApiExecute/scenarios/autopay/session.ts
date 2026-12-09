@@ -62,7 +62,7 @@ const GATEWAY_QUERY: PaymentMethodsOptions = {
   currencies: ["KWD"],
   auto_debit: true,
   type: "sandbox",
-  tags: ["demo"],
+  tags: ["subscriptions"],
 };
 
 async function lookUpGateway(): Promise<StepRun> {

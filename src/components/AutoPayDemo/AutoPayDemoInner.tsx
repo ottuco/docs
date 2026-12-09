@@ -12,7 +12,7 @@ import { createDemoCallbacks } from "@site/src/utils/checkoutSdk";
 import ApiPanel from "@site/src/components/ApiPanel";
 import CheckoutSDKEmbed from "@site/src/components/CheckoutSDKEmbed";
 import { ZoomImage } from "@site/src/components/Lightbox";
-import TestCardCallout from "@site/src/components/TestCardCallout";
+import Admonition from "@theme/Admonition";
 import { useWebhookEvents, type WebhookEvent } from "@site/src/components/RecurringDemo/WebhookViewer";
 import styles from "@site/src/components/RecurringDemo/styles.module.css";
 import own from "./styles.module.css";
@@ -251,7 +251,7 @@ export default function AutoPayDemoInner() {
         currencies: ["KWD"],
         auto_debit: true,
         type: "sandbox",
-        tags: ["demo"],
+        tags: ["subscriptions"],
       });
       const pgCodes = extractPgCodes(methods);
       if (pgCodes.length === 0) {
@@ -409,7 +409,10 @@ export default function AutoPayDemoInner() {
         }
         return state.step === 2 ? (
           <>
-            <TestCardCallout />
+            <Admonition type="info" title="How to pay">
+              Choose <strong>Ottu Sandbox</strong> and press <strong>Pay</strong>. In the card form, press{" "}
+              <strong>Use test card</strong>, then <strong>Pay</strong>, and <strong>Approve</strong> the 3-D Secure step.
+            </Admonition>
             <CheckoutSDKEmbed
               sessionId={state.createRes.session_id}
               callbacks={sdkCallbacks}
