@@ -167,6 +167,14 @@ function LiveWebhook({
   const { events, status } = useWebhookEvents(orderId, onEvent);
   const latest = events[events.length - 1];
   if (latest) return <KeyedPanel label="Payment webhook" data={latest.payload} keys={keys} />;
+  if (status === "unreachable") {
+    return (
+      <p className={own.listening} role="status">
+        The demo cannot reach its webhook relay, so it cannot show the webhook here. Ottu still sends it
+        to the <code>webhook_url</code>. You can continue: the next steps read the subscription directly.
+      </p>
+    );
+  }
   return (
     <p className={own.listening} role="status">
       <span className={styles.spinner} />{" "}
@@ -426,6 +434,9 @@ export default function AutoPayDemoInner() {
             </p>
             {state.sample ? (
               <KeyedPanel label="Payment webhook" data={sampleWebhook} keys={webhookKeys} />
+            ) : state.webhook ? (
+              // Reopened after the step: the webhook it received, no new listener.
+              <KeyedPanel label="Payment webhook" data={state.webhook} keys={webhookKeys} />
             ) : (
               <LiveWebhook
                 orderId={state.orderId}
@@ -567,6 +578,21 @@ export default function AutoPayDemoInner() {
             {state.cancelRes && sampleNote}
             {state.cancelReq && (
               <RequestFold body={state.cancelReq} />
+            )}
+            {state.cancelRes && (
+              <p className={styles.cardDescription}>
+                {state.cancelRes.cancellation?.at_period_end ? (
+                  <>
+                    The status stays <code>{state.cancelRes.status}</code> and{" "}
+                    <code>cancellation.at_period_end</code> is <code>true</code>: your customer keeps access until
+                    the period ends, then Ottu cancels and charges nothing more.
+                  </>
+                ) : (
+                  <>
+                    The status is <code>{state.cancelRes.status}</code>: billing stopped at once.
+                  </>
+                )}
+              </p>
             )}
             {state.cancelRes && (
               <KeyedPanel

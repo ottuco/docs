@@ -15,7 +15,10 @@ interface WebhookViewerProps {
 
 const POLL_INTERVAL_MS = 1500;
 
-export type WebhookStatus = "connecting" | "connected" | "reconnecting";
+export type WebhookStatus = "connecting" | "connected" | "reconnecting" | "unreachable";
+
+/** Failed polls in a row (1.5 s apart) before the relay counts as unreachable. */
+const UNREACHABLE_AFTER = 8;
 
 /**
  * The webhooks the relay received for `orderId`, polled every 1.5 s, and the
@@ -38,6 +41,7 @@ export function useWebhookEvents(
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cursor = -1;
     let hasSucceeded = false;
+    let failures = 0;
 
     const poll = async () => {
       try {
@@ -52,10 +56,14 @@ export function useWebhookEvents(
           cursor = data.lastId;
         }
         hasSucceeded = true;
+        failures = 0;
         setStatus("connected");
       } catch {
+        // Not the relay (an HTML page answers too) or no answer: keep trying,
+        // but say so once it has failed for a while.
         if (cancelled) return;
-        setStatus(hasSucceeded ? "reconnecting" : "connecting");
+        failures += 1;
+        setStatus(failures >= UNREACHABLE_AFTER ? "unreachable" : hasSucceeded ? "reconnecting" : "connecting");
       } finally {
         if (!cancelled) timer = setTimeout(poll, POLL_INTERVAL_MS);
       }
@@ -90,7 +98,9 @@ export default function WebhookViewer({ orderId, label, onEvent }: WebhookViewer
               : "Listening..."
             : status === "reconnecting"
               ? "Reconnecting..."
-              : "Connecting..."}
+              : status === "unreachable"
+                ? "Relay unreachable"
+                : "Connecting..."}
         </span>
       </div>
       <div className={styles.webhookBody}>
