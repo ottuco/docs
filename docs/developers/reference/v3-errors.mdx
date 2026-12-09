@@ -64,10 +64,10 @@ Every error answer is one JSON object.
 
 ## Which errors can I retry? {#handling}
 
-- **`400`, `401`, `403`, `404`, `405`, `406`, `415`:** no. Fix the request first. Nothing was stored, so the corrected request can use the same `Idempotency-Key`.
+- **`400`, `401`, `403`, `404`, `405`, `406`, `415`:** no. Fix the request first. Nothing was stored, so the corrected request can use the same `Idempotency-Key`. The exception:
+  - **`400 merchant_id_required`, `404 merchant_not_found`:** no, and nothing in your request needs fixing. Contact [support](mailto:support@ottu.com) with the `request_id`.
 - **`409 operation_in_progress`, `409 request_in_progress`:** yes, the same request and key, after a short wait.
 - **`409 payment_not_refundable`, `409 operation_not_allowed`:** no. The payment's state does not allow it.
-- **`400 merchant_id_required`, `404 merchant_not_found`:** no, and nothing in your request needs fixing. Contact [support](mailto:support@ottu.com) with the `request_id`.
 - **`422 invalid_transition`:** not as the same request. The subscription's state does not allow it; see the code's entry for what to change.
 - **`422 idempotency_key_reused`:** no. You changed the body under a used key. Use a new key for a new operation.
 - **`422 operation_declined`:** only as a new operation with a new key, once the cause is fixed.
