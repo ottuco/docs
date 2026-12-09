@@ -229,8 +229,10 @@ export default function WebhookValidatorInner(): React.JSX.Element {
             onChange={(e) => {
               setUrl(e.target.value);
               setUrlError(null);
-              // Typing again after Enter hides the verdict until the next one.
-              setUrlFocused(true);
+              // Typing again after Enter hides the verdict until the next one. A value
+              // filled from outside (autofill, a password manager) does not focus the field,
+              // so it does not count as typing and the verdict stays visible.
+              setUrlFocused(document.activeElement === e.target);
             }}
           />
         </label>
