@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import Link from "@docusaurus/Link";
 import Icon from "@mdi/react";
 import { mdiAlertCircleOutline, mdiCheck, mdiLoading, mdiPlay } from "@mdi/js";
@@ -12,6 +12,7 @@ import {
   newTestEventId,
   notRunReason,
   planRun,
+  urlProblem,
   verdict,
   type CheckId,
   type PlannedSend,
@@ -83,6 +84,10 @@ function StepIcon({ state }: { state: StepState }) {
 export default function WebhookValidatorInner(): React.JSX.Element {
   const [event, setEvent] = useState<TemplateKey>("payment.paid");
   const [url, setUrl] = useState("");
+  // The URL's problem shows once the reader leaves the field, not on every keystroke.
+  const [urlTouched, setUrlTouched] = useState(false);
+  const [urlFocused, setUrlFocused] = useState(false);
+  const urlProblemId = useId();
   // Lives only here, for the input. Cleared when a run ends.
   const [key, setKey] = useState("");
   const [running, setRunning] = useState(false);
@@ -171,7 +176,13 @@ export default function WebhookValidatorInner(): React.JSX.Element {
     }
   }
 
-  const canRun = !running && url.trim() !== "" && key.trim() !== "";
+  const urlHint = url.trim() !== "" ? urlProblem(url) : null;
+  // Never while the reader is typing in the field. Out of it, shown once they left it or
+  // pressed Enter, or once the key is in too: Run is then disabled because of the URL,
+  // and the reason must be visible.
+  const urlMessage =
+    urlError ?? (!urlFocused && (urlTouched || key.trim() !== "") ? urlHint : null);
+  const canRun = !running && url.trim() !== "" && urlHint === null && key.trim() !== "";
 
   return (
     <div className={run.panel}>
@@ -201,13 +212,35 @@ export default function WebhookValidatorInner(): React.JSX.Element {
             spellCheck={false}
             value={url}
             readOnly={running}
+            aria-invalid={urlMessage !== null}
+            aria-describedby={urlMessage !== null ? urlProblemId : undefined}
+            onFocus={() => setUrlFocused(true)}
+            onBlur={() => {
+              setUrlFocused(false);
+              setUrlTouched(true);
+            }}
+            onKeyDown={(e) => {
+              // Enter asks for the verdict without leaving the field.
+              if (e.key === "Enter") {
+                setUrlTouched(true);
+                setUrlFocused(false);
+              }
+            }}
             onChange={(e) => {
               setUrl(e.target.value);
               setUrlError(null);
+              // Typing again after Enter hides the verdict until the next one. A value
+              // filled from outside (autofill, a password manager) does not focus the field,
+              // so it does not count as typing and the verdict stays visible.
+              setUrlFocused(document.activeElement === e.target);
             }}
           />
         </label>
-        {urlError && <p className={run.error}>{urlError}</p>}
+        {urlMessage !== null && (
+          <p id={urlProblemId} role="alert" className={run.error}>
+            {urlMessage}
+          </p>
+        )}
         <label className={styles.label}>
           HMAC key
           <input

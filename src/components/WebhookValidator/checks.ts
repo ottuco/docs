@@ -186,3 +186,29 @@ export function verdict(check: CheckId, status: number | null, error?: string): 
           };
   }
 }
+
+// The relay's own checks on the URL text (mcp-server/public-url.mjs), run before
+// Run so a URL the relay would refuse is fixed in the field. The relay stays the
+// guard: it also resolves the host and refuses any address that is not public.
+// checks.test.ts holds these messages and rules to the relay's.
+export const URL_PROBLEMS = {
+  scheme: "Use an https:// URL.",
+  port: "Use port 443 or 8443.",
+  userinfo: "Remove the user name or password from the URL.",
+} as const;
+
+const RELAY_PORTS = new Set([443, 8443]);
+
+export function urlProblem(raw: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw.trim());
+  } catch {
+    return URL_PROBLEMS.scheme;
+  }
+  if (parsed.protocol !== "https:") return URL_PROBLEMS.scheme;
+  if (parsed.username || parsed.password) return URL_PROBLEMS.userinfo;
+  const port = parsed.port ? Number(parsed.port) : 443;
+  if (!RELAY_PORTS.has(port)) return URL_PROBLEMS.port;
+  return null;
+}
