@@ -35,7 +35,7 @@ Reference document for translating Figma designs into this codebase via the Mode
 
 ### Colours
 
-All colours come from **`src/css/colors.css`** (the Ottu brand palette as new.ottu.com uses it, 4 Dec 2026): one variable per job, light and dark. When a Figma design shows a colour, use the matching job (`--ottu-text`, `--ottu-link`, `--ottu-border`, `--ottu-bg-surface`…), never its hex. The full rule and its exceptions: root `CLAUDE.md`, section "Colours". The older palettes that used to be listed here (`#f27e20`, `#302f37`, the blue info notes, green tips, amber PATCH badges) are retired.
+All colours come from **`src/css/colors.css`** (the Ottu brand palette as new.ottu.com uses it, 4 Dec 2026): one variable per job, light and dark. When a Figma design shows a colour, use the matching job (`--ottu-text`, `--ottu-link`, `--ottu-border`, `--ottu-bg-surface`…), never its hex. The full rule and its exceptions: `src/css/AGENTS.md`. The older palettes that used to be listed here (`#f27e20`, `#302f37`, the blue info notes, green tips, amber PATCH badges) are retired.
 
 ### Mermaid Diagram Semantic Colors
 
@@ -308,7 +308,7 @@ ottu-docs/
 ├── sidebars.ts                  # Navigation structure
 ├── package.json
 ├── tsconfig.json
-├── CLAUDE.md                    # Claude Code instructions
+├── AGENTS.md                    # Agent instructions (Claude Code reads it natively)
 └── README.md
 ```
 

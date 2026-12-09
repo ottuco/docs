@@ -169,7 +169,7 @@ reduced motion. Without `loop` it is a poster the reader clicks to play. Match
 ## Size and hosting
 
 Clips are committed to `static/video/<area>/`, so the docs work offline with
-no outside service (root `CLAUDE.md`). Keep each one small:
+no outside service (root `AGENTS.md`). Keep each one small:
 
 - A recording: raise `-crf` in `record/cut.mjs` (26 now; higher is smaller),
   cut more, or record at a smaller `--width/--height`.
