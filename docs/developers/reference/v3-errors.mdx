@@ -67,7 +67,8 @@ Every error answer is one JSON object.
 - **`400`, `401`, `403`, `404`, `405`, `406`, `415`:** no. Fix the request first. Nothing was stored, so the corrected request can use the same `Idempotency-Key`.
 - **`409 operation_in_progress`, `409 request_in_progress`:** yes, the same request and key, after a short wait.
 - **`409 payment_not_refundable`, `409 operation_not_allowed`:** no. The payment's state does not allow it.
-- **`422 invalid_transition`:** no. The subscription's state does not allow it.
+- **`400 merchant_id_required`, `404 merchant_not_found`:** no, and nothing in your request needs fixing. Contact [support](mailto:support@ottu.com) with the `request_id`.
+- **`422 invalid_transition`:** not as the same request. The subscription's state does not allow it; see the code's entry for what to change.
 - **`422 idempotency_key_reused`:** no. You changed the body under a used key. Use a new key for a new operation.
 - **`422 operation_declined`:** only as a new operation with a new key, once the cause is fixed.
 - **`429 throttled`:** yes, after the wait in `Retry-After`.
@@ -124,15 +125,15 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="idempotency_key_required" name="idempotency_key_required" when={<><code>400</code> A capture, refund or void, or a subscription cancel or page-token regenerate, was sent without the <code>Idempotency-Key</code> header.</>} action="Fix request">
 
-**What to do:** add the header with a unique value, such as a UUID. See [Idempotency](/developers/operations#idempotency) and [Cancel a subscription](/developers/payments/autopay/?autopay-api=cancel#api-reference).
+**What to do:** add the header with a unique value, such as a UUID. See [Idempotency](/developers/operations#idempotency) for operations, and the [AutoPay API reference](/developers/payments/autopay/?autopay-api=cancel#api-reference) for subscriptions.
 
 </EventRow>
 <EventRow id="idempotency_key_invalid" name="idempotency_key_invalid" when={<><code>400</code> The <code>Idempotency-Key</code> header is longer than 255 characters or contains a NUL character on an operation, or is not a UUID on a subscription cancel or page-token regenerate.</>} action="Fix request">
 
-**What to do:** use a UUID. It is accepted on every endpoint.
+**What to do:** use a UUID v4, which every endpoint accepts.
 
 </EventRow>
-<EventRow id="idempotency_key_reused" name="idempotency_key_reused" when={<><code>422</code> The key was already used, within 24 hours, with a different request body on this endpoint.</>} action="New key">
+<EventRow id="idempotency_key_reused" name="idempotency_key_reused" when={<><code>422</code> The key was already used with a different request body on this endpoint, for example a capture or a subscription cancel. On operations, a key is kept for 24 hours.</>} action="New key">
 
 **What to do:** use a new key for a new operation. Use the same key only to retry the same request, unchanged.
 
@@ -169,7 +170,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="invalid_transition" name="invalid_transition" when={<><code>422</code> The subscription's status does not allow the action, for example cancelling a subscription that is already <code>canceled</code>.</>} action="Do not retry">
 
-**What to do:** `detail` names the statuses that allow the action. Check the subscription's `status` with [Retrieve a subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference).
+**What to do:** the same request fails again. `detail` names the statuses that allow the action: check the subscription's `status` with [Retrieve a subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference). A cancel with `mode: "at_period_end"` before the first payment, on a `past_due` subscription or while a charge is being retried needs `mode: "immediate"` instead.
 
 </EventRow>
 <EventRow id="merchant_not_found" name="merchant_not_found" when={<><code>404</code> AutoPay is not enabled on your account, or it was switched off.</>} action="Do not retry">
