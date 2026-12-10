@@ -1869,6 +1869,41 @@
     "testCardNotes": "BNPL, no card entry: Tabby's own checkout page. Create the payment with customer_email, customer_phone (international format), customer_first_name and customer_last_name; Ottu rejects the payment without them. Test buyer: email otp.success@tabby.ai, phone +971500000001 (UAE) or +966500000001 (KSA), OTP 8888. Rejected at pre-scoring (Tabby is not offered): otp.success@tabby.ai with +971500000002 or +966500000002. Rejected on Tabby's page: otp.rejected@tabby.ai with +971500000001 or +966500000001. These test buyers work only with Tabby test keys."
   },
   {
+    "slug": "tahseel",
+    "name": "Tahseel",
+    "countries": [
+      "UAE"
+    ],
+    "currencies": [
+      "AED"
+    ],
+    "inquiryMinutes": 8,
+    "operations": [
+      "purchase"
+    ],
+    "integrationType": "redirect",
+    "category": "specialty",
+    "operationMode": "purchase",
+    "logo": "",
+    "acceptedAt": [],
+    "cardBrands": [
+      "Visa",
+      "Mastercard"
+    ],
+    "digitalWallets": [],
+    "testCards": [
+      {
+        "cardNumber": "5123 4500 0000 0008",
+        "expiry": "01/39",
+        "cvv": "100",
+        "brand": "Mastercard",
+        "status": "success",
+        "statusLabel": "Success",
+        "note": "3DS"
+      }
+    ]
+  },
+  {
     "slug": "taly",
     "name": "Taly",
     "countries": [
