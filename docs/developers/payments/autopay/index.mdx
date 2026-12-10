@@ -779,7 +779,7 @@ The codes these endpoints answer:
 - **`401`** [`not_authenticated`](/errors#not_authenticated): the private key is missing or wrong.
 - **`404`** [`subscription_not_found`](/errors#subscription_not_found): no subscription with this `subscription_id` on your account.
 - **`404`** [`merchant_not_found`](/errors#merchant_not_found): AutoPay is not switched on for your account. Ask Ottu support.
-- **`422`** [`invalid_transition`](/errors#invalid_transition): the subscription's `status` does not allow it. `detail` names the statuses that do. A cancel `at_period_end` before the first payment, on a `past_due` subscription or while a charge is retried needs `mode: "immediate"`.
+- **`422`** [`invalid_transition`](/errors#invalid_transition): the subscription's state does not allow it, and `detail` says why. A cancel `at_period_end` before the first payment, on a `past_due` subscription or while a charge is retried needs `mode: "immediate"`.
 - **`422`** [`idempotency_key_reused`](/errors#idempotency_key_reused): the key was used with another body. A new cancel needs a new key.
 - **`500`, `502`, `504`**: the result is unknown. Retrieve the subscription before you retry a cancel, and compare `page_url` before you retry a regenerate. See [Which errors can I retry?](/errors#handling)
 
