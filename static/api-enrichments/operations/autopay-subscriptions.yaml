@@ -34,7 +34,7 @@ operations:
     parameters:
       Idempotency-Key:
         description: |
-          Required. A UUID v4 that identifies this cancel request. Send the same key with the same body to retry safely: Ottu replays the first response. Send the same key with a different body, or for a different subscription, and the call fails with `409` (`code: idempotency_conflict`). A cancel that failed with a `4xx` status is not stored, so retrying it with the same key runs it again.
+          Required. A UUID v4 that identifies this cancel request. Send the same key with the same body to retry safely: Ottu replays the first response. Send the same key with a different body, or for a different subscription, and the call fails with `422` (`code: idempotency_key_reused`). A cancel that failed with a `4xx` status is not stored, so retrying it with the same key runs it again.
     description_replace: |
       Cancels a subscription and records you, the merchant, as the initiator.
 

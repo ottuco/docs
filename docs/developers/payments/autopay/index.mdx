@@ -26,6 +26,7 @@ import { ZoomImage } from "@site/src/components/Lightbox";
 import ReferenceAside, { ReferenceCard } from "@site/src/components/ReferenceAside";
 import { EventList, EventGroup, EventRow } from "@site/src/components/EventRows";
 import JsonCard from "@site/src/components/JsonCard";
+import Beside, { Visual } from "@site/src/components/Beside";
 import AttributeList, { Attribute } from "@site/src/components/AttributeList";
 
 
@@ -570,7 +571,7 @@ You cannot trigger a renewal early on the sandbox: the first renewal is charged 
 
 **Why:** `customer_email` is missing. It is required, and its error is reported under the `autopay` key.
 
-**Fix:** Send `customer_email` and check it first. More in [Errors](#error-autopay-rejected).
+**Fix:** Send `customer_email` and check it first. More in [Errors: Create a subscription](#errors-create).
 
 #### Still `pending_setup` after the customer paid {#trouble-stuck-pending-setup}
 
@@ -606,7 +607,7 @@ You cannot trigger a renewal early on the sandbox: the first renewal is charged 
 
 **Why:** Each status has its own cause.
 
-**Fix:** See [Errors](#errors): one entry per error, with its body and fix.
+**Fix:** Branch on `errors[].code` and see its entry in [Errors](#errors-subscriptions).
 
 </ReferenceAside>
 
@@ -737,154 +738,63 @@ Create a subscription with the Checkout API: set `payment_type` to `auto_pay` an
 
 #### Errors {#errors}
 
-{/* Same Stripe-style reference cards as Testing (#161111 R10). Modelled on
-    the "HTTP status code summary" and "Error types" cards of
-    https://docs.stripe.com/api/errors */}
+{/* Dacian's final review (#161109 R30): Create keeps the Checkout API v1 body, the subscription
+    endpoints use the v3 error format, documented as Operations does: the format once, the codes,
+    a link to the Error Reference. Bodies from AutoPay origin/develop bb20cc1 (utils/api_errors.py)
+    and the error curl pack on #162477. */}
 
-<ReferenceAside>
+Create and the subscription endpoints answer errors in two bodies, because Create is a Checkout API call and the subscription endpoints are not.
 
-<ReferenceCard title="HTTP status summary">
+##### Create a subscription {#errors-create}
 
-| Status | Meaning |
-|---|---|
-| `400` | A field or a rule is wrong, or `Idempotency-Key` is missing or not a UUID. |
-| `401` | The private key is missing or wrong. |
-| `404` | No such subscription on your account. |
-| `405` | Wrong method (`GET` on List). |
-| `409` | An `Idempotency-Key` reused with another request. |
-| `422` | The subscription's state does not allow it (`invalid_transition`), or an unknown `status` filter. |
+<Beside>
 
-</ReferenceCard>
-<ReferenceCard title="Two error shapes">
+Create is a [Checkout API](../checkout-api) call, so its errors keep the Checkout API body: each key names a field and holds a list of messages, as in [Error Codes (legacy)](/developers/reference/error-codes). AutoPay's own checks are under the `autopay` key, one key per field. A check that is not about one field is under `autopay.non_field_errors`.
 
-A rule error: branch on `code`.
+The usual one: `customer_email` is missing. It is required for AutoPay, and its error is under `autopay`, so it looks like a problem with the `autopay` block. Send `customer_email`, then check the `autopay` block against the Create tab.
 
-```json
-{"detail": "…", "code": "invalid_transition"}
-```
+<Visual>
 
-A field error: it names the field.
+<JsonCard
+  title="400: Create without customer_email"
+  json={{ autopay: { customer_email: ["This field is required."] } }}
+  keys={["autopay.customer_email"]}
+  caption="Fix the field, then send Create again. Nothing was created."
+/>
 
-```json
-{"mode": ["\"later\" is not a valid choice."]}
-```
+</Visual>
 
-</ReferenceCard>
+</Beside>
 
+##### Subscription endpoints {#errors-subscriptions}
 
-Every error answers with a JSON body; the `detail` text can differ from the examples. A rule error has `detail` (for a person) and `code` (for your code): branch on `code`. A field error names the field and lists what is wrong with it. Each body below is a real sandbox response, and each error has its own link. The endpoint tabs show each status with its example, and the Checkout API's own errors are in [Error Codes (legacy)](/developers/reference/error-codes).
+<Beside>
 
-##### `400` AutoPay rejected the create {#error-autopay-rejected}
+List, Retrieve, Cancel, List billing cycles, Get the page link and Regenerate the page token answer every error in the one [error format](/errors#format) of Operations and the PSQ: `type`, `status`, `request_id` and an `errors` list. Each entry has a `code`, a `detail`, an `attr` (the field it is about, or `null`) and a `doc_url`. Branch on `errors[].code`, never on `detail`: its text follows your `Accept-Language` header and can change. A `400` can list one entry per field, so handle every entry.
 
-```json
-{"autopay": ["AutoPayClient rejected request (422)"]}
-```
+The codes these endpoints answer:
 
-**When:** Create, when AutoPay refuses the subscription. Most often `customer_email` is missing.
+- **`400`** a field is wrong, and `attr` names it: [`required`](/errors#required), [`invalid_choice`](/errors#invalid_choice) (a Cancel `mode` other than `immediate` or `at_period_end`, an unknown List `status`), [`min_value`](/errors#min_value) and [`max_value`](/errors#max_value) (`limit` outside 1 to 100).
+- **`400`** [`idempotency_key_required`](/errors#idempotency_key_required) or [`idempotency_key_invalid`](/errors#idempotency_key_invalid): a Cancel or a Regenerate without an `Idempotency-Key`, or with one that is not a UUID.
+- **`401`** [`not_authenticated`](/errors#not_authenticated): the private key is missing or wrong.
+- **`404`** [`subscription_not_found`](/errors#subscription_not_found): no subscription with this `subscription_id` on your account.
+- **`404`** [`merchant_not_found`](/errors#merchant_not_found): AutoPay is not switched on for your account. Ask Ottu support.
+- **`422`** [`invalid_transition`](/errors#invalid_transition): the subscription's `status` does not allow it. `detail` names the statuses that do. A cancel `at_period_end` before the first payment, on a `past_due` subscription or while a charge is retried needs `mode: "immediate"`.
+- **`422`** [`idempotency_key_reused`](/errors#idempotency_key_reused): the key was used with another body. A new cancel needs a new key.
+- **`500`, `502`, `504`**: the result is unknown. Retrieve the subscription before you retry a cancel, and compare `page_url` before you retry a regenerate. See [Which errors can I retry?](/errors#handling)
 
-**Fix:** Send `customer_email`, then check the `autopay` block against the Create tab.
+<Visual>
 
-##### `400` Idempotency-Key missing {#error-idempotency-key-missing}
+<JsonCard
+  title="422: cancel a canceled subscription"
+  json={{ type: "client_error", status: 422, request_id: "0af7651916cd43dd8448eb211c80319c", errors: [{ code: "invalid_transition", detail: "Cancel is only allowed from pending_setup, setup_failed, trialing, active, past_due. Current status: canceled", attr: null, doc_url: "https://docs.ottu.com/errors#invalid_transition" }] }}
+  keys={["errors.0.code", "errors.0.detail"]}
+  caption="Do not retry the same request: check the subscription's status first."
+/>
 
-```json
-{"Idempotency-Key": ["This header is required."]}
-```
+</Visual>
 
-**When:** Cancel or Regenerate without the header.
-
-**Fix:** Send a UUID v4 in `Idempotency-Key`.
-
-##### `400` invalid_idempotency_key {#error-invalid-idempotency-key}
-
-```json
-{"detail": "Idempotency-Key must be a valid UUID.", "code": "invalid_idempotency_key"}
-```
-
-**When:** The header is not a UUID.
-
-**Fix:** Send a UUID v4.
-
-##### `400` Invalid mode {#error-invalid-mode}
-
-```json
-{"mode": ["\"later\" is not a valid choice."]}
-```
-
-**When:** Cancel with a `mode` other than `immediate` or `at_period_end`.
-
-**Fix:** Fix the field named in the body.
-
-##### `400` Invalid limit {#error-invalid-limit}
-
-```json
-{"limit": ["Ensure this value is greater than or equal to 1."]}
-```
-
-**When:** List with `limit` outside 1 to 100.
-
-**Fix:** Fix the field named in the body.
-
-##### `401` Not authenticated {#error-not-authenticated}
-
-```json
-{"detail": "Authentication credentials were not provided."}
-```
-
-**When:** The private key is missing or wrong.
-
-**Fix:** Send `Authorization: Api-Key {your_private_key}` ([Authentication](/developers/getting-started/authentication)).
-
-##### `404` subscription_not_found {#error-subscription-not-found}
-
-```json
-{"detail": "Not found", "code": "subscription_not_found"}
-```
-
-**When:** No subscription with this `subscription_id` on your account.
-
-**Fix:** Check the ID you stored at creation.
-
-##### `405` Method not allowed {#error-method-not-allowed}
-
-```json
-{"detail": "Method \"GET\" not allowed."}
-```
-
-**When:** `GET` on List subscriptions.
-
-**Fix:** List is a `POST`, and so is following its `next` link.
-
-##### `409` idempotency_conflict {#error-idempotency-conflict}
-
-```json
-{"detail": "Idempotency key … was already used with a different request payload.", "code": "idempotency_conflict"}
-```
-
-**When:** A cancel reused a key with another body or another subscription.
-
-**Fix:** A new cancel gets a new key. Reuse a key only to retry the same request.
-
-##### `422` invalid_transition {#error-invalid-transition}
-
-```json
-{"detail": "Cannot schedule a cancel before setup completes; …", "code": "invalid_transition"}
-```
-
-**When:** `mode: "at_period_end"` before the first payment, on a `past_due` subscription, or while a charge is being retried.
-
-**Fix:** Cancel with `mode: "immediate"`.
-
-##### `422` Invalid status filter {#error-invalid-status-filter}
-
-```json
-{"detail": [{"type": "enum", "loc": ["body", "payload", "status"], "msg": "Input should be 'pending_setup', …"}]}
-```
-
-**When:** List with an unknown `status` value.
-
-**Fix:** Use one of the seven [status values](#subscription-states).
-
-</ReferenceAside>
+</Beside>
 
 #### Paging and retries {#paging-and-retries}
 
@@ -913,12 +823,12 @@ Follow `next` until it is `null`.
 Idempotency-Key: {uuid_v4}
 ```
 
-Same key and body: the first response. Same key, other body: `409`.
+Same key and body: the first response. Same key, other body: `422`.
 
 </ReferenceCard>
 
 - **Paging.** List subscriptions and List billing cycles return `count`, `next`, `previous` and `results`. On List subscriptions, `limit` is 1 to 100 (20 by default) and `offset` starts at 0. Follow `next` until it is `null`: with `POST` on List subscriptions, with `GET` on List billing cycles. A `next` link carries `limit` and `offset` in its query string, which win over the body; resend your filters in the body to keep them.
-- **Retries.** Cancel and Regenerate need an `Idempotency-Key` header with a UUID v4. A retried cancel with the same key and body returns the first response; the same key with another body returns `409`. A cancel that failed with a `4xx` is not stored, so its retry runs again. Regenerate always issues a new link, even with the same key: before retrying it, compare `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference).
+- **Retries.** Cancel and Regenerate need an `Idempotency-Key` header with a UUID v4. A retried cancel with the same key and body returns the first response; the same key with another body returns `422` [`idempotency_key_reused`](/errors#idempotency_key_reused). A cancel that failed with a `4xx` is not stored, so its retry runs again. Regenerate always issues a new link, even with the same key: before retrying it, compare `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference).
 - **Create is not idempotent.** Each Create call makes a new subscription. Guard against double submits on your side.
 
 </ReferenceAside>
@@ -961,7 +871,7 @@ Same key and body: the first response. Same key, other body: `409`.
 <ReferenceCard title="Checklist">
 
 - Guard Create against double submits.
-- Send a UUID `Idempotency-Key` on Cancel.
+- Send a UUID `Idempotency-Key` on Cancel and Regenerate.
 - Read `page_url` from `page-link`.
 - Regenerate only to revoke a link.
 - Always send `customer_email`.
@@ -970,7 +880,7 @@ Same key and body: the first response. Same key, other body: `409`.
 </ReferenceCard>
 
 - **Guard against double submits.** Each create call makes a new subscription.
-- **Cancel needs a UUID `Idempotency-Key`.** A retried cancel with the same key replays safely. Regenerate needs no key. Before retrying a timed-out regenerate, call `page-link` and compare `page_url`.
+- **Cancel and Regenerate need a UUID `Idempotency-Key`.** A retried cancel with the same key replays safely. Regenerate needs a key too, but a repeat still issues a new link: before retrying a timed-out regenerate, call `page-link` and compare `page_url`.
 - **Get `page_url` from `page-link`.** Read it from `page-link` at any time after create. Use regenerate only to revoke a link.
 - **Know that regenerate contacts the customer.** Ottu emails and texts the new link to your customer, and the old link stops working. Still deliver `page_url` yourself where your product needs it.
 - **Always send `customer_email`.** It is required. A missing one returns a `400` with the error under the `autopay` key, which looks like a problem with the autopay block. Check `customer_email` first.
