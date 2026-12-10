@@ -1886,7 +1886,10 @@
     "operationMode": "purchase",
     "logo": "",
     "acceptedAt": [],
-    "cardBrands": [],
+    "cardBrands": [
+      "Visa",
+      "Mastercard"
+    ],
     "digitalWallets": [],
     "testCards": [
       {
