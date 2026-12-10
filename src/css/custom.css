@@ -589,6 +589,13 @@ html {
   display: inline;
 }
 
+/* A code block's code keeps Docusaurus's own padding. `.markdown code` above is for inline
+   code, but it also matched the code inside a block: a one-line block became 28px tall,
+   shorter than its 34px copy button, which then covered the text. */
+.markdown .theme-code-block pre > code {
+  padding: var(--ifm-pre-padding);
+}
+
 
 /* Remove gray background from the API explorer code block. target the pre directly. */
 .openapi-explorer__code-block pre,
