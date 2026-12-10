@@ -59,7 +59,15 @@
   font-family: "Consolas", "Monaco", "Courier New", monospace;
 }
 
-/* marked: each line is a block, so a marked line's band spans the width. */
+/* marked: each line is a block, so a marked line's band spans the width. The band reaches
+   16px into the body's padding on each side; the pre wraps its lines, so it never needs
+   to scroll, and an `auto` overflow showed an empty sideways scrollbar for that 16px.
+   Both axes: CSS turns a lone `overflow-x: visible` into `auto` when y is not visible.
+   The body above still scrolls a long response. */
+.apiPanelBody pre.markedPre {
+  overflow: visible;
+}
+
 .apiPanelBody pre.markedPre > span {
   display: block;
   margin: 0 -16px;
