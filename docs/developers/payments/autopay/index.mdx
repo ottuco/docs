@@ -571,7 +571,7 @@ You cannot trigger a renewal early on the sandbox: the first renewal is charged 
 
 **Why:** `customer_email` is missing. It is required, and its error is reported under the `autopay` key.
 
-**Fix:** Send `customer_email` and check it first. More in [Errors: Create a subscription](#errors-create).
+**Fix:** Send `customer_email` and check it first.
 
 #### Still `pending_setup` after the customer paid {#trouble-stuck-pending-setup}
 
@@ -607,7 +607,7 @@ You cannot trigger a renewal early on the sandbox: the first renewal is charged 
 
 **Why:** Each status has its own cause.
 
-**Fix:** Branch on `errors[].code` and see its entry in [Errors](#errors-subscriptions).
+**Fix:** Branch on `errors[].code` and see its entry in [Errors](#errors).
 
 </ReferenceAside>
 
@@ -738,35 +738,10 @@ Create a subscription with the Checkout API: set `payment_type` to `auto_pay` an
 
 #### Errors {#errors}
 
-{/* Dacian's final review (#161109 R30): Create keeps the Checkout API v1 body, the subscription
-    endpoints use the v3 error format, documented as Operations does: the format once, the codes,
-    a link to the Error Reference. Bodies from AutoPay origin/develop bb20cc1 (utils/api_errors.py)
+{/* Dacian's final review (#161109 R30): the v3 error format, documented as Operations does: the
+    format once, the codes, a link to the Error Reference. v3 only (Ankit, 10 Dec: "we will go live
+    with v3 only"); Create's Checkout API v1 body is left out until Dacian asks for it. Bodies from AutoPay origin/develop bb20cc1 (utils/api_errors.py)
     and the error curl pack on #162477. */}
-
-Create and the subscription endpoints answer errors in two bodies, because Create is a Checkout API call and the subscription endpoints are not.
-
-##### Create a subscription {#errors-create}
-
-<Beside>
-
-Create is a [Checkout API](../checkout-api) call, so its errors keep the Checkout API body: each key names a field and holds a list of messages, as in [Error Codes (legacy)](/developers/reference/error-codes). AutoPay's own checks are under the `autopay` key, one key per field. A check that is not about one field is under `autopay.non_field_errors`.
-
-The usual one: `customer_email` is missing. It is required for AutoPay, and its error is under `autopay`, so it looks like a problem with the `autopay` block. Send `customer_email`, then check the `autopay` block against the Create tab.
-
-<Visual>
-
-<JsonCard
-  title="400: Create without customer_email"
-  json={{ autopay: { customer_email: ["This field is required."] } }}
-  keys={["autopay.customer_email"]}
-  caption="Fix the field, then send Create again. Nothing was created."
-/>
-
-</Visual>
-
-</Beside>
-
-##### Subscription endpoints {#errors-subscriptions}
 
 <Beside>
 
