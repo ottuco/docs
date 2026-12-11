@@ -170,7 +170,7 @@ Each row opens to what to do, and the retry rules above apply to every code your
 </EventRow>
 <EventRow id="invalid_transition" name="invalid_transition" when={<><code>422</code> The subscription's status does not allow the action, for example cancelling a subscription that is already <code>canceled</code>.</>} action="Do not retry">
 
-**What to do:** the same request fails again. `detail` says why: check the subscription's `status` with [Retrieve a subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference). A cancel with `mode: "at_period_end"` before the first payment, on a `past_due` subscription or while a charge is being retried needs `mode: "immediate"` instead. Your customer can get it on the [self-service page](#customer-page-errors) too: canceling or adding a card works only on an `active`, `trialing` or `past_due` subscription, and undoing a cancel only while the cancellation is still pending.
+**What to do:** the same request fails again. `detail` says why: check the subscription's `status` with [Retrieve a subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference). A cancel with `mode: "at_period_end"` before the first payment, on a `past_due` subscription or while a charge is being retried needs `mode: "immediate"` instead. Your customer can get it on the [self-service page](#customer-page-errors) too: when they cancel or add a card on a subscription that is not `active`, `trialing` or `past_due` (a cancel on a `past_due` one answers [`outstanding_payment`](#outstanding_payment) instead), or undo a cancel that is no longer pending.
 
 </EventRow>
 <EventRow id="merchant_not_found" name="merchant_not_found" when={<><code>404</code> AutoPay is not enabled on your account, or it was switched off.</>} action="Do not retry">
@@ -190,9 +190,9 @@ Each row opens to what to do, and the retry rules above apply to every code your
 These codes come back to your customer's browser on the [self-service page](/developers/payments/autopay/#customer-self-service-page), never to your server. That page is the link Ottu emails and texts, the `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference). Each **What to do** says what to tell your customer. When you contact [support](mailto:support@ottu.com), quote the `subscription_id`, and the `request_id` if your customer has it. The page can also answer [`invalid_transition`](#invalid_transition), [`not_found`](#not_found) and [`server_error`](#server_error).
 
 <EventGroup title="Customer self-service page errors">
-<EventRow id="link_invalid" name="link_invalid" when={<><code>404</code> The page link is not a valid link, or it names no subscription.</>} action="Do not retry">
+<EventRow id="link_invalid" name="link_invalid" when={<><code>404</code> The page link is not a valid link, it names no subscription, or AutoPay is switched off on your account.</>} action="Do not retry">
 
-**What to do:** tell your customer to use the latest link from you. Send them the current `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference).
+**What to do:** tell your customer to use the latest link from you. Send them the current `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference). If that call answers [`merchant_not_found`](#merchant_not_found), contact [support](mailto:support@ottu.com).
 
 </EventRow>
 <EventRow id="link_expired" name="link_expired" when={<><code>404</code> The link was replaced: you regenerated the page token, which revokes the old link.</>} action="Do not retry">
@@ -210,9 +210,9 @@ These codes come back to your customer's browser on the [self-service page](/dev
 **What to do:** tell your customer to wait a moment and try again.
 
 </EventRow>
-<EventRow id="outstanding_payment" name="outstanding_payment" when={<><code>422</code> Your customer tried to cancel while a payment is due or in progress: the subscription is <code>past_due</code>, or a charge is being retried or processed.</>} action="Do not retry">
+<EventRow id="outstanding_payment" name="outstanding_payment" when={<><code>422</code> Your customer tried to cancel while a payment is due or in progress: the subscription is <code>past_due</code>, a charge is being retried or processed, or a charge's result is not confirmed yet.</>} action="Do not retry">
 
-**What to do:** tell your customer to pay an overdue amount with **Pay Now** on the page, or to wait for a running charge to finish, and then cancel. You can also cancel it yourself with [Cancel a subscription](/developers/payments/autopay/?autopay-api=cancel#api-reference) and `mode: "immediate"`.
+**What to do:** tell your customer to pay an overdue amount with **Pay Now** on the page and then cancel, or to try again later if a charge is still running. If it stays, you can cancel it yourself with [Cancel a subscription](/developers/payments/autopay/?autopay-api=cancel#api-reference) and `mode: "immediate"`.
 
 </EventRow>
 <EventRow id="not_past_due" name="not_past_due" when={<><code>422</code> Your customer used <strong>Pay Now</strong>, but the subscription is not <code>past_due</code>.</>} action="Do not retry">
@@ -222,7 +222,7 @@ These codes come back to your customer's browser on the [self-service page](/dev
 </EventRow>
 <EventRow id="no_outstanding_balance" name="no_outstanding_balance" when={<><code>422</code> Your customer used <strong>Pay Now</strong> on a <code>past_due</code> subscription with nothing left to pay.</>} action="Do not retry">
 
-**What to do:** tell your customer there is nothing to pay.
+**What to do:** tell your customer there is nothing to pay. If the page still shows the subscription as past due, contact [support](mailto:support@ottu.com).
 
 </EventRow>
 <EventRow id="no_agreement" name="no_agreement" when={<><code>422</code> Your customer tried to add a card, but the subscription has no card agreement on file.</>} action="Do not retry">
@@ -235,7 +235,7 @@ These codes come back to your customer's browser on the [self-service page](/dev
 **What to do:** contact [support](mailto:support@ottu.com).
 
 </EventRow>
-<EventRow id="connect_unavailable" name="connect_unavailable" when={<><code>502</code> Ottu could not reach the payment service while your customer was adding a card or paying an overdue amount.</>} action="Retry later">
+<EventRow id="connect_unavailable" name="connect_unavailable" when={<><code>502</code> Ottu could not complete the card setup or the payment at that moment, while your customer was adding a card or paying an overdue amount.</>} action="Retry later">
 
 **What to do:** tell your customer to try again in a few minutes. If it keeps happening, contact [support](mailto:support@ottu.com).
 
