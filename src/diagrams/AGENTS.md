@@ -6,7 +6,7 @@ Pick the tool by what the reader does with the diagram (each skill is a `SKILL.m
 
 | Need | Use | Skill |
 |---|---|---|
-| Interactive: focus an actor, click a step, walk a journey (story, sequence, architecture) | React Flow via `src/components/FlowDiagram/`, data files in `src/diagrams/flow/` | `react-flow-diagram` (`.claude/skills/react-flow-diagram/`) |
+| Interactive: focus an actor, click a step, walk a journey (story, sequence, architecture) | React Flow via `src/components/FlowDiagram/`, data files in `src/diagrams/flow/` | `react-flow-diagram` (shared, from the toolbox repo) |
 | Static picture | Inline SVG via `src/components/Diagram/`, files in `src/diagrams/` | `svg-diagram` (`.claude/skills/svg-diagram/`) |
 | Quick draft only | Mermaid (rules below) | none |
 
