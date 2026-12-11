@@ -126,5 +126,5 @@ The merchant always calls the API; the customer only uses the UI. Never show a c
 
 Written for Claude Code, readable by any agent:
 
-- Skills: `.claude/skills/svg-diagram/SKILL.md`, `.claude/skills/react-flow-diagram/SKILL.md`, `.claude/skills/docusaurus/SKILL.md`.
+- Skills: `.claude/skills/svg-diagram/SKILL.md`, `.claude/skills/docusaurus/SKILL.md`. The `react-flow-diagram` skill is shared from the team toolbox repo (`ottuco/toolbox`, `skills/`); link it as its README says.
 - Recipes: `.claude/commands/add-gateway.md`, `add-message-provider.md`, `code-blocks.md`.
