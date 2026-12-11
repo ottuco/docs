@@ -2,7 +2,7 @@
 title: Error Reference
 sidebar_label: Error Reference
 slug: /errors
-description: The one error format of Operations, the Payment Status Query and the AutoPay subscription endpoints, which errors you can retry, and what to do about each code.
+description: The one error format of Operations, the Payment Status Query, the AutoPay subscription endpoints and the customer self-service page, which errors you can retry, and what to do about each code.
 hide_table_of_contents: true
 ---
 
@@ -15,7 +15,7 @@ import Anchor from "@site/src/components/Anchor";
 
 # Error Reference
 
-[Operations](/developers/operations), the [Payment Status Query (PSQ)](/developers/payments/psq) and the [AutoPay](/developers/payments/autopay) subscription endpoints answer every failure in one format. Branch your code on `errors[].code`, never on the `detail` text. Each error's `doc_url` opens its code on this page.
+[Operations](/developers/operations), the [Payment Status Query (PSQ)](/developers/payments/psq), the [AutoPay](/developers/payments/autopay) subscription endpoints and the [customer self-service page](/developers/payments/autopay/#customer-self-service-page) answer every failure in one format. Branch your code on `errors[].code`, never on the `detail` text. Each error's `doc_url` opens its code on this page.
 
 :::note
 Looking for the old docs? [Click here](/developers/reference/error-codes). They cover the APIs that are not on this format yet, such as the Checkout API.
@@ -78,7 +78,7 @@ Every error answer is one JSON object.
 
 ## Every code {#summary}
 
-Each row opens to what to do, and the retry rules above apply to every code. Every code under Request checks is about the field named in `attr`: read `detail`, fix that field and send again.
+Each row opens to what to do, and the retry rules above apply to every code your server gets. Every code under Request checks is about the field named in `attr`: read `detail`, fix that field and send again.
 
 <Anchor id="operation-errors" />
 
@@ -155,7 +155,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="server_error" name="server_error" when={<><code>500</code> Something went wrong on Ottu's side. Nothing internal is shown.</>} action="Check, then retry">
 
-**What to do:** a capture, refund or void may have been done: check the payment with the [PSQ](/developers/payments/psq) before you retry. After a subscription cancel, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference) and read its `status` instead. After a page-token regenerate, call [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference) and compare `page_url` before you retry. Quote `request_id` to [support](mailto:support@ottu.com) if it persists.
+**What to do:** a capture, refund or void may have been done: check the payment with the [PSQ](/developers/payments/psq) before you retry. After a subscription cancel, [retrieve the subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference) and read its `status` instead. After a page-token regenerate, call [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference) and compare `page_url` before you retry. Quote `request_id` to [support](mailto:support@ottu.com) if it persists. On the [self-service page](#customer-page-errors), ask your customer to reload and check whether the change happened before they try again.
 
 </EventRow>
 </EventGroup>
@@ -170,7 +170,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 </EventRow>
 <EventRow id="invalid_transition" name="invalid_transition" when={<><code>422</code> The subscription's status does not allow the action, for example cancelling a subscription that is already <code>canceled</code>.</>} action="Do not retry">
 
-**What to do:** the same request fails again. `detail` names the statuses that allow the action: check the subscription's `status` with [Retrieve a subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference). A cancel with `mode: "at_period_end"` before the first payment, on a `past_due` subscription or while a charge is being retried needs `mode: "immediate"` instead.
+**What to do:** the same request fails again. `detail` says why: check the subscription's `status` with [Retrieve a subscription](/developers/payments/autopay/?autopay-api=retrieve#api-reference). A cancel with `mode: "at_period_end"` before the first payment, on a `past_due` subscription or while a charge is being retried needs `mode: "immediate"` instead. Your customer can get it on the [self-service page](#customer-page-errors) too: canceling or adding a card works only on an `active`, `trialing` or `past_due` subscription, and undoing a cancel only while the cancellation is still pending.
 
 </EventRow>
 <EventRow id="merchant_not_found" name="merchant_not_found" when={<><code>404</code> AutoPay is not enabled on your account, or it was switched off.</>} action="Do not retry">
@@ -181,6 +181,63 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 <EventRow id="merchant_id_required" name="merchant_id_required" when={<><code>400</code> The subscription request arrived without the header that names your merchant account. Ottu adds that header itself, so nothing in your request causes it.</>} action="Do not retry">
 
 **What to do:** contact [support](mailto:support@ottu.com) and quote `request_id`.
+
+</EventRow>
+</EventGroup>
+
+<Anchor id="customer-page-errors" />
+
+These codes come back to your customer's browser on the [self-service page](/developers/payments/autopay/#customer-self-service-page), never to your server. That page is the link Ottu emails and texts, the `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference). Each **What to do** says what to tell your customer. When you contact [support](mailto:support@ottu.com), quote the `subscription_id`, and the `request_id` if your customer has it. The page can also answer [`invalid_transition`](#invalid_transition), [`not_found`](#not_found) and [`server_error`](#server_error).
+
+<EventGroup title="Customer self-service page errors">
+<EventRow id="link_invalid" name="link_invalid" when={<><code>404</code> The page link is not a valid link, or it names no subscription.</>} action="Do not retry">
+
+**What to do:** tell your customer to use the latest link from you. Send them the current `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference).
+
+</EventRow>
+<EventRow id="link_expired" name="link_expired" when={<><code>404</code> The link was replaced: you regenerated the page token, which revokes the old link.</>} action="Do not retry">
+
+**What to do:** send your customer the current `page_url` from [Get the page link](/developers/payments/autopay/?autopay-api=page-link#api-reference). Do not [regenerate the page token](/developers/payments/autopay/?autopay-api=regenerate-page-token#api-reference) again unless the link leaked.
+
+</EventRow>
+<EventRow id="rate_limited" name="rate_limited" when={<><code>429</code> Too many requests on one link or from one network. The page also blocks a network after repeated invalid links.</>} action="Retry later">
+
+**What to do:** tell your customer to wait a minute and reload the page. If the error stays, they try again later.
+
+</EventRow>
+<EventRow id="card_update_in_progress" name="card_update_in_progress" when={<><code>409</code> A card update is already running for this subscription.</>} action="Retry later">
+
+**What to do:** tell your customer to wait a moment and try again.
+
+</EventRow>
+<EventRow id="outstanding_payment" name="outstanding_payment" when={<><code>422</code> Your customer tried to cancel while a payment is due or in progress: the subscription is <code>past_due</code>, or a charge is being retried or processed.</>} action="Do not retry">
+
+**What to do:** tell your customer to pay an overdue amount with **Pay Now** on the page, or to wait for a running charge to finish, and then cancel. You can also cancel it yourself with [Cancel a subscription](/developers/payments/autopay/?autopay-api=cancel#api-reference) and `mode: "immediate"`.
+
+</EventRow>
+<EventRow id="not_past_due" name="not_past_due" when={<><code>422</code> Your customer used <strong>Pay Now</strong>, but the subscription is not <code>past_due</code>.</>} action="Do not retry">
+
+**What to do:** tell your customer there is nothing to pay.
+
+</EventRow>
+<EventRow id="no_outstanding_balance" name="no_outstanding_balance" when={<><code>422</code> Your customer used <strong>Pay Now</strong> on a <code>past_due</code> subscription with nothing left to pay.</>} action="Do not retry">
+
+**What to do:** tell your customer there is nothing to pay.
+
+</EventRow>
+<EventRow id="no_agreement" name="no_agreement" when={<><code>422</code> Your customer tried to add a card, but the subscription has no card agreement on file.</>} action="Do not retry">
+
+**What to do:** contact [support](mailto:support@ottu.com).
+
+</EventRow>
+<EventRow id="no_active_card" name="no_active_card" when={<><code>422</code> Your customer tried to add a card, but the subscription has no active card to take the payment setup from.</>} action="Do not retry">
+
+**What to do:** contact [support](mailto:support@ottu.com).
+
+</EventRow>
+<EventRow id="connect_unavailable" name="connect_unavailable" when={<><code>502</code> Ottu could not reach the payment service while your customer was adding a card or paying an overdue amount.</>} action="Retry later">
+
+**What to do:** tell your customer to try again in a few minutes. If it keeps happening, contact [support](mailto:support@ottu.com).
 
 </EventRow>
 </EventGroup>
@@ -218,7 +275,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
 **What to do:** ask an administrator for the permission (`payment.capture`, `payment.refund`, `payment.void`, `payment.cancel`, `payment.do_expire`, `payment.delete` or `payment.inquiry`), or, for Payment Request and E-commerce payments, call from an allowed IP address. See [API Key Permissions](/developers/reference/api-key-permissions).
 
 </EventRow>
-<EventRow id="not_found" name="not_found" when={<><code>404</code> The URL does not exist. The paths are <code>/b/v3/payments/&#123;session_id&#125;/&#123;operation&#125;/</code>, <code>/b/v3/payments/&#123;session_id&#125;/</code> (delete), <code>/b/v3/payments/&#123;session_id&#125;/sync/</code> and <code>/b/v3/payments/?order_no=</code>.</>} action="Fix request" />
+<EventRow id="not_found" name="not_found" when={<><code>404</code> The URL does not exist. The paths are <code>/b/v3/payments/&#123;session_id&#125;/&#123;operation&#125;/</code>, <code>/b/v3/payments/&#123;session_id&#125;/</code> (delete), <code>/b/v3/payments/&#123;session_id&#125;/sync/</code> and <code>/b/v3/payments/?order_no=</code>. On the <a href="#customer-page-errors">self-service page</a>, it also answers when the card your customer picks is no longer available on the subscription: ask them to reload the page.</>} action="Fix request" />
 <EventRow id="method_not_allowed" name="method_not_allowed" when={<><code>405</code> The path does not take this method: capture, refund, void, cancel, expire and the sync are a <code>POST</code>, delete is a <code>DELETE</code>, and the lookup by order number a <code>GET</code>. Answered before any permission check.</>} action="Fix request" />
 <EventRow id="not_acceptable" name="not_acceptable" when={<><code>406</code> The <code>Accept</code> header asks for a format other than JSON.</>} action="Fix request" />
 <EventRow id="unsupported_media_type" name="unsupported_media_type" when={<><code>415</code> The <code>Content-Type</code> is not <code>application/json</code>.</>} action="Fix request" />
@@ -241,7 +298,7 @@ Each row opens to what to do, and the retry rules above apply to every code. Eve
     Yes. A `400` can list one error per invalid field in `errors`. Handle every entry.
   </FAQItem>
   <FAQItem question="Do all Ottu APIs use this format?">
-    No. Operations, the PSQ and the AutoPay subscription endpoints do. The other APIs keep their own error bodies, described in the [old docs](/developers/reference/error-codes). That includes creating a subscription, which runs through the Checkout API: its body nests AutoPay's field errors under `autopay`, for example `{"autopay": {"customer_email": ["This field is required."]}}`.
+    No. Operations, the PSQ, the AutoPay subscription endpoints and the customer self-service page do. The other APIs keep their own error bodies, described in the [old docs](/developers/reference/error-codes). That includes creating a subscription, which runs through the Checkout API: its body nests AutoPay's field errors under `autopay`, for example `{"autopay": {"customer_email": ["This field is required."]}}`.
   </FAQItem>
 </FAQ>
 
